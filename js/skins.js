@@ -99,7 +99,7 @@ function weicheWangen(scene){
 }
 // Feiner dunkler Umriss (Rückseiten etwas aufgeblasen), wie bei Comic-Spielen.
 const UMRISS = new THREE.MeshBasicMaterial({ color:0x140f26, side:THREE.BackSide });
-UMRISS.onBeforeCompile = s=>{ s.vertexShader = s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed += normalize(objectNormal) * 0.013;'); };
+UMRISS.onBeforeCompile = s=>{ s.vertexShader = s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed += normalize(normal) * 0.013;'); };
 UMRISS.customProgramCacheKey = ()=>'skinumriss';
 function umriss(scene){
   const liste = [];
