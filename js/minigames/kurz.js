@@ -61,6 +61,8 @@ export const KURZ = {
   schwerter:{ ziel:'Triff dort, wo keine Deckung ist!', tipps:[['🛡️','Leuchtet ein Pfeil: dort decken'],['⚔️','Taumelt der Gegner: zuschlagen']], tasten:[['A W D','Richtung'],['LMB','Schlagen']] },
   labyrinth:{ ziel:'Rollt die Kugel zusammen ins Ziel!', tipps:[['🤝','Einer kippt längs, einer quer'],['🕳️','Löcher werfen euch zurück'],['🏁','Drei Bretter gewinnen']], tasten:[['WASD','Brett kippen']] },
   fahne:{ ziel:'Klaut die Fahne der anderen!', tipps:[['🏠','Zur eigenen Basis bringen'],['💨','Hechten wirft um'],['🟡','Gelbe Felder: Turbo']], tasten:[LAUF,['LMB','Hechten'],SPRUNG] },
+  seeschlacht:{ ziel:'Versenke alle drei Schiffe des Gegners!', tipps:[['🎯','Hinteres Gitter anklicken'],['🔥','Treffer: sofort noch ein Schuss'],['⏱️','Ihr schießt gleichzeitig']], tasten:[['LMB','Feuer']] },
+  greifer:{ ziel:'Hol die meisten Plüschtiere!', tipps:[['🎯','Genau mittig greifen hält fest'],['🕳️','Ab zur Klappe in deiner Farbe'],['💥','Volle Krallen rammen']], tasten:[['WASD','Kralle fahren'],['LMB','Greifen']] },
   volleyball:{ ziel:'Der Ball darf nicht in euren Sand!', tipps:[['🟡','Lauf in den Ring'],['🤝','Höchstens drei Kontakte'],['🔥','Springen und schmettern']], tasten:[LAUF,['LMB','Schlagen'],SPRUNG] },
   voelkerball:{ ziel:'Werft alle Gegner ab!', tipps:[['🏐','Drüberlaufen: aufheben'],['🧤','Rechtzeitig klicken: fangen'],['💚','Fangen holt einen zurück'],['❤️','Zwei Leben']], tasten:[LAUF,['LMB','Werfen, fangen'],SPRUNG] },
   erobern:{ ziel:'Färbt mehr Boden als das andere Team!', tipps:[['👣','Laufen färbt'],['💣','Länger halten, weiter werfen']], tasten:[LAUF,['LMB','Bombe halten']] },

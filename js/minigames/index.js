@@ -142,10 +142,14 @@ export const MINISPIELE = [
     lade:()=>import('./labyrinth.js').then(m=>m.TiltMaze), ausblenden:g=>[kulisse(g)] },
   { id:'fahne', name:'Fahnenklau', min:2, max:8,
     lade:()=>import('./fahne.js').then(m=>m.FlagRush), ausblenden:g=>[kulisse(g)] },
+  { id:'seeschlacht', name:'Seeschlacht', min:2, max:8,
+    lade:()=>import('./seeschlacht.js').then(m=>m.SeaBattle), ausblenden:g=>[kulisse(g)] },
+  { id:'greifer', name:'Greifautomat', min:2, max:8,
+    lade:()=>import('./greifer.js').then(m=>m.ClawMachine), ausblenden:g=>[kulisse(g)] },
 ];
 /** Gruppen der Spielauswahl, sortiert wie in Jans Liste. Was in keiner Teamgruppe steht, ist „Alle gegen alle“. */
 const TEAMGROESSE = {
-  1:['hockey','duell','sumo','stapel','panzer','viergewinnt','schwerter'],
+  1:['hockey','duell','sumo','stapel','panzer','viergewinnt','schwerter','seeschlacht'],
   2:['rhythmus','kochen','huckepack','pilot','erobern','unterschied','volleyball','labyrinth'],
   3:['kanonen','dreibein','fussball','voelkerball','fahne'],
 };
