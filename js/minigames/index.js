@@ -154,6 +154,8 @@ export const MINISPIELE = [
     lade:()=>import('./schafe.js').then(m=>m.SheepSpy), ausblenden:g=>[kulisse(g)] },
   { id:'voll', name:'Überfüllt', min:2, max:8,
     lade:()=>import('./voll.js').then(m=>m.Overcrowd), ausblenden:g=>[kulisse(g)] },
+  { id:'schatz', name:'Schatzsuche', min:2, max:8,
+    lade:()=>import('./schatz.js').then(m=>m.TreasureHunt), ausblenden:g=>[kulisse(g)] },
 ];
 /** Gruppen der Spielauswahl, sortiert wie in Jans Liste. Was in keiner Teamgruppe steht, ist „Alle gegen alle“. */
 const TEAMGROESSE = {
