@@ -3,7 +3,6 @@
 import * as THREE from 'three';
 
 export const KLAU = { vorbei:1, gelandet:3 };
-const KOPF = 1.62;               // so hoch über den Füßen landet man (die Figur wird dabei gestaucht)
 const HOCH = 1.5;
 
 export class Kopfsprung {
@@ -14,13 +13,14 @@ export class Kopfsprung {
   /** Springt nacheinander auf alle Köpfe. letztes: hier endet der Lauf, danach geht es neben die Figur auf das Feld. false bei Abbruch */
   async springe(ch, opfer, id, letztes, neben){
     const L = this.g.laeufer, k = this.g.buehne.klang;
+    if(!await L.ueberKompass(ch, id, opfer[0].c.root.position)) return false;
     for(const [i,o] of opfer.entries()){
-      const ziel = o.c.root.position.clone(); ziel.y += KOPF;
+      const ziel = o.c.root.position.clone(); ziel.y += o.c.kopf;
       if(!await L.sprung(ch, ziel, .42, HOCH)) return false;
-      L.setze(ch, id, i ? ch.vorher : ch.feld);
+      ch.c.run(false); L.setze(ch, id, i ? ch.vorher : ch.feld);
       // Treffer: Figur wird platt, federt zurück
       k.ton(190,.26,.7,'square',0,3.2); k.ton(95,.2,.8,'sine',0,.6); this.g.ereignisse._ring(ziel, '#fff3b0', 1.7);
-      o.stauch = 0; o.c.wave(); const n = letztes ? KLAU.gelandet : KLAU.vorbei;
+      o.stauch = 0; o.wucht = .95; ch.reitet = o; o.c.wave(); const n = letztes ? KLAU.gelandet : KLAU.vorbei;
       if(o.schild){ if(!await this.g.ereignisse._schutz(o)) return false; continue; }
       const beute = Math.min(n, o.muenzen);
       if(beute) neben.push(L.muenze(o, -beute, true), L.muenze(ch, beute, true));
@@ -31,9 +31,12 @@ export class Kopfsprung {
     return this.runter(ch);
   }
   /** Vom Kopf herunter auf den eigenen Platz */
-  runter(ch){ const L = this.g.laeufer; ch.aufKopf = false; return L.sprung(ch, L.platz(ch, ch.feld, ch.c.root.position), .42, .9); }
+  async runter(ch){ const L = this.g.laeufer; ch.aufKopf = false; const da = await L.sprung(ch, L.platz(ch, ch.feld, ch.c.root.position), .42, .9); ch.c.run(false); return da; }      // steht still, solange die Sparks noch fliegen
 
   update(dt){
-    for(const c of this.g.chars) if(c.stauch!=null){ c.stauch += dt; const t = c.stauch; c.platt = Math.exp(-t*5.5)*Math.cos(t*19)*.95; if(t>.95){ c.stauch = null; c.platt = 0; } }
+    // Eindrücken in 0,06 s, dann ausfedern. wucht: .95 Kopfsprung, kleiner bei der Landung auf einem Feld
+    for(const c of this.g.chars) if(c.stauch!=null){ c.stauch += dt; const t = c.stauch-.06; c.platt = (t<0 ? Math.sin(c.stauch/.06*Math.PI/2) : Math.exp(-t*5.5)*Math.cos(t*19))*(c.wucht ?? .95); if(t>.9){ c.stauch = null; c.platt = 0; } }
+    // Wer auf einem Kopf steht, geht mit hinunter und wieder hoch
+    for(const c of this.g.chars) if(c.reitet){ const o = c.reitet; c.c.root.position.copy(o.c.root.position).y += o.c.kopf*(1-(o.platt||0)*.5); }
   }
 }

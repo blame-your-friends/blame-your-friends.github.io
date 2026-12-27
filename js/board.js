@@ -173,7 +173,15 @@ export async function buildBoard(renderer){
   sun.shadow.bias = -.0003; sun.shadow.normalBias = .05;
   const gegen = new THREE.DirectionalLight('#A9B8FF', .55); gegen.position.set(70,45,-60);
   scene.add(sun, sun.target, gegen);
-  const imWeg = hindernisse(festeSchatten.filter(x=>!boeden.includes(x)), GR+8, heightAt);      // für die Kamera beim Umschauen
+  const steht = hindernisse(festeSchatten.filter(x=>!boeden.includes(x)), GR+8, heightAt);      // für die Kamera beim Umschauen
+  // Was sich dreht, steht nicht im Raster: Riesenrad mit Gondeln und Mühlenflügel, als flache Scheiben
+  const scheiben = [[...D.lullaby.meta.rad.slice(0,4), D.lullaby.meta.rad[4]+1.8, 1.7, 0], (([x,y,z,r,dz])=>[x,y,z,r,6.2,.9,dz])(D.lullaby.meta.fluegel)];
+  const imRad = (x,y,z)=>scheiben.some(([a,b,c,r,R,dick,vor])=>{ const dx = x-a, dz = z-c, n = dx*Math.sin(r)+dz*Math.cos(r)-vor; return Math.abs(n)<dick && Math.hypot(dx*Math.cos(r)-dz*Math.sin(r), y-b)<R; });
+  const imWeg = Object.assign((x,y,z)=>steht(x,y,z) || imRad(x,y,z), { oben:steht.oben });
+  /** Ist der Blick auf Punkt p aus dieser Richtung frei, auch rund um die Kamera selbst? */
+  const sicht = (p, yaw, pitch, dist)=>{ const c = Math.cos(pitch), s = Math.sin(pitch), a = Math.sin(yaw), b = Math.cos(yaw), zu = (x,y,z)=>heightAt(x,z)+.4>y || imWeg(x,y,z);
+    for(let r=1.4;r<=dist+1;r+=.5) if(zu(p.x+a*c*r, p.y+1.3+s*r, p.z+b*c*r)) return false;
+    const x = p.x+a*c*dist, y = p.y+1.3+s*dist, z = p.z+b*c*dist; return ![[b,-a],[-b,a]].some(([u,w])=>zu(x+u*1.2,y,z+w*1.2)); };
   const speicher = schattenspeicher(renderer, scene, sun, festeSchatten); schattenfeld(null);
 
   /** 'low' | 'mid' | 'high' */
@@ -186,8 +194,8 @@ export async function buildBoard(renderer){
   const blick = new THREE.Vector3();
   function update(t, dt, kamera){
     schattenfeld(kamera);
-    uhr.value = t; city.update(t, kamera?.position, kamera?.getWorldDirection(blick)); lebe(t); drachenflug(t); laeden.update(t, dt);
+    uhr.value = t; city.update(t, kamera?.position, kamera?.getWorldDirection(blick)); lebe(t, kamera); drachenflug(t); laeden.update(t, dt);
     pads.forEach((p,i)=>p.spots.forEach((s,k)=>{ s.circle.material.opacity = .7+.2*Math.sin(t*2+i+k); }));
   }
-  return { scene, update, sun, pads, spaces, zeigeFeld:felder.userData.zeige, helfer:{ zug:lebe.zug, ballon:lebe.ballon, geister:lebe.geister, drache:drachenflug.ruf, krater:D.vulkan.meta.krater, laeden:laeden.laeden }, dome, heightAt, imWeg, quality, hubY:spaces.find(s=>s.type==='kompass').pos.y };
+  return { scene, update, sun, pads, spaces, zeigeFeld:felder.userData.zeige, helfer:{ zug:lebe.zug, ballon:lebe.ballon, geister:lebe.geister, drache:drachenflug.ruf, krater:D.vulkan.meta.krater, laeden:laeden.laeden }, dome, heightAt, imWeg, sicht, quality, hubY:spaces.find(s=>s.type==='kompass').pos.y };
 }

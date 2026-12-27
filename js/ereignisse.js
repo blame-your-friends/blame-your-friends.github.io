@@ -126,9 +126,9 @@ export class Ereignisse {
 
   async taxi(ch, f){
     const l = this.felder.filter(x=>x.type==='taxi' && x!==f), ziel = await this.waehle(ch,'taxi','Wohin soll es gehen?', l.map(x=>({ text:this._bruecke(x), klein:'Haltestelle auf der Brücke', farbe:'#ffc21a', wert:x }))); if(!ziel) return false;
-    const w = this._taxi(), p = this._ort(ch), seite = this._quer(f,2.6), halt = p.clone().add(seite).setY(p.y-.25), q = this.L.platz(ch, ziel.id, p), halt2 = q.clone().add(this._quer(ziel,2.6)).setY(q.y-.25);
+    const w = this._taxi(), p = this._ort(ch), seite = this._hinten(f,2.6), halt = p.clone().add(seite).setY(p.y-.25), q = this.L.platz(ch, ziel.id, p), halt2 = q.clone().add(this._hinten(ziel,2.6)).setY(q.y-.25);
     // Anflug, Landung neben dem Feld
-    const ein = halt.clone().addScaledVector(V(halt.x,0,halt.z).normalize(),-34).setY(halt.y+20), kurve1 = new THREE.CatmullRomCurve3([ein, halt.clone().lerp(ein,.35).setY(halt.y+9), halt.clone().setY(halt.y+3), halt]);
+    const ein = halt.clone().addScaledVector(seite,13).setY(halt.y+20), kurve1 = new THREE.CatmullRomCurve3([ein, halt.clone().lerp(ein,.35).setY(halt.y+9), halt.clone().setY(halt.y+3), halt]);
     this.g.scene.add(...w.netze); this.dinge.push({ weg:()=>w.netze.forEach(n=>n.removeFromParent()) }); this._schau(ch, 17); this.klang.zisch(260,2,.6,1.2,0,2.4);
     if(!await this.fahre(2.1, k=>w.auf(kurve1, raus(k)))) return false;
     this._ring(halt.clone(),'#ffe27a',3); if(!await this._huepfe(ch, halt.clone().setY(halt.y+1.2), .5, 0)) return false;
@@ -140,7 +140,7 @@ export class Ereignisse {
     if(!await this.fahre(3.6, k=>{ w.auf(kurve, glatt(k)); ch.c.root.position.copy(w.ort); })) return false;
     this.L.setze(ch, ziel.id, -1); ch.c.root.position.copy(halt2).y += 1.2; ch.skala = null; this._ring(halt2.clone(),'#ffe27a',3); this._schau(ch, 15);
     if(!await this._huepfe(ch, q, .55)) return false; ch.c.wave();
-    const ab = new THREE.CatmullRomCurve3([halt2, halt2.clone().setY(halt2.y+4), halt2.clone().multiplyScalar(1.2).setY(halt2.y+16), halt2.clone().multiplyScalar(1.7).setY(halt2.y+26)]);
+    const weg = this._hinten(ziel,2.6), ab = new THREE.CatmullRomCurve3([halt2, halt2.clone().setY(halt2.y+4), halt2.clone().addScaledVector(weg,4).setY(halt2.y+14), halt2.clone().addScaledVector(weg,13).setY(halt2.y+26)]);
     return this.fahre(1.5, k=>w.auf(ab, rein(k)*.9+k*.1));
   }
 
@@ -265,7 +265,7 @@ export class Ereignisse {
     this.hacken = null; knopf?.remove(); balken.remove(); if(!da) return false;
     const n2 = max(1,wert()); el.querySelector('span').textContent = `${sparks(n2)} aus dem Fels geholt!`; this.klang.fanfare(); this.funkeln.streu(V(ort.x,ort.y+.6,ort.z),46,7,.7,F.gold);
     if(!await this.fahre(.35, k=>{ fels.scale.setScalar(max(.01,1-k)); hacke.scale.setScalar(max(.01,1-k)); hieb = max(0,hieb-.1); })) return false;
-    ch.haltung = null; ch.richtung = null; ch.c.loslassen(); ch.c.cheer();
+    ch.haltung = null; ch.richtung = null; ch.c.cheer();
     const r = await this.L.muenze(ch, n2); this._karteWeg(); return r;
   }
 
@@ -274,13 +274,13 @@ export class Ereignisse {
     // zwei Landeplätze in der eigenen Welt, weit genug weg und auf verschiedenen Feldarten
     const l = mische(this.felder.filter(x=>x.area===f.area && FELDER[x.type] && !['minus','weiche','ballon','lava'].includes(x.type) && x.pos.distanceTo(f.pos)>22)), a = l[0], b = l.find(x=>x.type!==a.type) ?? l[1];
     const ziel = await this.waehle(ch,'ballon','Wo willst du landen?', [a,b].map(x=>({ text:FELDER[x.type].name, klein:this._naehe(x), bild:bildVon(x), farbe:FELDER[x.type].color, wert:x }))); if(!ziel) return false;
-    const B = this.g.board.helfer.ballon, p = this._ort(ch), q = this.L.platz(ch, ziel.id, p), korb = V(); this._schau(ch, 24, .5);
-    B.ort.copy(p).setY(p.y+12); if(!await this.fahre(2, k=>{ B.an = glatt(k); B.ort.y = p.y+12-glatt(k)*11.9; })) return false;
-    this.klang.zisch(300,.8,.5,1,0,.6); if(!await this._huepfe(ch, p.clone().setY(p.y+.35), .5)) return false; ch.c.wave(); this.klang.zisch(700,1.6,.6,.8);
+    const B = this.g.board.helfer.ballon, p = this._ort(ch), q = this.L.platz(ch, ziel.id, p), korb = V(), hier = p.clone().add(this._hinten(f,2.4)), dort = q.clone().add(this._hinten(ziel,2.4)); this._schau(ch, 24, .5);      // der Korb landet neben der Figur, nicht auf ihr
+    B.ort.copy(hier).setY(p.y+12); if(!await this.fahre(2, k=>{ B.an = glatt(k); B.ort.y = p.y+12-glatt(k)*11.9; })) return false;
+    this.klang.zisch(300,.8,.5,1,0,.6); if(!await this._huepfe(ch, hier.clone().setY(p.y+.4), .5)) return false; ch.c.wave(); this.klang.zisch(700,1.6,.6,.8);
     this.blickAuf = ()=>korb.copy(B.obj.position).setY(B.obj.position.y+3); this._weite(25,.5);
-    const lang = p.distanceTo(q); if(!await this.fahre(3.2+lang*.03, k=>{ const e = glatt(k); B.ort.lerpVectors(p,q,e).y += sin(k*PI)**.8*11+.1; ch.c.root.position.copy(B.obj.position).y += .3; })) return false;
-    this.L.setze(ch, ziel.id, -1); this._ring(q.clone(),'#ff9fd0',3.4); if(!await this._huepfe(ch, q, .4)) return false; ch.c.cheer();
-    if(!await this.fahre(1.9, k=>{ B.ort.copy(q).y += .1+rein(k)*14; B.an = 1-glatt((k-.45)/.55); })) return false; B.an = 0; return 'weiter';
+    const lang = p.distanceTo(q); let da = false; if(!await this.fahre(3.2+lang*.03, k=>{ const e = glatt(k); if(k>.5 && !da){ da = true; this._ankunft(ziel.id, q, 19); } B.ort.lerpVectors(hier,dort,e).y += sin(k*PI)**.8*11+.1; ch.c.root.position.copy(B.obj.position).y += .3; })) return false;
+    this.L.setze(ch, ziel.id, -1); this._ring(q.clone(),'#ff9fd0',3.4); if(!await this._huepfe(ch, q, .4)) return false; ch.c.cheer(); this._schau(ch, 15);
+    if(!await this.fahre(1.9, k=>{ B.ort.copy(dort).y += .1+rein(k)*14; B.an = 1-glatt((k-.45)/.55); })) return false; B.an = 0; return 'weiter';
   }
 
   async regenbogen(ch){
@@ -290,10 +290,14 @@ export class Ereignisse {
     I.sort((a,b)=>a[0]-b[0]); const g = new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('color',new THREE.Float32BufferAttribute(C,3)); g.setIndex(I.flatMap(x=>x[1])); g.setDrawRange(0,0);
     const mat = new THREE.MeshBasicMaterial({ vertexColors:true, transparent:true, opacity:.92, side:THREE.DoubleSide }), bogen = new THREE.Mesh(g,mat); bogen.frustumCulled = false; this._ding(bogen); this._schau(ch, 22, .5);
     let ton = 0; if(!await this.fahre(1.3, k=>{ g.setDrawRange(0,Math.ceil(glatt(k)*N)*36); if(k*8>ton) this.klang.ton(523*2**([0,2,4,5,7,9,11,12][ton++%8]/12),.35,.3,'triangle'); kurve.getPoint(glatt(k),v); this.funkeln.streu(v,2,2,.5,F.bunt); })) return false;
-    ch.richtung = Math.atan2(q.x-p.x,q.z-p.z); ch.c.cheer(); this.blickAuf = ()=>ch.c.root.position; this.klang.ton(1500,1.7,.3,'sine',0,.4);
-    if(!await this.fahre(2.1, k=>{ kurve.getPoint(rein(k)*.35+k*.65,v); ch.c.root.position.copy(v).y += .12; ch.wirbel = sin(k*PI*4)*.5; if(random()<.5) this.funkeln.streu(v,1,2,.5,F.bunt); })) return false;
-    ch.wirbel = 0; ch.richtung = null; ch.c.root.position.copy(q); this.L.setze(ch, z.id, z.vorher); this._ring(q.clone(),'#ff9fd0',3.4); this._schau(ch, 15); this.klang.ergebnis(6);
-    return await this.fahre(.7, k=>{ mat.opacity = .92*(1-k); }) && 'weiter';
+    ch.c.wave(); this.blickAuf = ()=>ch.c.root.position; this.klang.ton(1500,1.7,.3,'sine',0,.4);
+    // Die Füße bleiben auf dem Band: Die Figur neigt sich mit der Steigung, sonst steckt sie am steilen Ende mit Rücken oder Bauch darin
+    const hin = V(), oben = V(), seit = V(), lage = new THREE.Matrix4(), ziel = V(); let fuss = 0;
+    ch.richtung = Math.atan2(q.x-p.x,q.z-p.z); ch.haltung = R=>{ R.quaternion.setFromRotationMatrix(lage); R.position.copy(ziel); };
+    const stelle = k=>{ const u = rein(k)*.35+k*.65; kurve.getPoint(u,v); kurve.getTangent(u,hin); fuss = glatt(k*9)*glatt((1-k)*9); seit.set(hin.z,0,-hin.x).normalize(); oben.crossVectors(hin,seit).normalize().lerp(V(0,1,0),1-fuss).normalize(); hin.crossVectors(seit,oben); lage.makeBasis(seit,oben,hin); ziel.copy(v).addScaledVector(oben,.05*fuss); ziel.y += .2*(1-fuss); ch.c.root.position.copy(ziel); }; stelle(0);
+    if(!await this.fahre(2.1, k=>{ stelle(k); if(random()<.5) this.funkeln.streu(v,1,2,.5,F.bunt); })) return false;
+    ch.haltung = null; ch.richtung = null; ch.c.root.position.copy(q); this.L.setze(ch, z.id, z.vorher); this._ring(q.clone(),'#ff9fd0',3.4); this.klang.ergebnis(6);
+    if(!await this.fahre(.4, k=>{ mat.opacity = .92*(1-k); })) return false; bogen.visible = false; this._schau(ch, 15); return await this.warte(.5) && 'weiter';      // erst verblassen, sonst schwenkt die Kamera durch das Band
   }
 
   // ---------- Gruselwald ----------
@@ -409,8 +413,14 @@ export class Ereignisse {
   _voraus(ch, n){ let vor = ch.vorher, i = ch.feld; while(n--){ let l = this.felder[i].next.filter(x=>x!==vor); if(!l.length) l = this.felder[i].next; const z = zufall(l); vor = i; i = z; } return { id:i, vorher:vor }; }
   /** Versatz quer zum Weg. vorn: zur Kamera hin gesehen neben der Figur */
   _quer(f, weit, vorn){ if(vorn){ const y = this.g.orbit.wantYaw+PI/2-.25; return V(sin(y)*weit,0,cos(y)*weit); } const a = this.felder[f.next[0]].pos, b = this.felder[f.next[1] ?? f.next[0]].pos, r = V(b.z-a.z,0,a.x-b.x).normalize().multiplyScalar(weit); return r; }
+  /** Quer zum Weg, von der Kamera aus hinter der Figur: So verdeckt nichts das Einsteigen */
+  _hinten(f, weit){ const r = this._quer(f,weit), y = BLICK[f.id]?.[0] ?? this.g.orbit.wantYaw; return r.x*sin(y)+r.z*cos(y)>0 ? r.negate() : r; }
   /** Kamera auf eine Figur. Nah dran gilt der geprüfte Blick des Felds (blick.js), weiter weg geht sie höher über Bäume und Dächer */
-  _schau(ch, dist=15, pitch=.55){ this.blickAuf = ()=>ch.c.root.position; const f = BLICK[ch.feld], b = f && this.felder[ch.feld].pos.distanceTo(ch.c.root.position)<4 ? { yaw:f[0], pitch:max(pitch,f[1]+max(0,dist-15)*.03) } : this.L.blick(this._ort(ch), pitch, dist); this._weite(dist, b.pitch, b.yaw); }
+  _schau(ch, dist=15, pitch=.55){ this.blickAuf = ()=>ch.c.root.position; const f = BLICK[ch.feld], b = f && this.felder[ch.feld].pos.distanceTo(ch.c.root.position)<4 ? { yaw:f[0], pitch:max(pitch,f[1]+max(0,dist-15)*.03) } : this.L.blick(this._ort(ch), pitch, dist); this._weite(dist, b.pitch, this._frei(this._ort(ch), b.yaw, b.pitch, dist)); }
+  /** Drehung, bei der weder Baum noch Riesenrad vor Figur oder Kamera steht, so nah wie möglich an der gewünschten */
+  _frei(p, yaw, pitch, dist){ const d = dist*(innerWidth<innerHeight ? 1.35 : 1), B = this.g.board; for(const a of [0,.2,-.2,.4,-.4,.6,-.6,.85,-.85,1.15,-1.15,1.5,-1.5]) if(B.sicht(p,yaw+a,pitch,d)) return yaw+a; return yaw; }
+  /** Schon während des Flugs auf den Blick am Zielfeld einschwenken, damit bei der Landung nichts davor steht */
+  _ankunft(id, p, dist){ const b = BLICK[id] ?? [this.g.orbit.wantYaw,.5], n = max(.55,b[1]+max(0,dist-15)*.03); this._weite(dist, n, this._frei(p, b[0], n, dist)); }
   _weite(dist, pitch, yaw){ const o = this.g.orbit; o.wantDist = dist*(innerWidth<innerHeight ? 1.35 : 1); if(pitch!=null) o.wantPitch = pitch; if(yaw!=null) o.wantYaw = o.yaw+Math.atan2(sin(yaw-o.yaw),cos(yaw-o.yaw)); }
   async _huepfe(ch, nach, dauer=.5, hoch=1.6){ const von = this._ort(ch), d = V().subVectors(nach,von); if(Math.hypot(d.x,d.z)>.3) ch.richtung = Math.atan2(d.x,d.z); this.klang.ton(392,.2,.32,'triangle',0,1.6); const r = await this.fahre(dauer, k=>{ ch.c.root.position.lerpVectors(von,nach,k).y += sin(k*PI)*hoch; }); ch.richtung = null; if(r) this.klang.ton(300,.1,.3,'triangle',0,.6); return r; }
 
@@ -437,7 +447,7 @@ export class Ereignisse {
   abbruch(){
     const l = this.laeufe; this.laeufe = []; this._karteWeg(); this.slot.abbruch(); const w = this.offen; this.offen = null; this.hacken = null;
     this._aufraeumen(); l.forEach(x=>x.ok(false)); w?.(null);
-    this.g.chars?.forEach(ch=>{ ch.skala = null; ch.wirbel = 0; ch.richtung = null; ch.haltung = null; ch.c.loslassen(); });
+    this.g.chars?.forEach(ch=>{ ch.skala = null; ch.wirbel = 0; ch.richtung = null; ch.haltung = null; });
     if(l.length || w) this.g.chars?.forEach(ch=>{ if(ch.vorher>=0 || this.felder[ch.feld].type!=='start') ch.c.root.position.copy(this.L.platz(ch, ch.feld, ch.c.root.position)); });
     const H = this.g.board?.helfer; if(H){ H.zug.tempo = 1; [H.ballon,H.drache,...H.geister].forEach(r=>{ if(r!==this.heim?.ruf || l.length) r.an = 0; }); if(l.length) this.heim = null; }
   }

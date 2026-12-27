@@ -364,7 +364,7 @@ export class Game {
       o.wantYaw = blick.yaw; o.wantPitch = blick.pitch; o.wantDist = o.eigenDist ?? 14*hoch; if(!behalten) o.eigen = 0;
     } else if(ziel==='all'){ o.wantTarget.set(0,0,3); o.wantYaw = 0; o.wantPitch = 0.80; o.wantDist = 128*hoch; }
     else if(ziel==='mitte'){ o.wantTarget.set(0,2.6,0); o.wantYaw = 0.5; o.wantPitch = 0.42; o.wantDist = 25*hoch; }
-    else if(ziel==='core' && this.cores.aktiv){ const p = this.cores.aktiv.feld.pos; o.wantTarget.set(p.x, p.y+3, p.z); const f = BLICK[this.cores.aktiv.feld.id], b = f ? { yaw:f[0], pitch:Math.max(.3,f[1]-.12) } : this.laeufer.blick(p, .42, 12*hoch); o.wantYaw = b.yaw; o.wantPitch = b.pitch; o.wantDist = 12*hoch; }
+    else if(ziel==='core' && this.cores.aktiv){ const p = this.cores.aktiv.feld.pos; o.wantTarget.set(p.x, p.y+3, p.z); const f = BLICK[this.cores.aktiv.feld.id], b = f ? { yaw:f[0], pitch:Math.max(.3,f[1]-.12) } : this.laeufer.blick(p, .42, 12*hoch); o.wantYaw = this.ereignisse._frei(V(p.x,p.y+1.7,p.z), b.yaw, b.pitch, 12); o.wantPitch = b.pitch; o.wantDist = 12*hoch; }
     else { const A = AREAS[ziel] ?? AREAS[0];
       o.wantTarget.set(A.sx*38, 3.5, A.sz*39); o.wantYaw = [0.18,-0.18,0.12,-0.12][ziel]; o.wantPitch = 0.66; o.wantDist = 60*hoch; }
     // kürzester Weg für die Drehung
@@ -396,6 +396,15 @@ export class Game {
     for(let r=2.2;r<=d+.4;r+=.5){ const x = o.target.x+Math.sin(o.yaw)*c*r, y = o.target.y+s*r, z = o.target.z+Math.cos(o.yaw)*c*r;
       if(this.board.heightAt(x,z)+.3 > y || this.board.imWeg(x,y,z)) return Math.min(d, Math.max(2, r-.7)); }
     return d;
+  }
+
+  /** Beim Laufen schwenkt die Kamera über Stellen, an denen ein Felsen, Turm oder Baum vor der Figur steht: Dort schaut sie so lange steiler von oben. Ergebnis: Zuschlag zur Neigung */
+  _ueberblick(dt){
+    const o = this.orbit, B = this.board, v = this.tempo ||= {}; let mehr = 0;
+    if(this.laeufer.folge && !o.eigen && o.dist>6) for(const s of [0,.2,.4,.6]){      // jetzt und gleich, damit der Schwenk rechtzeitig beginnt
+      const z = this._vorn ||= V(0,0,0); z.set(o.target.x+(v.x||0)*s*.6, o.target.y-1, o.target.z+(v.z||0)*s*.6); const yaw = o.yaw+(o.wantYaw-o.yaw)*Math.min(1,s*2.2);
+      while(mehr<.75 && !B.sicht(z, yaw, Math.min(1.42,o.pitch+mehr), o.dist)) mehr += .15; }
+    return this._steil = Math.max(0, this._feder('steil', this._steil ?? 0, mehr, mehr>(this._steil ?? 0) ? .28 : .7, dt));
   }
 
   /** Schräglage und Bildwinkel zwischen den Keyframes, weich überblendet */
@@ -465,7 +474,11 @@ export class Game {
       // nah dran wird aus dem Kreisen um die Figur ein Blick aus ihren Augen
       const nah = beiMir ? 1-THREE.MathUtils.smoothstep(o.dist, 0, 4) : 0;
       if(beiMir && o.dist<EGO && !this.laeufer.wahl) ausAugen = ich;
-      const pos = this.orbitPos(), look = V(0,0,0); pos.y += nah*.5;
+      const steil = o.pitch; o.pitch = Math.min(1.42, o.pitch+this._ueberblick(dt)); const pos = this.orbitPos(), look = V(0,0,0); o.pitch = steil; pos.y += nah*.5;
+      // Führt die Kamera selbst, steigt sie beim Schwenken über Bäume und Dächer, statt hindurchzufahren
+      const W = this.board.imWeg, vor = this._altPos ??= pos.clone(), fx = dt>0 ? (pos.x-vor.x)/dt*.3 : 0, fz = dt>0 ? (pos.z-vor.z)/dt*.3 : 0; let heb = 0;
+      if(!o.eigen && o.dist>6 && Math.hypot(fx,fz)<30) for(const u of [0,.5,1]){ const y = W.oben(pos.x+fx*u, pos.y, pos.z+fz*u); if(y!=null) heb = Math.max(heb, Math.min(9, y+1-pos.y)); }
+      vor.copy(pos); this._heb = this._feder('heb', this._heb ?? 0, heb, .22, dt); pos.y += Math.max(0,this._heb);
       if(o.dist>3) look.copy(o.target); else look.set(-Math.sin(o.yaw)*Math.cos(o.pitch), -Math.sin(o.pitch), -Math.cos(o.yaw)*Math.cos(o.pitch)).multiplyScalar(3).add(pos);
       const folgt = 1-Math.exp(-dt*(selbst || nah ? 30 : 14));
       this.camPos.lerp(pos, folgt); this.camLook.lerp(look, folgt);
@@ -488,6 +501,7 @@ export class Game {
       const soll = ch.richtung ?? (this.mode==='free' && ch===this.fokus && this.orbit.eigen && this.view==='mine' ? ch.yaw : null) ?? Math.atan2(z.x-R.position.x, z.z-R.position.z);
       ch.yaw += Math.atan2(Math.sin(soll-ch.yaw), Math.cos(soll-ch.yaw))*(1-Math.exp(-dt*14)); R.rotation.set(0, ch.yaw+(ch.wirbel || 0), 0);
       ch.haltung?.(R, dt);      // Ereignisse führen die Figur: Krallen des Drachen, Spitzhacke (ereignisse.js)
+      if(ch.sprung) ch.c.springen(ch.sprung.k, ch.sprung.fuss);
       if(ch.skala!=null) R.scale.setScalar(ch.skala);      // Ereignisse lassen Figuren schrumpfen (Portal, Tausch, Taxi)
       if(ch.platt) R.scale.set(R.scale.x*(1+ch.platt*.28), R.scale.y*(1-ch.platt*.5), R.scale.z*(1+ch.platt*.28));      // Kopfsprung
       if(ch.beam){

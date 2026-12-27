@@ -21,7 +21,7 @@ function geos(){
 }
 
 // Zwischenwerte für hacken
-const [hv,hg,hd,hp,hu,hx,hz] = Array.from({ length:7 },()=>new THREE.Vector3()), hm = new THREE.Matrix4(), hq = new THREE.Quaternion();
+const [hv,hg,hd,hp,hu,hx,hz] = Array.from({ length:7 },()=>new THREE.Vector3()), hm = new THREE.Matrix4(), hq = new THREE.Quaternion(), qs = new THREE.Quaternion(), es = new THREE.Euler();
 
 export function createCharacter(color){
   const G = geos();
@@ -116,10 +116,12 @@ export function createCharacter(color){
     /** Laufen an/aus (für Minispiele). speed>1 spielt die Animation schneller. */
     run(on, speed=1){ if(!skin) return; skin.play(on ? 'Laufen' : 'Stehen', { fade:0.15 }); skin.mixer.timeScale = on ? speed : 1; },
     /** Hängt in der Luft und strampelt (Drachenritt). Nach update aufrufen, in jedem Bild; t: Sekunden seit dem Zupacken */
-    baumeln(t){ if(!skin) return; const s = Math.max(.45, Math.exp(-t*.5)); for(const [n,v] of [['L',1],['R',-1]]){ const arm = skin.teil('Arm'+n), bein = skin.teil('Leg'+n); if(arm) arm.rotation.set(-1.15+Math.sin(t*9+v*1.4)*.3*s,0,v*.12); if(bein) bein.rotation.set(.12+Math.sin(t*7.5+v*1.57)*.75*s,0,v*.06); } const k = skin.teil('Head'); if(k) k.rotation.set(-.12+Math.sin(t*3)*.05,Math.sin(t*1.7)*.25,0); },
+    baumeln(t){ if(!skin) return; const s = Math.max(.45, Math.exp(-t*.5)); for(const [n,v] of [['L',1],['R',-1]]){ const arm = skin.stelle('Arm'+n), bein = skin.stelle('Leg'+n); if(arm) arm.rotation.set(-1.15+Math.sin(t*9+v*1.4)*.3*s,0,v*.12); if(bein) bein.rotation.set(.12+Math.sin(t*7.5+v*1.57)*.75*s,0,v*.06); } const k = skin.stelle('Head'); if(k) k.rotation.set(-.12+Math.sin(t*3)*.05,Math.sin(t*1.7)*.25,0); },
+    /** Hält sich vorn an etwas Rundem fest (Rakete). s: 0 bis 1 wie fest, liegt: 1 = der Körper liegt waagerecht, dann schaut der Kopf nach vorn und die Beine strecken sich. Nach update aufrufen */
+    klammern(s, liegt=0){ if(!skin) return; const d = (n,x,y=0,z=0)=>{ const b = skin.stelle(n); if(b) b.quaternion.slerp(qs.setFromEuler(es.set(x,y,z)), s); }; d('Spine',0); d('Head',-.12-.38*liegt); for(const [n,v] of [['L',1],['R',-1]]){ d('Arm'+n,-1.5,0,v*.12); d('Leg'+n,.12*liegt,0,v*.08); } },
     /** Schlägt mit der Spitzhacke (Goldmine): beide Hände am Stiel. w: 0 ausgeholt, 1 getroffen. Nach update aufrufen; setzt auch die Hacke in der Szene */
     hacken(w, hacke){
-      const T = skin?.teil, m = (a,b)=>a+(b-a)*w, S = T?.('Spine') ?? bodyG;
+      const T = skin?.stelle, m = (a,b)=>a+(b-a)*w, S = T?.('Spine') ?? bodyG;
       if(skin){ S.rotation.set(m(-.16,.4),m(-.3,.12),0); T('Head')?.rotation.set(m(.1,-.22),m(.26,-.1),0); T('LegL')?.rotation.set(m(-.3,-.42),0,.08); T('LegR')?.rotation.set(m(.3,.38),0,-.08); }
       root.updateWorldMatrix(true,false); S.updateWorldMatrix(true,true); const e = skin ? S.getWorldScale(hv).y/root.scale.y : 1;      // Meter in Knochenmaß
       const schulter = skin ? T('ArmL')?.position.y*e : .5;
@@ -129,8 +131,15 @@ export function createCharacter(color){
       hx.set(0,-hd.z,hd.y).addScaledVector(hd,0).normalize(); hz.crossVectors(hx,hd).normalize(); hx.crossVectors(hd,hz); hm.makeBasis(hx,hd,hz); hq.setFromRotationMatrix(hm);
       S.getWorldQuaternion(hacke.quaternion).multiply(hq); hacke.position.copy(hg).divideScalar(e).applyMatrix4(S.matrixWorld);
     },
-    /** Arme nach dem Hacken wieder auf normale Länge */
-    loslassen(){ for(const n of ['ArmL','ArmR']) skin?.teil(n)?.scale.set(1,1,1); },
+    /** Haltung in der Luft, wenn die Figur von Feld zu Feld springt. Nach update aufrufen; k: 0 abgesprungen, 1 gelandet, seite: 1 oder -1, welches Bein vorn ist */
+    springen(k, seite, mix=1){
+      if(!skin) return; const s = Math.sin(k*Math.PI)**.6*mix, vor = (1-k)*2-1;      // vor: 1 beim Absprung, -1 bei der Landung
+      const d = (n,x,y=0,z=0)=>{ const b = skin.stelle(n); if(b) b.quaternion.slerp(qs.setFromEuler(es.set(x,y,z)), s); };
+      d('Spine',.10+vor*.08); d('Head',-.10-vor*.06);
+      for(const [n,v] of [['L',1],['R',-1]]){ const q = v*seite; d('Leg'+n, q>0 ? -.75+vor*.2 : .55-(1-k)*.1-k*.75, 0, v*.05); d('Arm'+n, q>0 ? .35-k*.5 : -1.5+k*.7, 0, v*(.35+.25*Math.sin(k*Math.PI))); }
+    },
+    /** So hoch über den Füßen steht, wer auf dem Kopf dieser Figur landet */
+    get kopf(){ return skin ? skin.kopf : 1.72; },
     setSkin,
     get skinId(){ return skinWant; },
     get visible(){ return state.target>0; }

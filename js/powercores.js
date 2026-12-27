@@ -48,8 +48,8 @@ function stoff(kristall, farbe='#fff'){
         totalEmissiveRadiance += diffuseColor.rgb*mix(.30+.14*puls,.95,vGlut)+uRand*(r*r*r*.7*(1.-vGlut)+glanz*.38*(1.-vGlut)); }` : 'totalEmissiveRadiance += diffuseColor.rgb*(.10+.85*vGlut);'); };
   m.customProgramCacheKey = ()=>'core-'+kristall; return m;
 }
-const licht = (farbe, frag, mehr={})=>new THREE.ShaderMaterial({ transparent:true, depthWrite:false, side:THREE.DoubleSide, blending:THREE.AdditiveBlending, uniforms:{ uZeit:zeit, f:{ value:new THREE.Color(farbe) }, an:{ value:1 }, ...mehr },
-  vertexShader:'varying vec3 q; varying vec2 u; void main(){ q=position; u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader:'varying vec3 q; varying vec2 u; uniform float uZeit, an; uniform vec3 f; void main(){ '+frag+' }' });
+const licht = (farbe, frag, mehr={})=>new THREE.ShaderMaterial({ transparent:true, depthWrite:false, side:THREE.DoubleSide, blending:THREE.AdditiveBlending, uniforms:{ uZeit:zeit, f:{ value:new THREE.Color(farbe) }, an:{ value:1 }, nah:{ value:1 }, ...mehr },
+  vertexShader:'varying vec3 q; varying vec2 u; void main(){ q=position; u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader:'varying vec3 q; varying vec2 u; uniform float uZeit, an, nah; uniform vec3 f; void main(){ '+frag+' }' });
 
 export class PowerCores {
   constructor(spiel){
@@ -72,7 +72,7 @@ export class PowerCores {
     const kristall = netz(F.kristall,this.kristalle[welt]), fassung = netz(F.fassung,this.metall), funken = new THREE.Mesh(F.funken,this.metall), ring = new THREE.Group(), kern = new THREE.Group();
     ring.add(new THREE.Mesh(T.ring,this.ringstoff[welt])); for(let i=0;i<3;i++){ const s = new THREE.Mesh(T.stein,this.ringstoff[welt]), w = i/3*Math.PI*2; s.position.set(Math.cos(w)*1.62,Math.sin(w)*1.62,0); ring.add(s); }
     kern.add(kristall,fassung,funken,ring); g.add(kern);
-    const saeule = new THREE.Mesh(T.saeule, licht(CORES[welt].farbe,'float h=u.y, s=pow(abs(sin(u.x*18.85+uZeit*.5)),3.)*.35+.65, b=.75+.25*sin(h*60.-uZeit*5.); gl_FragColor=vec4(f*an*(1.-h)*(1.-h)*.17*s*b,1.);'));
+    const saeule = new THREE.Mesh(T.saeule, licht(CORES[welt].farbe,'float h=u.y, s=pow(abs(sin(u.x*18.85+uZeit*.5)),3.)*.35+.65, b=.75+.25*sin(h*60.-uZeit*5.); gl_FragColor=vec4(f*an*nah*(1.-h)*(1.-h)*.17*s*b,1.);'));
     const schein = new THREE.Mesh(T.schein, licht(CORES[welt].farbe,'float r=length(q.xz), k=fract(uZeit*.5), w=smoothstep(.16,0.,abs(r-1.4-k*1.5))*(1.-k); gl_FragColor=vec4(f*an*(smoothstep(3.,.4,r)*.42*smoothstep(3.,2.4,r)+w*.8),1.);'));
     saeule.renderOrder = 4; schein.renderOrder = 3; saeule.frustumCulled = false;
     return { welt, g, kern, kristall, fassung, funken, ring, saeule, schein };
@@ -179,6 +179,7 @@ export class PowerCores {
     zeit.value = t; const kam = this.g.kamera.position;
     for(const c of [this.aktiv, this.fliegt]){ if(!c) continue;
       const p = c.g.position; if(!c.frei) p.copy(c.feld.pos).y += HOEHE+c.hoch+Math.sin(t*1.7)*.14;
+      c.saeule.material.uniforms.nah.value = glatt((Math.hypot(kam.x-c.saeule.position.x, kam.z-c.saeule.position.z)-1.4)/3);      // steht die Kamera in der Lichtsäule, wäre sonst das ganze Bild eingefärbt
       c.g.scale.setScalar(c.gr); c.kern.rotation.y = Math.atan2(kam.x-p.x, kam.z-p.z)+Math.sin(t*.9)*.45+c.dreh;      // zeigt sein Symbol immer ungefähr zur Kamera
       c.fassung.rotation.z = Math.sin(t*.6)*.10; c.funken.rotation.z = -t*.35; c.kristall.scale.setScalar(1+Math.sin(t*2.6)*.035); c.ring.rotation.set(t*.9, t*.6, 0);
     }

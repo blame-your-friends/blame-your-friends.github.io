@@ -34,6 +34,7 @@ export const thumbUrl = id => `skins/thumbs/${id}.webp`;
 const loader = new GLTFLoader();
 const cache = new Map();
 const TARGET_HEIGHT = 1.8;
+const BEIN = .418;                 // von der Hüfte bis zur Sohle, bei allen Skins gleich
 
 // ---------- Weniger Zeichenaufrufe ----------
 // Eine Figur besteht aus rund 60 Einzelteilen. Alles, was am selben Knochen hängt, wird beim Laden zu einem Teil verschmolzen;
@@ -110,6 +111,14 @@ function umriss(scene){
   }
 }
 
+/** Wie hoch ist die Figur über der Mitte, dort wo jemand auf ihrem Kopf steht? Ohren, Hörner und Antennen daneben zählen nicht */
+function kopfhoehe(scene, oben, s, minY){
+  const r = new THREE.Raycaster(), ab = new THREE.Vector3(0,-1,0), o = new THREE.Vector3(); let y = -1e9; scene.updateMatrixWorld(true);
+  const l = []; scene.traverse(x=>{ if(x.isMesh && !x.userData.umriss && x.visible) l.push(x); });
+  for(const [a,b] of [[0,0],[.1,0],[-.1,0],[.1,.08],[-.1,.08]]){ const t = r.set(o.set(a/s,oben+1,b/s),ab) || r.intersectObjects(l,false)[0]; if(t) y = Math.max(y,t.point.y); }
+  return y>-1e8 ? (y-minY)*s : TARGET_HEIGHT;
+}
+
 /** Lädt ein Skin-Modell einmal und liefert danach immer dieselbe Vorlage. */
 export function loadSkin(id){
   if(!SKIN_IDS.has(id)) id = SKINS[0].id;
@@ -123,7 +132,7 @@ export function loadSkin(id){
       verschmelzen(scene);
       umriss(scene);
       scene.traverse(o=>{ if(o.isMesh && !o.userData.umriss){ o.castShadow = !/^Eye/.test(o.parent?.name||'') && !/^Eye/.test(o.name) && !o.material.transparent; o.receiveShadow = false; } });
-      return { scene, clips:gltf.animations, scale:TARGET_HEIGHT/h, minY:box.min.y };
+      return { scene, clips:gltf.animations, scale:TARGET_HEIGHT/h, minY:box.min.y, kopf:kopfhoehe(scene, box.max.y, TARGET_HEIGHT/h, box.min.y) };
     }).catch(e=>{ cache.delete(id); throw e; }));
   }
   return cache.get(id);
@@ -140,14 +149,29 @@ export async function instantiateSkin(id){
   const mixer = new THREE.AnimationMixer(model);
   const actions = {};
   t.clips.forEach(c=>{ actions[c.name] = mixer.clipAction(c); });
-  let current = null;
+  let current = null, dauer = 0;
+  // Überblenden mit eigenen Gewichten, die zusammen immer 1 ergeben. crossFadeFrom beginnt jedes Mal bei voll/leer:
+  // schnell nacheinander gerufen (laufen, stehen, jubeln) springt die Haltung, und zweimal dieselbe Bewegung zeigt kurz die Rohhaltung.
+  const laeuft = new Map(), doppel = {}, huefte = t.scene.getObjectByName('Hips')?.position.y ?? 0;
+  const mische = dt=>{
+    if(laeuft.size<2) return; const alt = laeuft.get(current), neu = dauer>0 ? Math.min(1, alt+dt/dauer) : 1, rest = alt<1 ? (1-neu)/(1-alt) : 0;
+    for(const [a,w] of laeuft){ const v = a===current ? neu : w*rest; if(a!==current && v<.001){ a.stop(); laeuft.delete(a); } else { laeuft.set(a,v); a.setEffectiveWeight(v); } }
+  };
+  // Von Hand gestellte Knochen (Drachenritt, Spitzhacke, Sprung): vor der nächsten Bewegung zurück, der Mixer schreibt nur, was sich geändert hat
+  const gestellt = new Map(), stelle = n=>{ const k = teil(n); if(k && !gestellt.has(k)) gestellt.set(k,[k.quaternion.clone(), k.scale.clone()]); return k; };
+  const weiter = mixer.update.bind(mixer);
+  mixer.update = dt=>{ gestellt.forEach(([q,s],k)=>{ k.quaternion.copy(q); k.scale.copy(s); }); gestellt.clear(); mische(dt); weiter(dt); hocke(); return mixer; };
+  // Beim Jubeln und Tanzen geht die Hüfte in die Hocke, die Beine sind aber starr: Sie werden so viel kürzer, dass die Füße auf dem Boden bleiben
+  const hocke = ()=>{ let w = 0; for(const [a,v] of laeuft) if(/^(Jubeln|Tanzen)/.test(a.getClip().name)) w += v; const h = teil('Hips'); if(!w || !h) return; const tief = huefte-h.position.y; if(tief<=0) return; for(const n of ['LegL','LegR']){ const b = stelle(n); if(b) b.scale.y *= 1-Math.min(.5, tief/BEIN)*w; } };
   function play(name, { once=false, fade=0.25, then='Stehen' } = {}){
-    const a = actions[name]; if(!a) return;
+    let a = actions[name]; if(!a) return;
     if(current === a && !once) return;
+    if(current === a){ a = doppel[name] ??= mixer.clipAction(a.getClip().clone()); doppel[name] = current; actions[name] = a; }      // dieselbe noch einmal: Zwilling, damit weich übergeblendet wird
     a.reset();
     a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity);
     a.clampWhenFinished = once;
-    if(current) a.crossFadeFrom(current, fade, false);
+    if(!laeuft.has(a)) laeuft.set(a, current ? 0 : 1);
+    a.setEffectiveWeight(laeuft.get(a)); dauer = fade;
     a.play();
     current = a;
     if(once){
@@ -155,7 +179,7 @@ export async function instantiateSkin(id){
       mixer.addEventListener('finished', onDone);
     }
   }
-  play('Stehen', { fade:0 });
   const teile = {}, teil = n=>teile[n] ??= model.getObjectByName(n);
-  return { id, holder, mixer, play, teil };
+  play('Stehen', { fade:0 });
+  return { id, holder, mixer, play, teil, stelle, kopf:t.kopf };
 }

@@ -163,15 +163,20 @@ export class Items {
   }
   async rakete(ch){
     const j = await this._ja(ch,'rakete'); if(j!==true) return j || false; const ziel = this._landeplatz(ch); if(!ziel) return 'nein'; this._weg(ch,'rakete');
-    const E = this.E, L = this.g.laeufer, p = E._ort(ch), q = L.platz(ch, ziel.id, p), R = E._ding(rakete()), dir = new THREE.Vector3(), stand = p.clone().setY(p.y+.75); R.scale.setScalar(1.25); R.position.copy(stand);
-    const sitz = ()=>ch.c.root.position.copy(R.position).addScaledVector(dir.set(0,1,0),.12);
-    this.klang.anlauf(1.1); if(!await E.fahre(.5, k=>{ R.scale.setScalar(max(.01,1.25*glatt(k))); ch.c.root.position.y = p.y+glatt(k)*.9; })) return false;
-    if(!await E.fahre(.9, k=>{ R.position.set(stand.x+sin(k*70)*.04*k,stand.y,stand.z); E.funkeln.streu(v.copy(stand).setY(p.y+.1),2,3,.6,FEUER); })) return false;
-    const weit = p.distanceTo(q), hoch = 12+weit*.12, kurve = new THREE.CatmullRomCurve3([stand, stand.clone().lerp(q,.08).setY(p.y+hoch*.7), stand.clone().lerp(q,.5).setY(max(p.y,q.y)+hoch), q.clone().lerp(p,.08).setY(q.y+hoch*.65), q.clone().setY(q.y+.75)]);
-    this.klang.knall(); this.klang.zisch(300,2.6,.8,.8,0,2.4); E._ring(p.clone(),'#ff9a3d',5); E.blickAuf = ()=>R.position; E._weite(23,.5);
-    if(!await E.fahre(2.6+weit*.008, k=>{ const e = glatt(k); kurve.getPoint(e,R.position); kurve.getTangent(e,dir); if(k>.82) dir.lerp(OBEN,(k-.82)/.18).normalize(); if(dir.lengthSq()>.01) R.quaternion.setFromUnitVectors(OBEN,dir); E.funkeln.streu(v.copy(R.position).addScaledVector(dir,-.9),2,1.6,.8,FEUER); ch.richtung = Math.atan2(q.x-p.x,q.z-p.z); sitz(); ch.c.root.position.y += .3; })) return false;
-    L.setze(ch, ziel.id, ziel.vorher); ch.richtung = null; E._ring(q.clone(),'#ff9a3d',4); E._schau(ch,15); this.klang.klack(1);
-    const oben = ch.c.root.position.clone(); if(!await E.fahre(.4, k=>{ ch.c.root.position.lerpVectors(oben,q,k).y += sin(k*PI)*.8; R.scale.setScalar(max(.01,1.25*(1-k))); })) return false;
+    const E = this.E, L = this.g.laeufer, p = E._ort(ch), q = L.platz(ch, ziel.id, p), R = E._ding(rakete()), G = 1.25, HOCH = .83, AB = .66;      // HOCH: Mitte der stehenden Rakete über dem Feld, AB: Abstand der Figur von ihrer Achse
+    const hin = q.clone().sub(p).setY(0).normalize(), dir = new THREE.Vector3(), seite = new THREE.Vector3(), quer = new THREE.Vector3(), M = new THREE.Matrix4(), stand = p.clone().addScaledVector(hin,AB).setY(p.y+HOCH), landung = q.clone().addScaledVector(hin,AB).setY(q.y+HOCH);
+    // Die Figur hält sich am Rücken der Rakete fest, zwischen den Flossen. neige: 0 senkrecht, π/2 waagerecht, dann liegt sie oben auf
+    let neige = 0; const lage = ()=>{ dir.copy(OBEN).multiplyScalar(Math.cos(neige)).addScaledVector(hin,sin(neige)); seite.copy(OBEN).multiplyScalar(sin(neige)).addScaledVector(hin,-Math.cos(neige)); R.quaternion.setFromRotationMatrix(M.makeBasis(quer.crossVectors(dir,seite),dir,seite)); };
+    lage(); ch.richtung = Math.atan2(hin.x,hin.z); let fest = 0;
+    ch.haltung = (r,dt)=>{ fest = min(1,fest+dt*3); ch.c.klammern(glatt(fest), min(1,Math.abs(neige))); };
+    this.klang.anlauf(1.1); if(!await E.fahre(.5, k=>{ const g = max(.01,glatt(k)); R.scale.setScalar(G*g); R.position.copy(stand).setY(p.y+HOCH*g); })) return false;
+    if(!await E.fahre(.9, k=>{ R.position.set(stand.x+sin(k*70)*.03*k,stand.y,stand.z); E.funkeln.streu(v.copy(stand).setY(p.y+.1),2,3,.6,FEUER); })) return false;
+    const weit = p.distanceTo(q), hoch = 12+weit*.12, kurve = new THREE.CatmullRomCurve3([stand, stand.clone().lerp(landung,.08).setY(p.y+hoch*.7), stand.clone().lerp(landung,.5).setY(max(p.y,q.y)+hoch), landung.clone().lerp(stand,.08).setY(q.y+hoch*.65), landung]);
+    this.klang.knall(); this.klang.zisch(300,2.6,.8,.8,0,2.4); E._ring(p.clone(),'#ff9a3d',5); E.blickAuf = ()=>R.position; E._weite(23,.5,E._frei(v.copy(stand).setY(p.y+7),this.g.orbit.yaw,.5,23));
+    ch.haltung = r=>{ ch.c.klammern(1, min(1,Math.abs(neige))); r.quaternion.setFromRotationMatrix(M.makeBasis(quer.crossVectors(seite,dir),dir,quer.clone().crossVectors(quer,dir))); r.position.copy(R.position).addScaledVector(seite,AB).addScaledVector(dir,-HOCH); };
+    let da = false; if(!await E.fahre(2.6+weit*.008, k=>{ const e = glatt(k); if(k>.5 && !da){ da = true; E._ankunft(ziel.id, q, 19); } kurve.getPoint(e,R.position); kurve.getTangent(e,v); neige = min(1.9,Math.atan2(max(0,v.dot(hin)),v.y))*glatt(k/.15)*(1-glatt((k-.68)/.3)); lage(); E.funkeln.streu(v.copy(R.position).addScaledVector(dir,-.9),2,1.6,.8,FEUER); })) return false;
+    ch.haltung = null; ch.c.root.position.copy(q); ch.yaw = Math.atan2(hin.x,hin.z); L.setze(ch, ziel.id, ziel.vorher); E._ring(q.clone(),'#ff9a3d',4); E._schau(ch,15); this.klang.klack(1);
+    if(!await E.fahre(.4, k=>{ const g = max(.01,1-glatt(k)); R.scale.setScalar(G*g); R.position.copy(landung).setY(q.y+HOCH*g); })) return false; ch.richtung = null;
     ch.c.root.position.copy(q); ch.c.cheer(); return this._hinweis(ch,'rakete',`Noch ${VOR_CORE} Felder bis zum Power Core!`,1.3);
   }
 

@@ -4,12 +4,15 @@ import { AREAS, FELDER } from './board.js';
 import { SparkFlug } from './spark.js';
 import { feldBild } from './karte/feldbilder.js';
 import { bildVon } from './karte/felder.js';
+import { gefaelle } from './karte/mass.js';
 
 const $ = id=>document.getElementById(id);
 const V = (x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
-const HOCH = .3;                 // so hoch steht die Figur über der Feldmitte
+const HOCH = .26;                // so hoch steht die Figur über der Feldmitte: genau auf der Platte
 const SCHRITT = .44;             // Sekunden je Feld
-const KREIS = 4.2;               // auf dem Himmelskompass läuft man außen um die Figur in der Mitte herum
+const KREIS = 6.2;               // auf dem Himmelskompass läuft man außen um die Figur in der Mitte herum, wo der Boden eben ist
+const AUSSEN = 7.6;              // weiter außen geht man an denen vorbei, die dort stehen
+const RING = 1.08;               // Abstand von der Feldmitte, wenn dort schon jemand steht
 
 export class Laeufer {
   constructor(spiel){
@@ -58,16 +61,17 @@ export class Laeufer {
   async halt(ch){ ch.c.run(false); ch.richtung = null; this.rest = 0; return ch.aufKopf ? this.g.kopfsprung.runter(ch) : true; }
   /** Ein einzelner Sprung an einen beliebigen Ort */
   sprung(ch, ziel, dauer, hoch){
-    const a = ch.c.root.position.clone(); ch.c.run(true,1.5); this._folgeBlick(ziel);
+    const a = ch.c.root.position.clone(); ch.c.run(true,1.5); ch.reitet = null; this._folgeBlick(ziel);
     return new Promise(ok=>{ this.gang = { ch, teile:[{ a, b:ziel.clone(), dauer:dauer/(this.schnell||1), hoch }], t:0, ok }; });
   }
-  _ende(ch, da){ ch.aufKopf = false; ch.c.run(false); ch.richtung = null; delete ch.tag.dataset.wurf; this.folge = null; return da; }
+  _ende(ch, da){ ch.aufKopf = false; ch.reitet = null; ch.sprung = null; ch.c.run(false); ch.richtung = null; delete ch.tag.dataset.wurf; this.folge = null; return da; }
 
   /** Kamerablick auf einen Punkt: weg vom Wahrzeichen der Welt, damit kein Haus im Weg steht, und so, dass kein Berg davor liegt */
   blick(p, pitch, dist, nurHoch=false, bisher=0){
     const A = AREAS.find(a=>a.sx*p.x>3 && a.sz*p.z>3), m = A ? V(A.sx*37,0,A.sz*37) : V(), yaw0 = Math.atan2(p.x-m.x, p.z-m.z);
     const frei = (y,n)=>{ for(let s=3;s<=dist+1;s+=1.6){ const q = Math.cos(n)*s; if(this.g.board.heightAt(p.x+Math.sin(y)*q, p.z+Math.cos(y)*q) > p.y+1+Math.sin(n)*s-.7) return false; } return true; };
-    for(const n of [pitch, pitch+.2, pitch+.4]) for(const d of nurHoch ? [bisher,0,.35,-.35] : [0,.35,-.35,.7,-.7,1.1,-1.1]) if(frei(yaw0+d,n)) return { yaw:yaw0+d, pitch:n, seite:d };
+    // erst ganz frei, also auch ohne Baum oder Dach davor, sonst zählt nur das Gelände
+    for(const ganz of [true,false]) for(const n of [pitch, pitch+.2, pitch+.4]) for(const d of nurHoch ? [bisher,0,.35,-.35] : [0,.35,-.35,.7,-.7,1.1,-1.1]) if(ganz ? this.g.board.sicht(p,yaw0+d,n,dist) : frei(yaw0+d,n)) return { yaw:yaw0+d, pitch:n, seite:d };
     return { yaw:yaw0, pitch:Math.min(1.35,pitch+.65), seite:0 };
   }
   _folgeBlick(ziel){ const o = this.g.orbit; if(o.eigen) return; const b = this.blick(ziel, .72, o.wantDist, true, this.seite); this.seite = b.seite; o.wantPitch = b.pitch; o.wantYaw = o.yaw+Math.atan2(Math.sin(b.yaw-o.yaw),Math.cos(b.yaw-o.yaw)); }
@@ -75,21 +79,34 @@ export class Laeufer {
   /** Platz auf einem Feld; stehen dort schon andere, rückt die Figur zur Seite */
   platz(ch, id, von){
     const f = this.felder[id], p = f.pos.clone(); p.y += HOCH;
-    if(f.type==='kompass'){ const w = Math.atan2(von.x,von.z); return p.add(V(Math.sin(w)*KREIS,0,Math.cos(w)*KREIS)); }
+    const andere = this.g.chars.filter(c=>c!==ch && c.feld===id), frei = (q,d)=>!andere.some(c=>Math.hypot(c.c.root.position.x-q.x, c.c.root.position.z-q.z)<d);
+    if(f.type==='kompass'){ p.y -= HOCH-.05; const w0 = Math.atan2(von.x,von.z); for(const s of [0,1,-1,2,-2,3,-3,4,-4]){ const w = w0+s*.2, q = p.clone().add(V(Math.sin(w)*KREIS,0,Math.cos(w)*KREIS)); if(s===-4 || frei(q,1.1)) return q; } }
     if(f.type==='start'){ const pad = this.g.board.pads.find(q=>q.space===f), frei = pad.spots.findIndex(s=>!this.g.chars.some(c=>c!==ch && c.c.root.position.distanceTo(s.pos)<.5)); return pad.spots[Math.max(0,frei)].pos.clone(); }
-    const da = this.g.chars.filter(c=>c!==ch && c.feld===id).length;
-    if(da){ const w = da*2.4; p.x += Math.sin(w)*.95; p.z += Math.cos(w)*.95; }
+    // Mitte, sonst der erste freie von sieben Plätzen rundherum. Auf den gewölbten Brücken liegt der Platz schräg
+    if(!frei(p,.8)){ const [gx,gz] = gefaelle(p.x,p.z), m = p.clone(); for(const i of [1,5,3,0,4,2,6]){ const w = i*Math.PI*2/7, x = Math.sin(w)*RING, z = Math.cos(w)*RING; p.set(m.x+x, m.y+x*gx+z*gz, m.z+z); if(frei(p,.8)) break; } }
     return p;
+  }
+  /** Wegstücke auf dem Himmelskompass am Rand entlang von einem Punkt in Richtung ziel, abstand: so viel Bogenmaß davor stehen bleiben */
+  _rand(ch, von, ziel, abstand=0){
+    const m = this.felder.find(f=>f.type==='kompass').pos, a = Math.atan2(von.x-m.x,von.z-m.z), b = Math.atan2(ziel.x-m.x,ziel.z-m.z), l = []; let d = Math.atan2(Math.sin(b-a),Math.cos(b-a)); d = Math.sign(d)*Math.max(0,Math.abs(d)-abstand);
+    const n = Math.ceil(Math.abs(d)/.12), voll = this.g.chars.some(c=>c!==ch && this.felder[c.feld].type==='kompass'), r0 = Math.hypot(von.x-m.x,von.z-m.z);
+    for(let i=1,v=von;i<=n;i++){ const k = i/n, w = a+d*k, r = r0+(KREIS-r0)*k+(voll ? Math.sin(k*Math.PI)*(AUSSEN-KREIS) : 0), p = V(m.x+Math.sin(w)*r, von.y, m.z+Math.cos(w)*r); l.push({ a:v, b:p, dauer:v.distanceTo(p)/11+.001, hoch:0 }); v = p; }
+    return l;
+  }
+  /** Kopfsprung vom oder zum Himmelskompass: erst am Rand entlang bis in die Nähe, nicht quer durch die Mitte. false bei Abbruch */
+  async ueberKompass(ch, id, ziel){
+    const gehe = teile=>teile.length ? new Promise(ok=>{ ch.reitet = null; ch.c.run(true,1.5); this.gang = { ch, teile, t:0, ok }; }) : true;
+    if(this.felder[ch.feld].type==='kompass') return gehe(this._rand(ch, ch.c.root.position.clone(), ziel));
+    if(this.felder[id].type!=='kompass') return true;
+    const von = ch.c.root.position.clone(), m = this.felder[id].pos, w = Math.atan2(von.x-m.x,von.z-m.z), p = V(m.x+Math.sin(w)*AUSSEN, m.y+.05, m.z+Math.cos(w)*AUSSEN); if(p.distanceTo(ziel)<3.4) return true;
+    return await this.sprung(ch, p, SCHRITT, .85) && gehe(this._rand(ch, p, ziel, .35));
   }
   _schritt(ch, id){
     const von = ch.c.root.position.clone(), jetzt = this.felder[ch.feld], ziel = this.platz(ch, id, von), teile = [];
-    if(jetzt.type==='kompass'){      // erst am Rand entlang bis zur richtigen Brücke
-      const m = jetzt.pos, a = Math.atan2(von.x-m.x,von.z-m.z), b = Math.atan2(ziel.x-m.x,ziel.z-m.z), d = Math.atan2(Math.sin(b-a),Math.cos(b-a)), n = Math.max(1,Math.ceil(Math.abs(d)/.35));
-      for(let i=1,l=von;i<=n;i++){ const w = a+d*i/n, p = V(m.x+Math.sin(w)*KREIS, von.y, m.z+Math.cos(w)*KREIS); teile.push({ a:l, b:p, dauer:l.distanceTo(p)/11+.001, hoch:0 }); l = p; }
-    }
+    if(jetzt.type==='kompass') teile.push(...this._rand(ch, von, ziel));      // erst am Rand entlang bis zur richtigen Brücke
     const a = teile.length ? teile[teile.length-1].b : von, l = a.distanceTo(ziel);
     teile.push({ a, b:ziel, dauer:SCHRITT/(this.schnell||1)*Math.max(.8,Math.min(1.35,l/5)), hoch:.85+Math.abs(ziel.y-a.y)*.4 });
-    this._folgeBlick(ziel);
+    this._folgeBlick(ziel); ch.reitet = null;
     ch.c.run(true, 1.5);
     return new Promise(ok=>{ this.gang = { ch, teile, t:this.rest, ok }; this.rest = 0; });      // angebrochene Zeit mitnehmen, sonst stockt es auf jedem Feld
   }
@@ -160,7 +177,7 @@ export class Laeufer {
     const g = this.gang, w = this.wahl, p = this.pausen; this.gang = null; this.pausen = []; this.folge = null;
     if(g){ g.ch.c.root.position.copy(this.platz(g.ch, g.ch.feld, g.teile[0].a)); g.ok(false); }
     this._wahlWeg(); w?.ok(null); p.forEach(x=>x.ok(false));
-    this.sparkFlug.weg(); this.g.chars.forEach(ch=>{ delete ch.tag.dataset.spark; this._stand(ch); ch.stauch = null; ch.platt = 0; ch.aufKopf = false; });
+    this.sparkFlug.weg(); this.g.chars.forEach(ch=>{ delete ch.tag.dataset.spark; this._stand(ch); ch.stauch = null; ch.platt = 0; ch.aufKopf = false; ch.reitet = null; ch.sprung = null; });
   }
 
   update(t, dt){
@@ -171,8 +188,8 @@ export class Laeufer {
       g.t += dt; let s = g.teile[0];
       while(g.t>=s.dauer && g.teile.length>1){ g.t -= s.dauer; g.teile.shift(); s = g.teile[0]; }
       const k = Math.min(1,g.t/s.dauer), p = g.ch.c.root.position; p.lerpVectors(s.a,s.b,k); if(g.ch===this.folge) this.standY = p.y; p.y += Math.sin(k*Math.PI)*s.hoch;
-      g.ch.richtung = Math.atan2(s.b.x-s.a.x, s.b.z-s.a.z);
-      if(k===1 && g.teile.length===1){ this.rest = Math.min(.05, g.t-s.dauer); this.gang = null; g.ok(true); }
+      g.ch.richtung = Math.atan2(s.b.x-s.a.x, s.b.z-s.a.z); if(s.hoch>.3){ if(!g.fuss) g.fuss = this.fuss = -(this.fuss||1); g.ch.sprung = { k, fuss:g.fuss }; } else g.ch.sprung = null;
+      if(k===1 && g.teile.length===1){ this.rest = Math.min(.05, g.t-s.dauer); this.gang = null; g.ch.sprung = null; if(s.hoch){ g.ch.stauch = 0; g.ch.wucht = .2; } g.ok(true); }
     }
     if(this.folge) { const p = this.folge.c.root.position; this.g.orbit.wantTarget.set(p.x, this.standY+1, p.z); }      // ohne das Hüpfen, sonst wippt die Kamera mit
     if(this.wahl){ const cam = this.g.kamera, a = V(), b = V();
