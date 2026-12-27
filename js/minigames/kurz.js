@@ -46,6 +46,9 @@ export const KURZ = {
   tauchen:{ ziel:'Hol Schätze hoch, bevor die Luft ausgeht!', tipps:[['💎','Tiefer ist wertvoller'],['🎒','Viel Beute macht langsam'],['🫧','Ohne Luft ist alles weg']], tasten:[['WASD','Schwimmen'],['LEER','Turbo']] },
   angeln:{ ziel:'Angel die dicksten Fische!', tipps:[['🎣','Wurf dorthin, wo Fische sind'],['❗','Beim Biss sofort klicken'],['🐟','Dick zählt mehr']], tasten:[['MAUS','Zielen'],['LMB','Werfen, anhauen']] },
   abfahrt:{ ziel:'Sei als Erster unten!', tipps:[['🟦','Pfeile geben Schub'],['🛹','Schanzen kürzen ab'],['🪨','Felsen bremsen dich']], tasten:[['AD','Lenken'],SPRUNG,['LMB','Rempeln']] },
+  eisstock:{ ziel:'Dein Stein soll in der Mitte liegen!', tipps:[['🥌','Länger halten = weiter'],['💥','Fremde Steine wegschießen'],['🌟','Der letzte zählt doppelt']], tasten:[['MAUS','Zielen'],['LMB','Halten, loslassen']] },
+  gier:{ ziel:'Greif zu, aber lass rechtzeitig los!', tipps:[['🪙','Halten sammelt Münzen'],['👄','Schnappt es zu, ist alles weg'],['😎','Als Letzter raus: +5']], tasten:[['LEER','Halten']] },
+  maler:{ ziel:'Zeichne die Linie genau nach!', tipps:[['✏️','Absetzen ist erlaubt'],['🎯','Daneben gibt Abzug'],['⏱️','Die Zeit läuft']], tasten:[['LMB','Halten und malen']] },
   korb:{ ziel:'Wirf die meisten Körbe!', tipps:[['🎯','Im grünen Bereich loslassen'],['🔥','Drei am Stück: doppelt'],['🏀','Der Korb wandert']], tasten:[['LEER','Halten, loslassen']] },
   // ---- 1 gegen 1 ----
   hockey:{ ziel:'Schieß zuerst fünf Tore!', tipps:[['↗️','Spiel über Bande']], tasten:[['WASD','Gleiten'],['LEER','Schmettern']] },

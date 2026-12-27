@@ -130,6 +130,12 @@ export const MINISPIELE = [
     lade:()=>import('./volleyball.js').then(m=>m.BeachVolley), ausblenden:g=>[kulisse(g)] },
   { id:'voelkerball', name:'Völkerball', min:2, max:8,
     lade:()=>import('./voelkerball.js').then(m=>m.DodgeBall), ausblenden:g=>[kulisse(g)] },
+  { id:'eisstock', name:'Eisstock', min:2, max:8,
+    lade:()=>import('./eisstock.js').then(m=>m.IceCurl), ausblenden:g=>[kulisse(g)] },
+  { id:'gier', name:'Gierschlund', min:2, max:8,
+    lade:()=>import('./gier.js').then(m=>m.GreedyMaw), ausblenden:g=>[kulisse(g)] },
+  { id:'maler', name:'Malmeister', min:2, max:8,
+    lade:()=>import('./maler.js').then(m=>m.PaintMaster), ausblenden:g=>[kulisse(g)] },
 ];
 /** Gruppen der Spielauswahl, sortiert wie in Jans Liste. Was in keiner Teamgruppe steht, ist „Alle gegen alle“. */
 const TEAMGROESSE = {
