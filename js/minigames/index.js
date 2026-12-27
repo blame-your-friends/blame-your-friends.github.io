@@ -112,6 +112,12 @@ export const MINISPIELE = [
     lade:()=>import('./minigolf.js').then(m=>m.MiniGolf), ausblenden:g=>[kulisse(g)] },
   { id:'kueken', name:'Kükenklau', min:2, max:8,
     lade:()=>import('./kueken.js').then(m=>m.ChickThief), ausblenden:g=>[kulisse(g)] },
+  { id:'schneeball', name:'Schneeballschlacht', min:2, max:8,
+    lade:()=>import('./schneeball.js').then(m=>m.SnowFight), ausblenden:g=>[kulisse(g)] },
+  { id:'jetpack', name:'Jetpack', min:2, max:8,
+    lade:()=>import('./jetpack.js').then(m=>m.JetRun), ausblenden:g=>[kulisse(g)] },
+  { id:'tauchen', name:'Schatztaucher', min:2, max:8,
+    lade:()=>import('./tauchen.js').then(m=>m.TreasureDive), ausblenden:g=>[kulisse(g)] },
 ];
 /** Gruppen der Spielauswahl, sortiert wie in Jans Liste. Was in keiner Teamgruppe steht, ist „Alle gegen alle“. */
 const TEAMGROESSE = {
