@@ -118,12 +118,24 @@ export const MINISPIELE = [
     lade:()=>import('./jetpack.js').then(m=>m.JetRun), ausblenden:g=>[kulisse(g)] },
   { id:'tauchen', name:'Schatztaucher', min:2, max:8,
     lade:()=>import('./tauchen.js').then(m=>m.TreasureDive), ausblenden:g=>[kulisse(g)] },
+  { id:'angeln', name:'Angelduell', min:2, max:8,
+    lade:()=>import('./angeln.js').then(m=>m.FishOff), ausblenden:g=>[kulisse(g)] },
+  { id:'abfahrt', name:'Abfahrt', min:2, max:8,
+    lade:()=>import('./abfahrt.js').then(m=>m.Downhill), ausblenden:g=>[kulisse(g)] },
+  { id:'korb', name:'Korbjagd', min:2, max:8,
+    lade:()=>import('./korb.js').then(m=>m.HoopShot), ausblenden:g=>[kulisse(g)] },
+  { id:'viergewinnt', name:'Vier gewinnt', min:2, max:8,
+    lade:()=>import('./viergewinnt.js').then(m=>m.ConnectFour), ausblenden:g=>[kulisse(g)] },
+  { id:'volleyball', name:'Beachvolleyball', min:2, max:8,
+    lade:()=>import('./volleyball.js').then(m=>m.BeachVolley), ausblenden:g=>[kulisse(g)] },
+  { id:'voelkerball', name:'Völkerball', min:2, max:8,
+    lade:()=>import('./voelkerball.js').then(m=>m.DodgeBall), ausblenden:g=>[kulisse(g)] },
 ];
 /** Gruppen der Spielauswahl, sortiert wie in Jans Liste. Was in keiner Teamgruppe steht, ist „Alle gegen alle“. */
 const TEAMGROESSE = {
-  1:['hockey','duell','sumo','stapel','panzer'],
-  2:['rhythmus','kochen','huckepack','pilot','erobern','unterschied'],
-  3:['kanonen','dreibein','fussball'],
+  1:['hockey','duell','sumo','stapel','panzer','viergewinnt'],
+  2:['rhythmus','kochen','huckepack','pilot','erobern','unterschied','volleyball'],
+  3:['kanonen','dreibein','fussball','voelkerball'],
 };
 export const GRUPPEN = [{ id:0, name:'Alle gegen alle' }, { id:1, name:'1 gegen 1' }, { id:2, name:'2 gegen 2' }, { id:3, name:'3 gegen 3' }];
 export const gruppeVon = id => +(Object.keys(TEAMGROESSE).find(k=>TEAMGROESSE[k].includes(id)) || 0);

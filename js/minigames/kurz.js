@@ -56,7 +56,7 @@ export const KURZ = {
   viergewinnt:{ ziel:'Vier in eine Reihe!', tipps:[['↔️','Waagerecht, senkrecht, schräg'],['⏱️','Zu langsam? Es fällt zufällig']], tasten:[['LMB','Spalte wählen'],['AD','Bewegen'],['LEER','Fallen lassen']] },
   // ---- Teams ----
   volleyball:{ ziel:'Der Ball darf nicht in euren Sand!', tipps:[['🟡','Lauf in den Ring'],['🤝','Höchstens drei Kontakte'],['🔥','Springen und schmettern']], tasten:[LAUF,['LMB','Schlagen'],SPRUNG] },
-  voelkerball:{ ziel:'Werft alle Gegner ab!', tipps:[['🏐','Drüberlaufen: aufheben'],['🧤','Rechtzeitig klicken: fangen'],['💚','Fangen holt einen zurück']], tasten:[LAUF,['LMB','Werfen, fangen'],SPRUNG] },
+  voelkerball:{ ziel:'Werft alle Gegner ab!', tipps:[['🏐','Drüberlaufen: aufheben'],['🧤','Rechtzeitig klicken: fangen'],['💚','Fangen holt einen zurück'],['❤️','Zwei Leben']], tasten:[LAUF,['LMB','Werfen, fangen'],SPRUNG] },
   erobern:{ ziel:'Färbt mehr Boden als das andere Team!', tipps:[['👣','Laufen färbt'],['💣','Länger halten, weiter werfen']], tasten:[LAUF,['LMB','Bombe halten']] },
   fussball:{ ziel:'Drei Tore gewinnen!', tipps:[['🔥','Feuerball hält keiner'],['🥅','Riesentor holen']], tasten:[LAUF,['LMB','Schuss'],['RMB','Grätsche'],SPRUNG] },
   kanonen:{ ziel:'Schießt die Festung kaputt, dann wird getauscht!', tipps:[['🟡','Goldsteine zählen dreifach'],['🛡️','Abwehr: Ringe abdecken']], tasten:[['MAUS','Zielen'],['LMB','Schießen'],['WASD','Schild fliegen']] },
