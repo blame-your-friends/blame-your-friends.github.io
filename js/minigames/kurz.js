@@ -48,7 +48,7 @@ export const KURZ = {
   fussball:{ ziel:'Drei Tore gewinnen!', tipps:[['🔥','Feuerball hält keiner'],['🥅','Riesentor holen']], tasten:[LAUF,['LMB','Schuss'],['RMB','Grätsche'],SPRUNG] },
   kanonen:{ ziel:'Schießt die Festung kaputt, dann wird getauscht!', tipps:[['🟡','Goldsteine zählen dreifach'],['🛡️','Abwehr: Ringe abdecken']], tasten:[['MAUS','Zielen'],['LMB','Schießen'],['WASD','Schild fliegen']] },
   dreibein:{ ziel:'Drückt alle gleichzeitig dieselbe Taste!', tipps:[['👀','Die Taste leuchtet vorn'],['❌','Falsch: alle stolpern']], tasten:[['AD','Fuß'],['W','Hürde']] },
-  huckepack:{ ziel:'Einer rennt, einer lenkt!', tipps:[['🏃','Läufer: vor Kurven bremsen'],['🧭','Lenker: auf dem Weg bleiben']], tasten:[['WS','Tempo'],['LEER','Springen'],['AD','Lenken']] },
+  huckepack:{ ziel:'Einer rennt, einer lenkt!', tipps:[['🏃','Läufer: vor Kurven bremsen'],['🧭','Lenker: auf dem Weg bleiben'],['💥','Wer rammt oder fällt, fliegt zurück']], tasten:[['WS','Tempo'],['LEER','Springen'],['AD','Lenken']] },
   rhythmus:{ ziel:'Drück, wenn die Note im Ring ist!', tipps:[['⌨️','Deine Tasten leuchten unten'],['🔥','Serie gibt mehr Punkte']], tasten:[['WASD','Deine Spuren']] },
   kochen:{ ziel:'Kocht zuerst fünf Gerichte!', tipps:[['📋','Reihenfolge über dem Topf'],['🍅','Nehmen, dann werfen']], tasten:[LAUF,['LMB','Nehmen, werfen']] },
   pilot:{ ziel:'Einer sieht, einer fliegt blind!', tipps:[['👀','Lotse zeigt die Richtung'],['✈️','Pilot folgt den Pfeilen']], tasten:[['WASD','Zeigen oder fliegen']] },
