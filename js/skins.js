@@ -24,7 +24,7 @@ export const SKINS = [
   { id:'wikinger',   name:'Wikinger' },
   { id:'lavagolem',  name:'Lava-Golem' },
   { id:'djbass',     name:'DJ Bass' },
-  { id:'pinata',     name:'Piñata' },
+  { id:'fuchs',      name:'Fuchs' },
   { id:'glitch',     name:'Glitch' },
 ];
 export const SKIN_IDS = new Set(SKINS.map(s=>s.id));
