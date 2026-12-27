@@ -47,7 +47,9 @@ export function hindernisse(netze, rand, boden, schritt=.5){
   }
   const dick = new Uint8Array(n*n);
   for(let k=2;k<n-2;k++) for(let i=2;i<n-2;i++){ if(O[k*n+i]<-1e8) continue; let z = 0; for(let c=-2;c<=2;c++) for(let d=-2;d<=2;d++) if(O[(k+c)*n+i+d]>-1e8) z++; dick[k*n+i] = z>=5 ? 1 : 0; }
-  return (x,y,z)=>{ const i = Math.round((x+rand)/schritt), k = Math.round((z+rand)/schritt); if(i<0||k<0||i>=n||k>=n) return false; const j = k*n+i; return !!dick[j] && y>U[j]-.7 && y<O[j]+.3; };
+  /** Oberkante dessen, worin der Punkt steckt, sonst null */
+  const oben = (x,y,z)=>{ const i = Math.round((x+rand)/schritt), k = Math.round((z+rand)/schritt); if(i<0||k<0||i>=n||k>=n) return null; const j = k*n+i; return dick[j] && y>U[j]-.7 && y<O[j]+.3 ? O[j] : null; };
+  return Object.assign((x,y,z)=>oben(x,y,z)!=null, { oben });
 }
 
 /** Teilt ein großes Netz in Kacheln. Die Punkte bleiben gemeinsam im Speicher, nur die Dreieckslisten sind getrennt: Was hinter der Kamera liegt, fällt weg. */

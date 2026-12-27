@@ -3,6 +3,12 @@ import * as THREE from 'three';
 import { fahnenstoff } from './stoffe.js';
 
 const V = (x,y,z)=>new THREE.Vector3(x,y,z);
+/** Dampfballen aus mehreren Kugeln, eine einzelne sieht aus wie ein Ball */
+function ballen(){
+  const k = new THREE.IcosahedronGeometry(1,2), P = [], N = [], p = k.attributes.position, n = V(0,0,0);
+  for(const [x,y,z,r] of [[0,0,0,.72],[.52,.12,.1,.5],[-.46,.2,.16,.52],[.06,.5,-.12,.5],[-.1,-.1,.52,.46],[.14,-.08,-.54,.44]]) for(let i=0;i<p.count;i++){ n.fromBufferAttribute(p,i); P.push(x+n.x*r,y+n.y*r,z+n.z*r); N.push(n.x,n.y,n.z); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3)); return g;
+}
 
 /**
  * Rückgabe: Funktion für jedes Bild. Daran hängen `zug`, `ballon` und `geister`, damit Ereignisfelder (js/ereignisse.js) sie rufen können:
@@ -11,6 +17,11 @@ const V = (x,y,z)=>new THREE.Vector3(x,y,z);
 export function belebe({ welt, baue, meta, P }){
   const anim = [], rufe = {}, ruf = (r,g)=>{ if(!r.an) return; g.position.lerp(r.ort, r.an); if(r.dreh!=null) g.rotation.y += Math.atan2(Math.sin(r.dreh-g.rotation.y),Math.cos(r.dreh-g.rotation.y))*r.an; };
   const neuerRuf = obj=>({ obj, an:0, ort:V(0,0,0), dreh:null });
+  /** Wolken und der freie Ballon weichen der Kamera seitlich aus, sonst fährt sie mitten hindurch. raum: Meter Abstand von der Blickachse, h: Mitte über dem Ursprung */
+  const rel = V(), vorn = V(), weich = k=>{ k = Math.max(0,Math.min(1,k)); return k*k*(3-2*k); };
+  const weiche = (g, kam, raum, h=0)=>{ if(!kam || raum<=0) return; kam.getWorldDirection(vorn); rel.copy(g.position).sub(kam.position); rel.y += h;
+    const f = rel.dot(vorn), w = 1-weich(f>0 ? (f-9)/15 : -f/8); if(w<=0) return; rel.addScaledVector(vorn,-f); rel.y = Math.max(0,rel.y);
+    const l = rel.length(); if(l<raum*w) g.position.addScaledVector(l<.01 ? rel.set(0,1,0) : rel.divideScalar(l), raum*w-l); };
   const dazu = (name, x=0,y=0,z=0)=>{ const g = baue(name); g.position.set(x,y,z); welt.add(g); return g; };
 
   // ---------- Himmelskompass ----------
@@ -28,10 +39,11 @@ export function belebe({ welt, baue, meta, P }){
     const [qx,qy,qz,gx,gz,gr] = meta.western.wasserrad, wasser = dazu('wasserrad',qx,qy+meta.hoehe(gx,gz),qz); wasser.rotation.y = gr;
     const rauch = { x:0, z:0 };
     const zug = rufe.zug = { L, kurve, s:0, tempo:1, vor:null, rauch:1, lok:wagen[0].g, lore:wagen[3].g, ab:wagen[3].ab };      // s: gefahrene Meter, tempo: 1 = Bummeltempo
-    anim.push(t=>{ zug.s += Math.max(0,Math.min(.1,t-(zug.vor??t)))*2.7*zug.tempo; zug.vor = t; const s=zug.s; wagen.forEach(({g,ab})=>{ const u=(((s-ab)/L)%1+1)%1; kurve.getPointAt(u,p); kurve.getPointAt((u+.75/L)%1,q); g.position.copy(p); g.lookAt(q); g.position.y += Math.abs(Math.sin(s*3+ab))*.012; }); wind.rotation.z = -t*1.1; wasser.rotation.z = -t*.55; });
+    let fahrt = 2.7, altS = 0;      // echtes Tempo in m/s: Im Stand steigt der Dampf gerade auf
+    anim.push(t=>{ const dt = Math.max(0,Math.min(.1,t-(zug.vor??t))); zug.s += Math.max(0,Math.min(.1,t-(zug.vor??t)))*2.7*zug.tempo; zug.vor = t; const s=zug.s; if(dt>0) fahrt += (Math.max(0,Math.min(4,(s-altS)/dt))-fahrt)*Math.min(1,dt*1.5); altS = s; wagen.forEach(({g,ab})=>{ const u=(((s-ab)/L)%1+1)%1; kurve.getPointAt(u,p); kurve.getPointAt((u+.75/L)%1,q); g.position.copy(p); g.lookAt(q); g.position.y += Math.abs(Math.sin(s*3+ab))*.012; }); wind.rotation.z = -t*1.1; wasser.rotation.z = -t*.55; });
     // Dampfwölkchen, die der Lok folgen
-    const wolke = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,2), new THREE.MeshStandardMaterial({ color:'#FFF6EE', roughness:1 }), 9), o=new THREE.Object3D(); wolke.frustumCulled=false; wolke.castShadow=true; welt.add(wolke);
-    anim.push(t=>{ for(let i=0;i<9;i++){ const T=t/2.4+i/9, a=T%1, u=((((zug.s-a*2.4*2.7+.85)/L)%1)+1)%1; kurve.getPointAt(u,p); o.position.set(p.x+a*.5+Math.sin(i*4+a*3)*.12, p.y+2.35+a*2.0, p.z+Math.cos(i*3)*.15); o.scale.setScalar(Math.sin(Math.min(1,a*1.25+.12)*Math.PI)*.34*zug.rauch+.001); o.updateMatrix(); wolke.setMatrixAt(i,o.matrix); } wolke.instanceMatrix.needsUpdate=true; });
+    const wolke = new THREE.InstancedMesh(ballen(), new THREE.MeshStandardMaterial({ color:'#FFF6EE', roughness:1 }), 9), o=new THREE.Object3D(); wolke.frustumCulled=false; wolke.castShadow=true; welt.add(wolke);
+    anim.push(t=>{ for(let i=0;i<9;i++){ const T=t/2.4+i/9, a=T%1, u=((((zug.s-a*2.4*fahrt+.85)/L)%1)+1)%1; kurve.getPointAt(u,p); o.position.set(p.x+a*.5+Math.sin(i*4+a*3)*.12, p.y+2.35+a*2.0, p.z+Math.cos(i*3)*.15); o.rotation.set(i,i*2.3+a*1.2,i*1.7); o.scale.setScalar(Math.sin(Math.min(1,a*1.25+.12)*Math.PI)*.34*zug.rauch+.001); o.updateMatrix(); wolke.setMatrixAt(i,o.matrix); } wolke.instanceMatrix.needsUpdate=true; });
     P.quelle({ ort:meta.western.rauch, streu:[.1,.1,.1], weg:[1.2,3.4,-.4], n:9, dauer:6, gr:[.5,1.9], farbe:'#F3E4DA', deck:.42 });
     P.quelle({ ort:[40,2.8,37], streu:[26,.6,25], weg:[5,.8,1.5], n:44, dauer:9, gr:[1.2,3.4], farbe:'#F2BE84', deck:.10, wirbel:.6 });
     // Lagerfeuer bei den Tipis
@@ -47,8 +59,8 @@ export function belebe({ welt, baue, meta, P }){
     rufe.ballon = neuerRuf(ballon);
     const [tx,ty,tz] = meta.lullaby.teich, enten = [0,1,2].map(i=>dazu('ente'));
     enten[1].scale.setScalar(.62); enten[2].scale.setScalar(.62);
-    anim.push(t=>{ n.rotation.z = -t*.55; ballon.position.set(-62+Math.sin(t*.09)*3.6, 14+Math.sin(t*.35)*.8, 42+Math.cos(t*.07)*3); ballon.rotation.y = t*.06; ballon.rotation.z = Math.sin(t*.4)*.02; ruf(rufe.ballon, ballon);
-      w.forEach((c,i)=>{ c.g.position.set(c.x+Math.sin(t*.05+i*2)*3.5, c.y+Math.sin(t*.3+i)*.35, c.z+Math.cos(t*.04+i)*1.6); });
+    anim.push((t,kam)=>{ n.rotation.z = -t*.55; ballon.position.set(-62+Math.sin(t*.09)*3.6, 14+Math.sin(t*.35)*.8, 42+Math.cos(t*.07)*3); ballon.rotation.y = t*.06; ballon.rotation.z = Math.sin(t*.4)*.02; weiche(ballon, kam, 9*(1-Math.min(1,rufe.ballon.an*4)), 4); ruf(rufe.ballon, ballon);
+      w.forEach((c,i)=>{ c.g.position.set(c.x+Math.sin(t*.05+i*2)*3.5, c.y+Math.sin(t*.3+i)*.35, c.z+Math.cos(t*.04+i)*1.6); weiche(c.g, kam, 9); });
       enten.forEach((e,i)=>{ const a=-t*.22+i*.42; e.position.set(tx+Math.cos(a)*2.0, ty+Math.sin(t*2.2+i)*.02-.03, tz+Math.sin(a)*1.8); e.rotation.y = -a+Math.PI/2; }); });
     meta.lullaby.schafe.forEach(([x,y,z])=>P.quelle({ ort:[x+.3,y+1.3,z], weg:[.7,1.9,0], n:3, dauer:5, gr:[.25,.62], farbe:'#8E78E8', deck:.85, form:3, wirbel:.12 }));
     P.quelle({ ort:[-40,5,38], streu:[27,3.5,25], weg:[4,-4.5,2], n:130, dauer:11, gr:[.2,.2], farbe:'#FFB6DA', farbe2:'#FFE3F0', deck:.95, form:2, wirbel:.8 }); }
@@ -87,5 +99,5 @@ export function belebe({ welt, baue, meta, P }){
     // Geysire und Rauch aus der Schmelze
     for(const [x,z,h] of meta.vulkan.geysir) P.quelle({ ort:[x,meta.hoehe(x,z)+h,z], streu:[.12,.1,.12], weg:[.7,4.4,-.2], n:8, dauer:4.4, gr:[.35,1.7], farbe:'#F0DDE2', farbe2:'#D9C2CC', deck:.36, wirbel:.4 });
     { const [x,z,h] = meta.vulkan.schmelze; P.quelle({ ort:[x,meta.hoehe(x,z)+h,z], streu:[.2,.1,.2], weg:[1.0,3.6,-.3], n:9, dauer:5.5, gr:[.5,1.9], farbe:'#8E727C', farbe2:'#6A5262', deck:.40 }); } }
-  return Object.assign(t=>{ for(const f of anim) f(t); }, rufe);
+  return Object.assign((t,kam)=>{ for(const f of anim) f(t,kam); }, rufe);
 }
