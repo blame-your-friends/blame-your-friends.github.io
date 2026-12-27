@@ -340,7 +340,7 @@ export class Game {
     // Drücken = Würfel liegen bereit, loslassen = werfen. Leertaste genauso, Enter auf dem Knopf wirft direkt.
     b.addEventListener('pointerdown', e=>{ if(e.button===0){ this.umschau.knopf(); an(); } });
     addEventListener('pointerup', los); addEventListener('pointercancel', los); addEventListener('blur', los);
-    b.addEventListener('click', e=>{ if(e.detail===0 && !this.imZug){ an(); los(); } });
+    b.addEventListener('click', e=>{ if(e.detail===0 && !this.imZug){ an(); setTimeout(los, 60); } });      // erst werfen, wenn die Würfel wirklich bereitliegen, sonst geht der Wurf verloren
     addEventListener('keydown', e=>{ if(e.code!=='Space' || !this.active || this.mode!=='free' || $('boardHud').classList.contains('hidden') || document.querySelector('.panel:not(.hidden)')) return; e.preventDefault(); if(!e.repeat) an(); });
     addEventListener('keyup', e=>{ if(e.code!=='Space' || !this.active || $('boardHud').classList.contains('hidden')) return; if(document.activeElement===b) e.preventDefault(); los(); });
   }
