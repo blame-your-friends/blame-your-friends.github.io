@@ -211,6 +211,8 @@ export function drache(welt, netze, meta, SONNE){
   const schwinge=(dt,g)=>{ const n=Math.ceil(dt/.017), h=dt/n, s=sin(g), c=cos(g), bx=(tempo.x-tempoAlt.x)/dt, bz=(tempo.z-tempoAlt.z)/dt, vor=bx*s+bz*c, quer=bx*c-bz*s, v=tempo.x*s+tempo.z*c;
     const zx=max(-.7,min(.7,vor*.05+v*.022)), zz=max(-.5,min(.5,-quer*.05));      // Trägheit und Fahrtwind
     for(let i=0;i<n;i++){ pendel.vx+=((zx-pendel.x)*15-pendel.vx*2.2)*h; pendel.vz+=((zz-pendel.z)*15-pendel.vz*2.2)*h; pendel.x+=pendel.vx*h; pendel.z+=pendel.vz*h; } };
+  // Drehung über den Winkel: beim Wenden um 180 Grad kippt er sonst in einem einzigen Bild um
+  const dreheNach=(z,k)=>{ const a=Math.atan2(weg.x,weg.z), l=hypot(z.x,z.z), d=l>.25 ? Math.atan2(z.x,z.z)-a : 0, w=a+Math.atan2(sin(d),cos(d))*k, y=lerp(weg.y,max(-.5,min(.5,z.y)),k), e=Math.sqrt(1-y*y); weg.set(sin(w)*e,y,cos(w)*e); };
   const lauf=t=>{ const u=(t+RAST-4)%ganz, s=u-RAST, st=d.st, dt=vor===null?0:min(.1,max(0,t-vor)); vor=t;
     st.fly = s<0 ? 0 : ss(0,2.2,s)*ss(FLUG,FLUG-2.4,s);
     bahn(s,p); halter.position.copy(p); const w=PI-winkel(s);
@@ -221,7 +223,7 @@ export function drache(welt, netze, meta, SONNE){
     st.look = s<0 ? .35*sin(t*.35)*(1-st.blow) : 0; st.lookY = s<0 ? -.12 : 0;
     if(ruf.an){ halter.position.lerp(ruf.ort,ruf.an); halter.position.y+=sin(ruf.an*PI)*7; st.fly=max(st.fly,min(1,ruf.an*5)); st.look=st.lookY=0;
       if(!faust){ faust=1; halter.getWorldDirection(weg); tempo.set(0,0,0); pendel.x=pendel.z=pendel.vx=pendel.vz=0; } else if(dt>0){ tempoAlt.copy(tempo); q.copy(halter.position).sub(zuvor).divideScalar(dt); tempo.lerp(q,1-exp(-dt*12)); q.y*=.35;
-        if(ruf.blick) weg.lerp(q.copy(ruf.blick),1-exp(-dt*3.5)); else if(q.length()>1.2) weg.lerp(q.normalize(),1-exp(-dt*5)); }
+        if(ruf.blick) dreheNach(q.copy(ruf.blick),1-exp(-dt*3.5)); else if(q.length()>1.2) dreheNach(q.normalize(),1-exp(-dt*3)); }
       zuvor.copy(halter.position); dq.copy(halter.quaternion); halter.up.set(0,1,0); halter.lookAt(q.copy(weg).add(halter.position)); halter.quaternion.slerp(dq,1-ss(0,.35,ruf.an));      // weich zurück in die Runde
       mehr+=dt*1.9*ruf.an;
       const g=Math.atan2(weg.x,weg.z); if(dt>0) schwinge(dt,g); ruf.lage.setFromEuler(eu.set(pendel.x*ruf.schwung,g,pendel.z*ruf.schwung));
