@@ -146,12 +146,16 @@ export const MINISPIELE = [
     lade:()=>import('./seeschlacht.js').then(m=>m.SeaBattle), ausblenden:g=>[kulisse(g)] },
   { id:'greifer', name:'Greifautomat', min:2, max:8,
     lade:()=>import('./greifer.js').then(m=>m.ClawMachine), ausblenden:g=>[kulisse(g)] },
+  { id:'tuch', name:'Rettungstuch', min:2, max:8,
+    lade:()=>import('./tuch.js').then(m=>m.RescueSheet), ausblenden:g=>[kulisse(g)] },
+  { id:'rohre', name:'Rohrbruch', min:2, max:8,
+    lade:()=>import('./rohre.js').then(m=>m.PipeRush), ausblenden:g=>[kulisse(g)] },
 ];
 /** Gruppen der Spielauswahl, sortiert wie in Jans Liste. Was in keiner Teamgruppe steht, ist „Alle gegen alle“. */
 const TEAMGROESSE = {
   1:['hockey','duell','sumo','stapel','panzer','viergewinnt','schwerter','seeschlacht'],
-  2:['rhythmus','kochen','huckepack','pilot','erobern','unterschied','volleyball','labyrinth'],
-  3:['kanonen','dreibein','fussball','voelkerball','fahne'],
+  2:['rhythmus','kochen','huckepack','pilot','erobern','unterschied','volleyball','labyrinth','tuch'],
+  3:['kanonen','dreibein','fussball','voelkerball','fahne','rohre'],
 };
 export const GRUPPEN = [{ id:0, name:'Alle gegen alle' }, { id:1, name:'1 gegen 1' }, { id:2, name:'2 gegen 2' }, { id:3, name:'3 gegen 3' }];
 export const gruppeVon = id => +(Object.keys(TEAMGROESSE).find(k=>TEAMGROESSE[k].includes(id)) || 0);
