@@ -324,18 +324,41 @@ export class Ereignisse {
 
   // ---------- Feuerberg ----------
   async drache(ch){
-    const z = this._voraus(ch,8), D = this.g.board.helfer.drache, p = this._ort(ch), q = this.L.platz(ch, z.id, p), HANG = 3.1, haengt = V();
-    this._bruell(); this._schau(ch,24,.42); const ueber = p.clone().setY(p.y+HANG), fern = V(p.x-35,0,p.z+55).normalize();
-    // kommt vom Vulkan, sinkt über die Figur
-    D.ort.copy(ueber).setY(ueber.y+7); if(!await this.fahre(2.5, k=>{ D.an = glatt(k); })) return false; D.an = 1;
-    if(!await this.fahre(.8, k=>{ D.ort.y = ueber.y+7-glatt(k)*7; if(k>.5) this.funkeln.streu(p,1,4,.4,F.glut); })) return false;
-    this.klang.zisch(260,.5,.8,.7); this.klang.klack(1); ch.c.cheer(); this._ring(p.clone(),'#ff7a3d',3.4);
-    const hoch = 9+p.distanceTo(q)*.18, m = p.clone().lerp(q,.5).addScaledVector(fern,6), kurve = new THREE.CatmullRomCurve3([ueber, ueber.clone().lerp(m,.3).setY(p.y+hoch*.8), m.setY(max(p.y,q.y)+hoch), q.clone().lerp(m,.3).setY(q.y+hoch*.7), q.clone().setY(q.y+HANG)]);
-    this.blickAuf = ()=>haengt.copy(ch.c.root.position).setY(ch.c.root.position.y+1.5); this._weite(23,.46); let schlag = 0;
-    if(!await this.fahre(4, k=>{ kurve.getPoint(glatt(k),D.ort); ch.c.root.position.copy(D.ort).y -= HANG; ch.wirbel = sin(k*9)*.25; if(k*6>schlag){ schlag++; this.klang.zisch(170,.4,.7,.8,0,2); } })) return false;
-    ch.wirbel = 0; ch.c.root.position.copy(q); this.L.setze(ch, z.id, z.vorher); this._ring(q.clone(),'#ff7a3d',3.6); this.klang.klack(1); ch.c.wave(); this._bruell();
-    if(!await this.fahre(1.1, k=>{ D.ort.copy(q).y += HANG+rein(k)*9; D.ort.addScaledVector(fern,-rein(k)*5); })) return false;
-    this._heim(D,2.6); this._schau(ch,15); return await this.warte(.4) && 'weiter';
+    const z = this._voraus(ch,8), D = this.g.board.helfer.drache, p = this._ort(ch), q = this.L.platz(ch, z.id, p), GRIFF = .7, FLUG = 4.6, haengt = V(), voraus = V();      // GRIFF: so hoch über den Füßen packen die Krallen zu
+    this._bruell(); const ab = p.clone().setY(p.y+GRIFF), an = q.clone().setY(q.y+GRIFF), hin = V(q.x-p.x,0,q.z-p.z).normalize(), fern = V(p.x-35,0,p.z+55).normalize();
+    const hoch = 8+p.distanceTo(q)*.16, m = p.clone().lerp(q,.5).addScaledVector(fern,5), kurve = new THREE.CatmullRomCurve3([ab, ab.clone().lerp(m,.25).setY(p.y+hoch*.75), m.setY(max(p.y,q.y)+hoch), an.clone().lerp(m,.25).setY(q.y+hoch*.65), an]);
+    // Blick von schräg vorn, damit man zwischen den Beinen die Figur in den Krallen sieht
+    this.blickAuf = ()=>haengt.copy(ch.haengt ? D.last : ch.c.root.position).setY((ch.haengt ? D.last.y-GRIFF : ch.c.root.position.y)+.5).add(voraus); const [yaw,pitch] = this._schraeg(kurve, hin, 13); this._weite(16,pitch+.12,yaw);
+    // kommt vom Vulkan, streckt die offenen Krallen aus und sinkt über die Figur; sie dreht sich schon in Flugrichtung
+    D.greift = 0; D.auf = 1; D.schwung = 0; D.blick = null; D.ort.copy(ab).setY(ab.y+6);
+    if(!await this.fahre(2.5, k=>{ D.an = glatt(k); if(k>.55) D.blick = hin; D.greift = glatt(k*2.5-1.5); })) return false; D.an = D.greift = 1; ch.richtung = Math.atan2(hin.x,hin.z);
+    if(!await this.fahre(1, k=>{ D.ort.y = ab.y+6*(1-glatt(k)); if(k>.4 && random()<.6) this.funkeln.streu(p,1,4,.4,F.glut); })) return false;
+    // packt zu, ab hier hängt die Figur fest in den Krallen
+    if(!await this.fahre(.3, k=>{ D.auf = 1-rein(k); })) return false; D.auf = 0;
+    this.klang.zisch(260,.5,.8,.7); this.klang.klack(1); this._ring(p.clone(),'#ff7a3d',3.4); this._haenge(ch, D, GRIFF);
+    if(!await this.fahre(.35, k=>{ D.ort.y = ab.y-sin(k*PI)*.07; })) return false;
+    this._weite(12,pitch); let schlag = 0;
+    if(!await this.fahre(FLUG, k=>{ kurve.getPointAt(glatt(k),D.ort); kurve.getPointAt(glatt(k+.36/FLUG),voraus).sub(D.ort);      // Kamera zielt etwas voraus, sonst hinkt sie hinterher
+      D.schwung = glatt(k*6)*glatt((1-k)*5); if(k*8>schlag){ schlag++; this.klang.zisch(170,.4,.7,.8,0,2); } })) return false;
+    // setzt ab, öffnet die Krallen und steigt wieder auf
+    D.schwung = 0; if(!await this.fahre(.35, ()=>{})) return false;
+    this._haenge(ch,null); ch.c.root.position.copy(q); this.L.setze(ch, z.id, z.vorher); this._ring(q.clone(),'#ff7a3d',3.6); this.klang.klack(1);
+    if(!await this.fahre(.3, k=>{ D.auf = glatt(k); })) return false; ch.c.wave(); this._bruell(); let heim = false;
+    if(!await this.fahre(1.5, k=>{ D.ort.copy(an).y += glatt(k)*9; D.greift = 1-glatt(k*1.6-.5); if(k>.5 && !heim){ heim = true; this._heim(D,3.2); } })) return false;
+    ch.richtung = null; D.blick = null; this._schau(ch,15); return await this.warte(.4) && 'weiter';
+  }
+  /** Hängt eine Figur in die Krallen des Drachen (D null: lässt sie los). Ausgeführt in game.js, nachdem der Drache in diesem Bild steht */
+  _haenge(ch, D, tief=0){
+    if(!D){ ch.haengt = null; return; } const v = V(); let t = 0;
+    ch.haengt = (R,dt)=>{ t += dt; R.quaternion.copy(D.lage); R.position.copy(D.last).sub(v.set(0,tief,0).applyQuaternion(D.lage)); ch.yaw = Math.atan2(D.blick?.x ?? 0, D.blick?.z ?? 1); ch.c.baumeln(t); };
+  }
+  /** Blick von schräg vorn auf einen Flug, sodass von Start bis Landung weder Berg noch Baum im Weg ist: [yaw, pitch] */
+  _schraeg(kurve, hin, dist){
+    const g = Math.atan2(hin.x,hin.z), B = this.g.board, P = [0,0,.12,.25,.4,.55,.7,.85,1,1].map(k=>kurve.getPoint(k)), o = this.g.orbit; let best = null;
+    for(const n of [.16,.3,.45]) for(const d of [.6,-.6,.9,-.9,1.25,-1.25,.3,-.3,2.4,-2.4]){ const y = g+d; let zu = 0;
+      for(const p of P) for(let s=1.5;s<=dist+1;s+=1.2){ const x = p.x+sin(y)*cos(n)*s, z = p.z+cos(y)*cos(n)*s, h = p.y+sin(n)*s; if(B.heightAt(x,z)>h-.5 || B.imWeg(x,h,z)){ zu++; break; } }
+      const w = zu*2+Math.abs(Math.abs(d)-.6)+n*2+Math.abs(Math.atan2(sin(y-o.yaw),cos(y-o.yaw)))*.25; if(!best || w<best.w) best = { w, y, n }; }
+    return [best.y, best.n];
   }
   _bruell(){ this.klang.ton(95,1.1,.9,'sawtooth',0,.55); this.klang.zisch(420,1.1,.9,.6,0,.45); }
 
@@ -399,7 +422,7 @@ export class Ereignisse {
   abbruch(){
     const l = this.laeufe; this.laeufe = []; this._karteWeg(); this.slot.abbruch(); const w = this.offen; this.offen = null; this.hacken = null;
     this._aufraeumen(); l.forEach(x=>x.ok(false)); w?.(null);
-    this.g.chars?.forEach(ch=>{ ch.skala = null; ch.wirbel = 0; ch.richtung = null; });
+    this.g.chars?.forEach(ch=>{ ch.skala = null; ch.wirbel = 0; ch.richtung = null; ch.haengt = null; });
     if(l.length || w) this.g.chars?.forEach(ch=>{ if(ch.vorher>=0 || this.felder[ch.feld].type!=='start') ch.c.root.position.copy(this.L.platz(ch, ch.feld, ch.c.root.position)); });
     const H = this.g.board?.helfer; if(H){ H.zug.tempo = 1; [H.ballon,H.drache,...H.geister].forEach(r=>{ if(r!==this.heim?.ruf || l.length) r.an = 0; }); if(l.length) this.heim = null; }
   }

@@ -5,7 +5,31 @@ import * as THREE from 'three';
 const { sin, cos, min, max, PI, floor, exp, hypot } = Math;
 const lerp = (a,b,t)=>a+(b-a)*t, ss = (a,b,x)=>{ x = min(1,max(0,(x-a)/(b-a))); return x*x*(3-2*x); };
 const GROESSE = .78;
+// Griff um eine Figur, in Drachenmaßen: Sohle seitlich vom Körper, Neigung der Füße, Beugung der Zehen (Bogenmaß)
+export const GRIFF = { weit:.5, hoch:0, vor:0, mitte:-.3, kipp:1.2, neigung:.3, vorn:.75, spitze:.6, ferse:.9 };
+const KOERPER = new THREE.Vector3(-.75,.3,0), SEIL = 1.7;      // wo der Gepackte unter dem Körper hängt, wie weit oben er pendelt
 const FARBEN = { flank:'#A32A1B', back:'#43161A', belly:'#E9A851', accent:'#E04A28', membrane:'#C93B22', horn:'#54413A', tip:'#E3CFA8' };
+
+// Zehen der Hinterfüße: Im Modell hängt der ganze Fuß an einem Knochen. Zum Greifen bekommt jede Vorderzehe zwei Gelenke, die Hinterzehe eines.
+const ZEHEN = [-.52,0,.52], BALLEN = [-.1,1.12], GELENK = [.2,.55], FERSE = [-.86,.2,1.1];
+function mitZehen(liste){
+  const K = liste.map(k=>[...k]), an = (n,e,p)=>{ K.push([n,e,p]); return K.length-1; };
+  for(const s of [1,-1]){ const N = s>0?'L':'R', fuss = K.findIndex(k=>k[0]==='toe'+N);
+    ZEHEN.forEach((w,i)=>{ let e = fuss; GELENK.forEach((r,j)=>{ e = an('z'+i+j+N, e, [BALLEN[0]+cos(w)*r, .22-.07*j, s*(BALLEN[1]+sin(w)*r)]); }); });
+    an('zf'+N, fuss, [FERSE[0],FERSE[1],s*FERSE[2]]); }
+  return K;
+}
+/** Verteilt die Punkte der Füße auf die neuen Zehenknochen */
+function zehenGewichte(g, K){
+  const P = g.attributes.position, I = g.attributes.kn.array, G = g.attributes.ge.array, nr = n=>K.findIndex(k=>k[0]===n), voll = G.BYTES_PER_ELEMENT>1 ? 65535 : 255;
+  for(const s of [1,-1]){ const N = s>0?'L':'R', fuss = nr('toe'+N), z0 = nr('z00'+N), zf = nr('zf'+N);
+    for(let i=0;i<P.count;i++){ let j = -1; for(let k=0;k<4;k++) if(I[i*4+k]===fuss && G[i*4+k]>0) j = i*4+k; if(j<0) continue;
+      const x = P.getX(i)-BALLEN[0], z = s*P.getZ(i)-BALLEN[1], teile = [];
+      if(x>-.15){ const w = Math.atan2(z,max(x,.02)), n = w<-.26 ? 0 : w>.26 ? 2 : 1, l = hypot(x,z), a = ss(GELENK[0]-.14,GELENK[0]+.1,l), b = ss(GELENK[1]-.1,GELENK[1]+.08,l); teile.push([z0+n*2,a*(1-b)],[z0+n*2+1,a*b]); }
+      else if(P.getY(i)<.34) teile.push([zf,ss(FERSE[0]+.06,FERSE[0]-.1,P.getX(i))]);
+      const ganz = G[j]; let rest = ganz;
+      for(const [k,a] of teile){ const v = Math.round(ganz*a); if(!v) continue; let frei = -1; for(let m=0;m<4;m++) if(!G[i*4+m]) frei = i*4+m; if(frei<0) continue; I[frei] = k; G[frei] = min(v,rest); rest -= G[frei]; G[j] = rest; if(!rest) break; } } }
+}
 
 /** Kachelbare Schuppen: rg = Steigung, b = Höhe, a = Zufallswert je Schuppe */
 function schuppen(){
@@ -44,7 +68,7 @@ const AO = `{ float ao = mix(.25,1.,vAo); reflectedLight.indirectDiffuse*=ao; re
 function koerper(netze, meta, SONNE){
   const root=new THREE.Group(), U={ uWelle:{ value:-1 }, uHitze:{ value:0 }, tScale:{ value:schuppen() }, uSonne:{ value:SONNE.clone() } };
   for(const k in FARBEN) U[k]={ value:new THREE.Color(FARBEN[k]) };
-  const K=meta.knochen, knochen=K.map(k=>{ const b=new THREE.Bone(); b.name=k[0]; return b; }), B={};
+  const K=mitZehen(meta.knochen), knochen=K.map(k=>{ const b=new THREE.Bone(); b.name=k[0]; return b; }), B={};
   K.forEach(([n,e,p],i)=>{ const q=e<0?[0,0,0]:K[e][2]; knochen[i].position.set(p[0]-q[0],p[1]-q[1],p[2]-q[2]); (e<0?root:knochen[e]).add(knochen[i]); B[n]=knochen[i]; });
   root.updateMatrixWorld(true); const skelett=new THREE.Skeleton(knochen);
   const bearbeite=(m,name,v,f)=>{ m.customProgramCacheKey=()=>'drache-'+name; m.onBeforeCompile=s=>{ Object.assign(s.uniforms,U);
@@ -83,7 +107,7 @@ function koerper(netze, meta, SONNE){
       glut:'{ vec3 sv=normalize((viewMatrix*vec4(uSonne,0.)).xyz); totalEmissiveRadiance+=vec3(1.,.55,.30)*membrane*tx*max(dot(-normal,sv),0.)*mix(.7,1.3,vU.y); }' });
   U.tAder={ value:adern() };
   for(const [n,m] of [['haut',haut],['horn',horn],['fluegel',haeute]]){
-    const g=netze['d:'+n]; g.setAttribute('skinIndex',new THREE.BufferAttribute(g.attributes.kn.array,4)); g.setAttribute('skinWeight',new THREE.BufferAttribute(g.attributes.ge.array,4,true)); g.deleteAttribute('kn'); g.deleteAttribute('ge');
+    const g=netze['d:'+n]; if(n!=='fluegel') zehenGewichte(g,K); g.setAttribute('skinIndex',new THREE.BufferAttribute(g.attributes.kn.array,4)); g.setAttribute('skinWeight',new THREE.BufferAttribute(g.attributes.ge.array,4,true)); g.deleteAttribute('kn'); g.deleteAttribute('ge');
     const x=new THREE.SkinnedMesh(g,m); x.bind(skelett,new THREE.Matrix4()); x.castShadow=x.receiveShadow=true; x.frustumCulled=false; root.add(x); }
   // Augen mit Lidern
   const kopf=K.find(k=>k[0]==='head')[2], lider=[], t=auge(), am=new THREE.MeshStandardMaterial({ map:t, emissiveMap:t, emissive:0xffffff, emissiveIntensity:.35, roughness:.1 }), lm=new THREE.MeshStandardMaterial({ color:FARBEN.back, roughness:.6, side:THREE.DoubleSide });
@@ -94,8 +118,8 @@ function koerper(netze, meta, SONNE){
 
   const st={ fly:0, charge:0, blow:0, look:0, lookY:0 }, set=(n,x,y,z)=>B[n].rotation.set(x,y,z), Y0=K[0][2][1];
   /** Haltung zur Zeit t. Alle Ruhewinkel sind 0, die Winkel liegen also in Körperachsen. */
-  function pose(t){
-    const f=st.fly, g=1-f, c=st.charge, b=st.blow, br=sin(t*1.25), sh=b*(sin(t*37)*.5+sin(t*53)*.5), p=t*3.1, flap=sin(p);
+  function pose(t, schlag=t*3.1){
+    const f=st.fly, g=1-f, c=st.charge, b=st.blow, br=sin(t*1.25), sh=b*(sin(t*37)*.5+sin(t*53)*.5), p=schlag, flap=sin(p);
     B.pelvis.position.y=Y0+g*.018*br-f*.32*sin(p-.5); set('pelvis',0,0,g*.02*c-f*.06+f*.05*sin(p-.8));
     const lu=1+.012*br+.05*c-.02*b; B.chest.scale.set(1,lu,lu); set('spine',0,0,.05*c-.05*b-f*.08); set('chest',0,0,.012*br+.07*c-.09*b-f*.06);
     const L=st.look, LY=st.lookY, sw=sin(t*.55)*.03, n=[[.13,-.26,-.36],[.16,-.25,-.34],[.1,-.12,-.2],[0,.05,.06]];
@@ -110,13 +134,39 @@ function koerper(netze, meta, SONNE){
       set('hand'+N,-s*(g*(-.14+.03*sin(T*.9-.8))+f*.3*sin(p-1)),-s*(g*.12+rec*.1),0);
       for(let i=0;i<4;i++){ set('f'+i+'0'+N,-s*(g*(-.1-.03*i+.02*sin(T*.9-1.2))+f*.16*sin(p-1.3)),-s*[.46,.34,.2,.06][i]*(g+rec*.4),0);
         set('f'+i+'1'+N,-s*(g*(-.12+.025*sin(T*1.1-1.5-i*.3))+f*.15*sin(p-1.65)),-s*g*.05,0); set('f'+i+'2'+N,-s*(g*(-.12+.03*sin(T*1.3-2-i*.4))+f*.14*sin(p-2)),0,0); } }
+    for(const s of [1,-1]) kralle(s>0?'L':'R', s, 0, 0);
     const bl=max(0,1-Math.abs((t%4.3)-.15)*7), auf=(.62-.22*b)*(1-bl);
     lider.forEach(h=>{ const { o, s }=h.userData; h.rotation.x=-o*s*(auf+(o>0?.25:.45)*(1-bl)); });
     U.uHitze.value=max(c,b); U.uWelle.value=.6+.42*min(1,c*1.05);
   }
+  /** Zehen: auf 0–1 gespreizt, zu 0–1 um etwas geschlossen */
+  function kralle(N, s, auf, zu){
+    ZEHEN.forEach((w,i)=>{ const seite=zu*w*.55, a=zu*GRIFF.vorn-auf*.35, b=zu*GRIFF.spitze-auf*.25; achse.set(sin(-w)*s,0,cos(w)); B['z'+i+'0'+N].quaternion.setFromAxisAngle(HOCH,s*seite).multiply(q1.setFromAxisAngle(achse,-a)); B['z'+i+'1'+N].quaternion.setFromAxisAngle(achse,-b); });
+    set('zf'+N,0,0,zu*GRIFF.ferse-auf*.3);
+  }
+  const HOCH=new THREE.Vector3(0,1,0), achse=new THREE.Vector3(), q1=new THREE.Quaternion(), ort0=n=>new THREE.Vector3(...K.find(k=>k[0]===n)[2]);
+  /**
+   * Beide Hinterfüße packen zu: der Punkt mitte (Welt) liegt genau zwischen den Sohlen, q (Welt, z nach vorn) ist die Lage des Gepackten.
+   * an 0–1 streckt die Beine dorthin, auf 0–1 hält die Krallen daneben offen. Knie und Knöchel werden ausgerechnet, deshalb rutscht nichts.
+   */
+  const bein={}; for(const N of ['L','R']){ const h=ort0('thigh'+N), k=ort0('shin'+N), f=ort0('foot'+N), z=ort0('toe'+N); bein[N]={ ab:k.clone().sub(h), bc:f.clone().sub(k), fz:z.clone().sub(f), sohle:new THREE.Vector3(GRIFF.mitte,.13,h.z>0?1.12:-1.12).sub(z) }; }
+  const m4=new THREE.Matrix4(), Z=new THREE.Vector3(), H=new THREE.Vector3(), A=new THREE.Vector3(), knie=new THREE.Vector3(), v1=new THREE.Vector3(), qz=new THREE.Quaternion(), qp=new THREE.Quaternion(), qf=new THREE.Quaternion(), qo=new THREE.Quaternion(), qu=new THREE.Quaternion(), qk=new THREE.Quaternion(), VORN=new THREE.Quaternion().setFromAxisAngle(HOCH,-PI/2);
+  function greif(mitte, lage, an, auf){
+    B.pelvis.updateWorldMatrix(true,false); m4.copy(B.pelvis.matrixWorld).invert(); B.pelvis.getWorldQuaternion(qp).invert(); qz.copy(qp).multiply(lage).multiply(VORN);      // Lage des Gepackten im Becken, x nach vorn
+    for(const s of [1,-1]){ const N=s>0?'L':'R', b=bein[N];
+      Z.copy(mitte).applyMatrix4(m4); v1.set(GRIFF.vor,GRIFF.hoch+auf*.25,s*(GRIFF.weit+auf*.62)).applyQuaternion(qz); Z.add(v1);      // Mitte der Sohle
+      qf.copy(qz).multiply(q1.setFromAxisAngle(achse.set(0,0,1),-GRIFF.neigung)).multiply(q1.setFromAxisAngle(achse.set(1,0,0),s*(GRIFF.kipp-auf*.35)));
+      A.copy(Z).sub(v1.copy(b.sohle).add(b.fz).applyQuaternion(qf));      // Knöchel
+      H.copy(B['thigh'+N].position); v1.copy(A).sub(H); const l1=b.ab.length(), l2=b.bc.length(), d=min(v1.length(),(l1+l2)*.995); v1.normalize();
+      const x=(l1*l1-l2*l2+d*d)/(2*d), h=Math.sqrt(max(0,l1*l1-x*x)); knie.set(1,0,s*.25).addScaledVector(v1,-(v1.x+s*.25*v1.z)).normalize();
+      knie.multiplyScalar(h).addScaledVector(v1,x); v1.multiplyScalar(d).sub(knie).normalize();
+      qo.setFromUnitVectors(achse.copy(b.ab).normalize(),knie.normalize()); qu.setFromUnitVectors(achse.copy(b.bc).normalize(),v1);
+      B['thigh'+N].quaternion.slerp(qo,an); B['shin'+N].quaternion.slerp(qk.copy(qo).invert().multiply(qu),an); B['foot'+N].quaternion.slerp(qk.copy(qu).invert().multiply(qf),an); B['toe'+N].quaternion.slerp(qk.identity(),an);
+      kralle(N, s, auf*an, (1-auf)*an); }
+  }
   const ruhe=new THREE.Vector3(meta.maul[0]-kopf[0],meta.maul[1]-kopf[1],0), q=new THREE.Quaternion();
   const maul=(ort,dir)=>{ B.head.updateWorldMatrix(true,false); ort.copy(ruhe).applyMatrix4(B.head.matrixWorld); B.head.getWorldQuaternion(q); dir.set(cos(-.36),sin(-.36),0).applyQuaternion(q); };
-  return { root, st, pose, maul };
+  return { root, st, pose, greif, maul };
 }
 
 /** Feuerstrahl: weiche Wolken, die von Gelb über Rot zu Rauch verbrennen */
@@ -152,8 +202,15 @@ export function drache(welt, netze, meta, SONNE){
   const winkel=s=>{ s=max(0,min(FLUG,s)); const e=FLUG-s; return s<AN ? v*s*s/(2*AN) : e<AN ? RUNDEN*2*PI-v*e*e/(2*AN) : v*(s-AN/2); };
   const bahn=(s,o)=>{ const w=PI-winkel(s), k=ss(0,8.5,s)*ss(FLUG,FLUG-9,s), r=lerp(kx-hx,17,k);
     return o.set(kx+cos(w)*r, lerp(hy,20+sin(w*2)*1.6,k), lerp(hz,kz+1.5,k)+sin(w)*lerp(15,15,k)); };
-  // ruf.an (0–1) holt ihn von seiner Runde weg an ruf.ort, er schaut dabei in Flugrichtung (für das Feld „Drachenritt“)
-  const ruf={ an:0, ort:new THREE.Vector3() }, weg=new THREE.Vector3(), zuvor=new THREE.Vector3(); let faust=0;
+  // ruf.an (0–1) holt ihn von seiner Runde weg an ruf.ort, er schaut dabei in Flugrichtung oder nach ruf.blick (für das Feld „Drachenritt“).
+  // ruf.ort ist der Punkt zwischen seinen Krallen. ruf.greift (0–1) streckt die Beine dorthin, ruf.auf (0–1) öffnet die Krallen, ruf.schwung (0–1) lässt die Last pendeln.
+  // Heraus kommen ruf.last und ruf.lage: wo und wie das Gepackte in diesem Bild hängt.
+  const ruf={ an:0, ort:new THREE.Vector3(), blick:null, greift:0, auf:1, schwung:0, last:new THREE.Vector3(), lage:new THREE.Quaternion() };
+  const weg=new THREE.Vector3(), zuvor=new THREE.Vector3(), tempo=new THREE.Vector3(), tempoAlt=new THREE.Vector3(), HOCH=new THREE.Vector3(0,1,0), dq=new THREE.Quaternion(), eu=new THREE.Euler(0,0,0,'YXZ'); let faust=0, mehr=0;
+  const pendel={ x:0, z:0, vx:0, vz:0 };      // Neigung vor/zurück und seitlich
+  const schwinge=(dt,g)=>{ const n=Math.ceil(dt/.017), h=dt/n, s=sin(g), c=cos(g), bx=(tempo.x-tempoAlt.x)/dt, bz=(tempo.z-tempoAlt.z)/dt, vor=bx*s+bz*c, quer=bx*c-bz*s, v=tempo.x*s+tempo.z*c;
+    const zx=max(-.7,min(.7,vor*.05+v*.022)), zz=max(-.5,min(.5,-quer*.05));      // Trägheit und Fahrtwind
+    for(let i=0;i<n;i++){ pendel.vx+=((zx-pendel.x)*15-pendel.vx*2.2)*h; pendel.vz+=((zz-pendel.z)*15-pendel.vz*2.2)*h; pendel.x+=pendel.vx*h; pendel.z+=pendel.vz*h; } };
   const lauf=t=>{ const u=(t+RAST-4)%ganz, s=u-RAST, st=d.st, dt=vor===null?0:min(.1,max(0,t-vor)); vor=t;
     st.fly = s<0 ? 0 : ss(0,2.2,s)*ss(FLUG,FLUG-2.4,s);
     bahn(s,p); halter.position.copy(p); const w=PI-winkel(s);
@@ -163,8 +220,13 @@ export function drache(welt, netze, meta, SONNE){
     const spei=b=>{ if(b<0||b>5) return; st.charge=ss(0,1.1,b)*(1-ss(1.15,1.45,b)); st.blow=ss(1.15,1.45,b)*(1-ss(3.7,4.5,b)); }; st.charge=st.blow=0; if(!ruf.an){ spei(u-6); spei(s-18.6); }
     st.look = s<0 ? .35*sin(t*.35)*(1-st.blow) : 0; st.lookY = s<0 ? -.12 : 0;
     if(ruf.an){ halter.position.lerp(ruf.ort,ruf.an); halter.position.y+=sin(ruf.an*PI)*7; st.fly=max(st.fly,min(1,ruf.an*5)); st.look=st.lookY=0;
-      if(!faust){ faust=1; halter.getWorldDirection(weg); } else if(dt>0){ q.copy(halter.position).sub(zuvor).divideScalar(dt); q.y*=.35; if(q.length()>1.2) weg.lerp(q.normalize(),1-exp(-dt*5)); }
-      zuvor.copy(halter.position); halter.up.set(0,1,0); halter.lookAt(q.copy(weg).add(halter.position)); } else faust=0;
-    d.pose(t); halter.updateMatrixWorld(true); d.maul(ort,dir); F.schritt(dt,st.blow,ort,dir); };
+      if(!faust){ faust=1; halter.getWorldDirection(weg); tempo.set(0,0,0); pendel.x=pendel.z=pendel.vx=pendel.vz=0; } else if(dt>0){ tempoAlt.copy(tempo); q.copy(halter.position).sub(zuvor).divideScalar(dt); tempo.lerp(q,1-exp(-dt*12)); q.y*=.35;
+        if(ruf.blick) weg.lerp(q.copy(ruf.blick),1-exp(-dt*3.5)); else if(q.length()>1.2) weg.lerp(q.normalize(),1-exp(-dt*5)); }
+      zuvor.copy(halter.position); dq.copy(halter.quaternion); halter.up.set(0,1,0); halter.lookAt(q.copy(weg).add(halter.position)); halter.quaternion.slerp(dq,1-ss(0,.35,ruf.an));      // weich zurück in die Runde
+      mehr+=dt*1.9*ruf.an;
+      const g=Math.atan2(weg.x,weg.z); if(dt>0) schwinge(dt,g); ruf.lage.setFromEuler(eu.set(pendel.x*ruf.schwung,g,pendel.z*ruf.schwung));
+      ruf.last.set(0,-SEIL,0).applyQuaternion(ruf.lage); ruf.last.y+=SEIL; ruf.last.add(ruf.ort);
+      halter.updateMatrixWorld(true); q.copy(KOERPER).applyMatrix4(d.root.matrixWorld).sub(halter.position); halter.position.addScaledVector(q,-ruf.an); } else faust=0;
+    d.pose(t,t*3.1+mehr); halter.updateMatrixWorld(true); if(ruf.an && ruf.greift) d.greif(ruf.last,ruf.lage,ruf.greift,ruf.auf); d.maul(ort,dir); F.schritt(dt,st.blow,ort,dir); };
   lauf.ruf=ruf; return lauf;
 }

@@ -112,6 +112,8 @@ export function createCharacter(color){
     dance(){ skin?.play('Tanzen', { once:true }); },
     /** Laufen an/aus (für Minispiele). speed>1 spielt die Animation schneller. */
     run(on, speed=1){ if(!skin) return; skin.play(on ? 'Laufen' : 'Stehen', { fade:0.15 }); skin.mixer.timeScale = on ? speed : 1; },
+    /** Hängt in der Luft und strampelt (Drachenritt). Nach update aufrufen, in jedem Bild; t: Sekunden seit dem Zupacken */
+    baumeln(t){ if(!skin) return; const s = Math.max(.45, Math.exp(-t*.5)); for(const [n,v] of [['L',1],['R',-1]]){ const arm = skin.teil('Arm'+n), bein = skin.teil('Leg'+n); if(arm) arm.rotation.set(-1.15+Math.sin(t*9+v*1.4)*.3*s,0,v*.12); if(bein) bein.rotation.set(.12+Math.sin(t*7.5+v*1.57)*.75*s,0,v*.06); } const k = skin.teil('Head'); if(k) k.rotation.set(-.12+Math.sin(t*3)*.05,Math.sin(t*1.7)*.25,0); },
     setSkin,
     get skinId(){ return skinWant; },
     get visible(){ return state.target>0; }

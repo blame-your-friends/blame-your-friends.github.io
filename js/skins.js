@@ -111,5 +111,6 @@ export async function instantiateSkin(id){
     }
   }
   play('Stehen', { fade:0 });
-  return { id, holder, mixer, play };
+  const teile = {}, teil = n=>teile[n] ??= model.getObjectByName(n);
+  return { id, holder, mixer, play, teil };
 }
