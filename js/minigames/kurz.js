@@ -58,6 +58,9 @@ export const KURZ = {
   panzer:{ ziel:'Triff den anderen Panzer fünfmal!', tipps:[['↗️','Schüsse prallen ab'],['⚠️','Auch auf dich selbst']], tasten:[['WASD','Fahren'],['MAUS','Zielen'],['LMB','Schießen']] },
   viergewinnt:{ ziel:'Vier in eine Reihe!', tipps:[['↔️','Waagerecht, senkrecht, schräg'],['⏱️','Zu langsam? Es fällt zufällig']], tasten:[['LMB','Spalte wählen'],['AD','Bewegen'],['LEER','Fallen lassen']] },
   // ---- Teams ----
+  schwerter:{ ziel:'Triff dort, wo keine Deckung ist!', tipps:[['🛡️','Leuchtet ein Pfeil: dort decken'],['⚔️','Taumelt der Gegner: zuschlagen']], tasten:[['A W D','Richtung'],['LMB','Schlagen']] },
+  labyrinth:{ ziel:'Rollt die Kugel zusammen ins Ziel!', tipps:[['🤝','Einer kippt längs, einer quer'],['🕳️','Löcher werfen euch zurück'],['🏁','Drei Bretter gewinnen']], tasten:[['WASD','Brett kippen']] },
+  fahne:{ ziel:'Klaut die Fahne der anderen!', tipps:[['🏠','Zur eigenen Basis bringen'],['💨','Hechten wirft um'],['🟡','Gelbe Felder: Turbo']], tasten:[LAUF,['LMB','Hechten'],SPRUNG] },
   volleyball:{ ziel:'Der Ball darf nicht in euren Sand!', tipps:[['🟡','Lauf in den Ring'],['🤝','Höchstens drei Kontakte'],['🔥','Springen und schmettern']], tasten:[LAUF,['LMB','Schlagen'],SPRUNG] },
   voelkerball:{ ziel:'Werft alle Gegner ab!', tipps:[['🏐','Drüberlaufen: aufheben'],['🧤','Rechtzeitig klicken: fangen'],['💚','Fangen holt einen zurück'],['❤️','Zwei Leben']], tasten:[LAUF,['LMB','Werfen, fangen'],SPRUNG] },
   erobern:{ ziel:'Färbt mehr Boden als das andere Team!', tipps:[['👣','Laufen färbt'],['💣','Länger halten, weiter werfen']], tasten:[LAUF,['LMB','Bombe halten']] },

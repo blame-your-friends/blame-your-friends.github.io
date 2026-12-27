@@ -136,12 +136,18 @@ export const MINISPIELE = [
     lade:()=>import('./gier.js').then(m=>m.GreedyMaw), ausblenden:g=>[kulisse(g)] },
   { id:'maler', name:'Malmeister', min:2, max:8,
     lade:()=>import('./maler.js').then(m=>m.PaintMaster), ausblenden:g=>[kulisse(g)] },
+  { id:'schwerter', name:'Lichtschwerter', min:2, max:8,
+    lade:()=>import('./schwerter.js').then(m=>m.SaberDuel), ausblenden:g=>[kulisse(g)] },
+  { id:'labyrinth', name:'Kugel-Labyrinth', min:2, max:8,
+    lade:()=>import('./labyrinth.js').then(m=>m.TiltMaze), ausblenden:g=>[kulisse(g)] },
+  { id:'fahne', name:'Fahnenklau', min:2, max:8,
+    lade:()=>import('./fahne.js').then(m=>m.FlagRush), ausblenden:g=>[kulisse(g)] },
 ];
 /** Gruppen der Spielauswahl, sortiert wie in Jans Liste. Was in keiner Teamgruppe steht, ist „Alle gegen alle“. */
 const TEAMGROESSE = {
-  1:['hockey','duell','sumo','stapel','panzer','viergewinnt'],
-  2:['rhythmus','kochen','huckepack','pilot','erobern','unterschied','volleyball'],
-  3:['kanonen','dreibein','fussball','voelkerball'],
+  1:['hockey','duell','sumo','stapel','panzer','viergewinnt','schwerter'],
+  2:['rhythmus','kochen','huckepack','pilot','erobern','unterschied','volleyball','labyrinth'],
+  3:['kanonen','dreibein','fussball','voelkerball','fahne'],
 };
 export const GRUPPEN = [{ id:0, name:'Alle gegen alle' }, { id:1, name:'1 gegen 1' }, { id:2, name:'2 gegen 2' }, { id:3, name:'3 gegen 3' }];
 export const gruppeVon = id => +(Object.keys(TEAMGROESSE).find(k=>TEAMGROESSE[k].includes(id)) || 0);
