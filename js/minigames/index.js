@@ -150,6 +150,10 @@ export const MINISPIELE = [
     lade:()=>import('./tuch.js').then(m=>m.RescueSheet), ausblenden:g=>[kulisse(g)] },
   { id:'rohre', name:'Rohrbruch', min:2, max:8,
     lade:()=>import('./rohre.js').then(m=>m.PipeRush), ausblenden:g=>[kulisse(g)] },
+  { id:'schafe', name:'Schaf im Schafspelz', min:2, max:8,
+    lade:()=>import('./schafe.js').then(m=>m.SheepSpy), ausblenden:g=>[kulisse(g)] },
+  { id:'voll', name:'Überfüllt', min:2, max:8,
+    lade:()=>import('./voll.js').then(m=>m.Overcrowd), ausblenden:g=>[kulisse(g)] },
 ];
 /** Gruppen der Spielauswahl, sortiert wie in Jans Liste. Was in keiner Teamgruppe steht, ist „Alle gegen alle“. */
 const TEAMGROESSE = {

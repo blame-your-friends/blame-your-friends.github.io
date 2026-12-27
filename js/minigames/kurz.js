@@ -65,6 +65,8 @@ export const KURZ = {
   greifer:{ ziel:'Hol die meisten Plüschtiere!', tipps:[['🎯','Genau mittig greifen hält fest'],['🕳️','Ab zur Klappe in deiner Farbe'],['💥','Volle Krallen rammen']], tasten:[['WASD','Kralle fahren'],['LMB','Greifen']] },
   tuch:{ ziel:'Fangt alle, die springen!', tipps:[['🟢','Tuch gemeinsam unter den Ring'],['🐱','Katzen zählen doppelt'],['🎹','Roter Ring: Klavier, weg da']], tasten:[LAUF] },
   rohre:{ ziel:'Bringt das Wasser zur Blume!', tipps:[['🔧','Auf ein Rohr stellen und drehen'],['💧','Blau heißt: Hier fließt es'],['🏁','Drei Leitungen gewinnen']], tasten:[LAUF,['LMB','Drehen']] },
+  schafe:{ ziel:'Friss heimlich an allen fünf Trögen!', tipps:[['🐑','Merk dir am Anfang dein Schaf'],['🔔','Beim Fressen bimmelt der Trog'],['👆','Verdächtige anklicken, 3 Versuche']], tasten:[LAUF,['LMB','Entlarven']] },
+  voll:{ ziel:'Bloß nicht auf die vollste Insel!', tipps:[['💥','Die vollste Insel stürzt ab'],['💰','Alle anderen teilen den Schatz'],['⏱️','Mitte heißt: Du fällst']], tasten:[LAUF] },
   volleyball:{ ziel:'Der Ball darf nicht in euren Sand!', tipps:[['🟡','Lauf in den Ring'],['🤝','Höchstens drei Kontakte'],['🔥','Springen und schmettern']], tasten:[LAUF,['LMB','Schlagen'],SPRUNG] },
   voelkerball:{ ziel:'Werft alle Gegner ab!', tipps:[['🏐','Drüberlaufen: aufheben'],['🧤','Rechtzeitig klicken: fangen'],['💚','Fangen holt einen zurück'],['❤️','Zwei Leben']], tasten:[LAUF,['LMB','Werfen, fangen'],SPRUNG] },
   erobern:{ ziel:'Färbt mehr Boden als das andere Team!', tipps:[['👣','Laufen färbt'],['💣','Länger halten, weiter werfen']], tasten:[LAUF,['LMB','Bombe halten']] },
