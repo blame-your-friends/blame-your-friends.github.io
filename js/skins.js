@@ -22,6 +22,10 @@ export const SKINS = [
   { id:'pilz',       name:'Pilz' },
   { id:'topf',       name:'Topf' },
   { id:'wikinger',   name:'Wikinger' },
+  { id:'lavagolem',  name:'Lava-Golem' },
+  { id:'djbass',     name:'DJ Bass' },
+  { id:'pinata',     name:'Piñata' },
+  { id:'glitch',     name:'Glitch' },
 ];
 export const SKIN_IDS = new Set(SKINS.map(s=>s.id));
 export const skinName = id => SKINS.find(s=>s.id===id)?.name || id;
@@ -67,6 +71,45 @@ function verschmelzen(scene){
   }
 }
 
+
+// ---------- Farben und Umriss ----------
+// Die Skin-Dateien speichern ihre Farben als sRGB-Werte im linearen Feld; ohne Umrechnung wirkt alles milchig und blass.
+const lin = c=>c<=0.04045 ? c/12.92 : Math.pow((c+0.055)/1.055, 2.4);
+function echteFarben(scene){
+  const fertig = new Set();
+  scene.traverse(o=>{
+    if(!o.isMesh) return;
+    for(const m of Array.isArray(o.material) ? o.material : [o.material]){
+      if(fertig.has(m)) continue; fertig.add(m);
+      for(const k of ['color','emissive','sheenColor','attenuationColor','specularColor']) if(m[k]?.isColor) m[k].setRGB(lin(m[k].r), lin(m[k].g), lin(m[k].b));
+    }
+  });
+}
+// Wangen: flacher, weicher und halb durchsichtig, damit sie auf der Haut liegen statt darauf zu kleben.
+function weicheWangen(scene){
+  scene.traverse(o=>{
+    if(!o.isMesh || o.parent?.name!=='Head' || !o.material.transparent) return;
+    const c = o.material.color; if(!(c.r>0.6 && c.r>c.g*1.15 && c.r>c.b*1.15 && o.position.z>0.2)) return;
+    o.material = o.material.clone();
+    o.material.opacity = 0.42; o.material.depthWrite = false; o.material.clearcoat = 0; o.material.roughness = 0.9;
+    o.material.polygonOffset = true; o.material.polygonOffsetFactor = -2;
+    const k = 0.985; o.position.set(o.position.x*k, o.position.y, o.position.z*k);
+    o.scale.set(o.scale.x*1.25, o.scale.y*1.15, o.scale.z*0.45);
+  });
+}
+// Feiner dunkler Umriss (Rückseiten etwas aufgeblasen), wie bei Comic-Spielen.
+const UMRISS = new THREE.MeshBasicMaterial({ color:0x140f26, side:THREE.BackSide });
+UMRISS.onBeforeCompile = s=>{ s.vertexShader = s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed += normalize(objectNormal) * 0.013;'); };
+UMRISS.customProgramCacheKey = ()=>'skinumriss';
+function umriss(scene){
+  const liste = [];
+  scene.traverse(o=>{ if(o.isMesh && !o.isSkinnedMesh && !o.userData.umriss && !o.material.transparent && o.material.side===THREE.FrontSide && o.visible) liste.push(o); });
+  for(const o of liste){
+    o.geometry.computeBoundingSphere(); if(o.geometry.boundingSphere.radius < 0.035) continue;
+    const u = new THREE.Mesh(o.geometry, UMRISS); u.userData.umriss = true; u.castShadow = false; u.receiveShadow = false; u.raycast = ()=>{}; u.name = 'umriss'; o.add(u);
+  }
+}
+
 /** Lädt ein Skin-Modell einmal und liefert danach immer dieselbe Vorlage. */
 export function loadSkin(id){
   if(!SKIN_IDS.has(id)) id = SKINS[0].id;
@@ -76,8 +119,10 @@ export function loadSkin(id){
       scene.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(scene);
       const h = Math.max(0.01, box.max.y - box.min.y);
+      echteFarben(scene); weicheWangen(scene);
       verschmelzen(scene);
-      scene.traverse(o=>{ if(o.isMesh){ o.castShadow = !/^Eye/.test(o.parent?.name||'') && !/^Eye/.test(o.name) && !o.material.transparent; o.receiveShadow = false; } });
+      umriss(scene);
+      scene.traverse(o=>{ if(o.isMesh && !o.userData.umriss){ o.castShadow = !/^Eye/.test(o.parent?.name||'') && !/^Eye/.test(o.name) && !o.material.transparent; o.receiveShadow = false; } });
       return { scene, clips:gltf.animations, scale:TARGET_HEIGHT/h, minY:box.min.y };
     }).catch(e=>{ cache.delete(id); throw e; }));
   }
