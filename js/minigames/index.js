@@ -104,6 +104,10 @@ export const MINISPIELE = [
     lade:()=>import('./stapel.js').then(m=>m.StackTower), ausblenden:g=>[kulisse(g)] },
   { id:'panzer', name:'Prallpanzer', min:2, max:8,
     lade:()=>import('./panzer.js').then(m=>m.BounceTanks), ausblenden:g=>[kulisse(g)] },
+  { id:'klotzregen', name:'Klotzregen', min:2, max:8,
+    lade:()=>import('./klotzregen.js').then(m=>m.BlockRain), ausblenden:g=>[kulisse(g)] },
+  { id:'wirbel', name:'Wirbelbalken', min:2, max:8,
+    lade:()=>import('./wirbel.js').then(m=>m.SpinBars), ausblenden:g=>[kulisse(g)] },
 ];
 /** Gruppen der Spielauswahl, sortiert wie in Jans Liste. Was in keiner Teamgruppe steht, ist „Alle gegen alle“. */
 const TEAMGROESSE = {
