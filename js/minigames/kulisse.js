@@ -129,7 +129,7 @@ export function tribuene({ r=26, stufen=3, tiefe=1.7, hoehe=0.95, y=0, bogen=[[0
 export function plattformRund(R, o={}){
   const g = new THREE.Group(), d = o.dick ?? 1.6, P = [[0.01,-d-1.1],[R*0.45,-d-1.0],[R*0.74,-d-0.35],[R*0.94,-d*0.62],[R+0.42,-d*0.42],[R+0.5,-0.24],[R+0.42,-0.06],[R+0.25,0]].map(p=>new THREE.Vector2(...p));
   const leib = new THREE.Mesh(new THREE.LatheGeometry(P,72), stoff(o.rand || '#33398a', { metalness:0.5, roughness:0.34 })); leib.castShadow = leib.receiveShadow = true; g.add(leib);
-  const top = new THREE.Mesh(new THREE.CircleGeometry(R+0.26,72), new THREE.MeshStandardMaterial({ color:o.farbe || '#ffffff', map:o.karte || null, roughness:0.42, metalness:0.2, emissive:'#ffffff', emissiveMap:o.karte || null, emissiveIntensity:o.karte ? (o.glut ?? 0.32) : 0 })); top.rotation.x = -Math.PI/2; top.receiveShadow = true; g.add(top);
+  const top = new THREE.Mesh(new THREE.CircleGeometry(R+0.26,72), new THREE.MeshStandardMaterial({ color:o.farbe || '#ffffff', map:o.karte || null, roughness:o.matt ? 0.95 : 0.42, metalness:o.matt ? 0 : 0.2, emissive:'#ffffff', emissiveMap:o.karte || null, emissiveIntensity:o.karte ? (o.glut ?? 0.32) : 0 })); top.rotation.x = -Math.PI/2; top.receiveShadow = true; g.add(top);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(R+0.36,0.1,8,120), neon(o.licht || '#4fe3ff',2.2)); ring.rotation.x = Math.PI/2; ring.position.y = 0.02; g.add(ring);
   const unten = new THREE.Mesh(new THREE.TorusGeometry(R*0.76,0.14,8,90), neon(o.licht2 || '#ff4fd0',1.9)); unten.rotation.x = Math.PI/2; unten.position.y = -d-0.45; g.add(unten);
   g.userData = { top, ring, unten, leib }; return g;

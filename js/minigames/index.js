@@ -156,6 +156,8 @@ export const MINISPIELE = [
     lade:()=>import('./voll.js').then(m=>m.Overcrowd), ausblenden:g=>[kulisse(g)] },
   { id:'schatz', name:'Schatzsuche', min:2, max:8,
     lade:()=>import('./schatz.js').then(m=>m.TreasureHunt), ausblenden:g=>[kulisse(g)] },
+  { id:'lianen', name:'Lianenschwung', min:2, max:8,
+    lade:()=>import('./lianen.js').then(m=>m.VineSwing), ausblenden:g=>[kulisse(g)] },
 ];
 /** Gruppen der Spielauswahl, sortiert wie in Jans Liste. Was in keiner Teamgruppe steht, ist „Alle gegen alle“. */
 const TEAMGROESSE = {

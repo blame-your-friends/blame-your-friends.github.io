@@ -24,7 +24,7 @@ export class TreasureHunt extends Basis {
       for(let i=0;i<120;i++){ const y = (i/120-0.5)*W*1.05; g.strokeStyle = i%2 ? 'rgba(255,250,225,.42)' : 'rgba(200,140,70,.16)'; g.lineWidth = W*0.003; g.beginPath(); for(let x=-c;x<=c;x+=W/50) g.lineTo(x,y+Math.sin(x/W*22+i*0.35)*W*0.006); g.stroke(); }
       for(let i=0;i<150;i++){ const a = i*2.4, r = Math.sqrt(i/150)*c*0.95; g.fillStyle = ['#ffffff','#ffb0a0','#c8905a','#fff0c8'][i%4]; g.globalAlpha = 0.6; g.beginPath(); g.ellipse(Math.cos(a)*r,Math.sin(a)*r,W*0.0026,W*0.0018,a,0,TAU); g.fill(); }
       g.globalAlpha = 1; const u = g.createRadialGradient(0,0,c*0.86,0,0,c); u.addColorStop(0,'rgba(190,130,70,0)'); u.addColorStop(1,'rgba(170,110,60,.55)'); g.fillStyle = u; g.beginPath(); g.arc(0,0,c,0,TAU); g.fill(); g.restore(); } });
-    this.world.add(plattformRund(R+0.8,{ karte, licht:'#4fe0d8', licht2:'#ffc94a', rand:'#e0a862', dick:1.6, glut:0.12 }));
+    this.world.add(plattformRund(R+0.8,{ matt:true, karte, licht:'#4fe0d8', licht2:'#ffc94a', rand:'#e0a862', dick:1.6, glut:0.12 }));
     const S = new Sammler(); S.rohr(0,-4.5,0,R+3.5,3,'#e8b878',R+0.6,64);
     for(const [x,z,d] of PALMEN){ // Palme: gebogener Stamm, sieben Wedel, Kokosnüsse
       let px = x, pz = z, y = 0; for(let i=0;i<9;i++){ const k = i*0.085; S.geo(new THREE.CylinderGeometry(0.27-i*0.014,0.32-i*0.014,0.72,12),i%2 ? '#a8693e' : '#bf7f4c',mat4(px,y+0.34,pz,Math.sin(d)*k,0,-Math.cos(d)*k)); px += Math.cos(d)*k*0.62; pz += Math.sin(d)*k*0.62; y += 0.66; }
