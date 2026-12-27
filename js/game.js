@@ -487,7 +487,7 @@ export class Game {
       const R = ch.c.root, z = this.mode==='free' ? camera.position : v.set(0,0,0);      // läuft: Blick nach vorn, sonst zur Kamera
       const soll = ch.richtung ?? (this.mode==='free' && ch===this.fokus && this.orbit.eigen && this.view==='mine' ? ch.yaw : null) ?? Math.atan2(z.x-R.position.x, z.z-R.position.z);
       ch.yaw += Math.atan2(Math.sin(soll-ch.yaw), Math.cos(soll-ch.yaw))*(1-Math.exp(-dt*14)); R.rotation.set(0, ch.yaw+(ch.wirbel || 0), 0);
-      ch.haengt?.(R, dt);      // hängt in den Krallen des Drachen (ereignisse.js)
+      ch.haltung?.(R, dt);      // Ereignisse führen die Figur: Krallen des Drachen, Spitzhacke (ereignisse.js)
       if(ch.skala!=null) R.scale.setScalar(ch.skala);      // Ereignisse lassen Figuren schrumpfen (Portal, Tausch, Taxi)
       if(ch.platt) R.scale.set(R.scale.x*(1+ch.platt*.28), R.scale.y*(1-ch.platt*.5), R.scale.z*(1+ch.platt*.28));      // Kopfsprung
       if(ch.beam){

@@ -20,6 +20,9 @@ function geos(){
   return shared;
 }
 
+// Zwischenwerte für hacken
+const [hv,hg,hd,hp,hu,hx,hz] = Array.from({ length:7 },()=>new THREE.Vector3()), hm = new THREE.Matrix4(), hq = new THREE.Quaternion();
+
 export function createCharacter(color){
   const G = geos();
   const col = new THREE.Color(color);
@@ -114,6 +117,20 @@ export function createCharacter(color){
     run(on, speed=1){ if(!skin) return; skin.play(on ? 'Laufen' : 'Stehen', { fade:0.15 }); skin.mixer.timeScale = on ? speed : 1; },
     /** Hängt in der Luft und strampelt (Drachenritt). Nach update aufrufen, in jedem Bild; t: Sekunden seit dem Zupacken */
     baumeln(t){ if(!skin) return; const s = Math.max(.45, Math.exp(-t*.5)); for(const [n,v] of [['L',1],['R',-1]]){ const arm = skin.teil('Arm'+n), bein = skin.teil('Leg'+n); if(arm) arm.rotation.set(-1.15+Math.sin(t*9+v*1.4)*.3*s,0,v*.12); if(bein) bein.rotation.set(.12+Math.sin(t*7.5+v*1.57)*.75*s,0,v*.06); } const k = skin.teil('Head'); if(k) k.rotation.set(-.12+Math.sin(t*3)*.05,Math.sin(t*1.7)*.25,0); },
+    /** Schlägt mit der Spitzhacke (Goldmine): beide Hände am Stiel. w: 0 ausgeholt, 1 getroffen. Nach update aufrufen; setzt auch die Hacke in der Szene */
+    hacken(w, hacke){
+      const T = skin?.teil, m = (a,b)=>a+(b-a)*w, S = T?.('Spine') ?? bodyG;
+      if(skin){ S.rotation.set(m(-.16,.4),m(-.3,.12),0); T('Head')?.rotation.set(m(.1,-.22),m(.26,-.1),0); T('LegL')?.rotation.set(m(-.3,-.42),0,.08); T('LegR')?.rotation.set(m(.3,.38),0,-.08); }
+      root.updateWorldMatrix(true,false); S.updateWorldMatrix(true,true); const e = skin ? S.getWorldScale(hv).y/root.scale.y : 1;      // Meter in Knochenmaß
+      const schulter = skin ? T('ArmL')?.position.y*e : .5;
+      // Griffmitte und Stielrichtung im Oberkörper: x links, y hoch, z nach vorn
+      const hoch = m(1.3,.6), quer = m(-.34,0); hg.set(m(-.05,0),schulter+m(-.07,-.2),m(.31,.27)); hd.set(Math.sin(quer)*Math.cos(hoch*.4),Math.sin(hoch),Math.cos(hoch)).normalize();
+      if(skin) for(const [n,v,x] of [['ArmL',-.1,.07],['ArmR',.1,-.07]]){ const a = T(n); if(!a) continue; hp.copy(hg).addScaledVector(hd,v); hp.x += x; hp.divideScalar(e).sub(a.position); const l = .34/e; a.scale.set(1,Math.min(1.3,hp.length()/l),1); a.quaternion.setFromUnitVectors(hu.set(x>0?.17:-.17,-1,0).normalize(),hp.normalize()); }
+      hx.set(0,-hd.z,hd.y).addScaledVector(hd,0).normalize(); hz.crossVectors(hx,hd).normalize(); hx.crossVectors(hd,hz); hm.makeBasis(hx,hd,hz); hq.setFromRotationMatrix(hm);
+      S.getWorldQuaternion(hacke.quaternion).multiply(hq); hacke.position.copy(hg).divideScalar(e).applyMatrix4(S.matrixWorld);
+    },
+    /** Arme nach dem Hacken wieder auf normale Länge */
+    loslassen(){ for(const n of ['ArmL','ArmR']) skin?.teil(n)?.scale.set(1,1,1); },
     setSkin,
     get skinId(){ return skinWant; },
     get visible(){ return state.target>0; }

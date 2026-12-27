@@ -232,25 +232,40 @@ export class Ereignisse {
   }
   _pfeife(){ for(const [f,a] of [[740,0],[932,0],[740,.32],[932,.32]]) this.klang.ton(f,a ? .55 : .22,.22,'square',a,.96); }
 
+  /** Spitzhacke: Ursprung zwischen den Händen, Stiel nach +y, Spitzen nach ±x */
+  _spitzhacke(){
+    const g = new THREE.Group(), holz = new THREE.MeshStandardMaterial({ color:'#a5622f', roughness:.7 }), eisen = new THREE.MeshStandardMaterial({ color:'#c9d4ee', roughness:.25, metalness:.8 }), dunkel = new THREE.MeshStandardMaterial({ color:'#4b5570', roughness:.4, metalness:.7 });
+    const teil = (name,bau,m,y)=>{ const t = new THREE.Mesh(this._form(name,bau), m); t.position.y = y; t.castShadow = true; g.add(t); return t; };
+    teil('hackenstiel',()=>new THREE.CylinderGeometry(.048,.042,1.3,12),holz,.4); teil('hackenknauf',()=>new THREE.SphereGeometry(.062,14,10),holz,-.25); teil('hackenring',()=>new THREE.CylinderGeometry(.085,.085,.17,14),dunkel,.96);
+    // Kopf: Bogen, der zu beiden Enden spitz zuläuft
+    teil('hackenkopf',()=>{ const R = .62, W = .78, t = new THREE.TorusGeometry(R,.075,10,28,W*2), p = t.attributes.position; for(let i=0;i<p.count;i++){ const x = p.getX(i), y = p.getY(i), w = Math.atan2(y,x), d = max(.1,1-Math.abs(w-W)/W*.95), r = R+(Math.hypot(x,y)-R)*d; p.setXYZ(i,cos(w)*r,sin(w)*r,p.getZ(i)*d); } t.rotateZ(PI/2-W); t.translate(0,-R,0); t.computeVertexNormals(); return t; },eisen,.98);
+    g.userData.spitze = V(.43,.8,0); return g;
+  }
+
   async mine(ch, f){
     // Goldbrocken und Spitzhacke neben der Figur
-    const p = this._ort(ch), ort = p.clone().add(this._quer(f,1.9,true)); ort.y = max(this.g.board.heightAt(ort.x,ort.z), p.y-.3)+.35;
+    const p = this._ort(ch), ort = p.clone().add(this._quer(f,1.75,true)); ort.y = max(this.g.board.heightAt(ort.x,ort.z), p.y-.3)+.4;
     const fels = new THREE.Group(), gold = new THREE.MeshStandardMaterial({ color:'#ffbe2e', emissive:'#b86a00', emissiveIntensity:.35, roughness:.28, metalness:.55, flatShading:true }), stein = new THREE.MeshStandardMaterial({ color:'#7a5138', roughness:.9, flatShading:true });
     for(const [m,r,x,y,z] of [[stein,.85,0,0,0],[gold,.42,.42,.46,.3],[gold,.34,-.42,.5,.26],[gold,.3,.05,.76,-.1],[gold,.3,-.1,.12,.76],[stein,.5,.7,-.1,-.3]]){ const k = new THREE.Mesh(this._klotz(), m); k.scale.setScalar(r); k.position.set(x,y,z); k.rotation.set(x*3,y*5,z*4); k.castShadow = true; fels.add(k); }
     fels.position.copy(ort); this._ding(fels);
-    const hacke = new THREE.Group(), stiel = new THREE.Mesh(new THREE.CylinderGeometry(.055,.07,1.7,10), new THREE.MeshStandardMaterial({ color:'#a5622f', roughness:.7 })), kopf = new THREE.Mesh(new THREE.TorusGeometry(.95,.09,8,20,1.5), new THREE.MeshStandardMaterial({ color:'#c9d4ee', roughness:.25, metalness:.8 })); stiel.position.y = .85; kopf.rotation.z = PI/2-.75; kopf.position.y = .78; stiel.castShadow = kopf.castShadow = true; hacke.add(stiel,kopf);
-    const zum = V(ort.x-p.x,0,ort.z-p.z).normalize(); hacke.position.copy(p).addScaledVector(zum,.55).setY(p.y+.75); hacke.rotation.y = Math.atan2(-zum.z,zum.x); this._ding(hacke); const arm = hacke.rotation; arm.order = 'YXZ'; arm.z = .5;
-    ch.richtung = Math.atan2(zum.x,zum.z); this._schau(ch, 11);
-    let schlaege = 0, schwung = 1; const wert = ()=>min(10, Math.floor(schlaege/3)), ich = ch.m.isMe;
+    // Die Figur hält die Spitzhacke mit beiden Händen. hieb: 0 ausgeholt, 1 im Fels
+    const hacke = this._spitzhacke(), zum = V(ort.x-p.x,0,ort.z-p.z).normalize(); this._ding(hacke); let hieb = 0, runter = false, treffer = 0, wucht = 0;
+    ch.haltung = (R,dt)=>ch.c.hacken(hieb, hacke, dt);
+    ch.richtung = Math.atan2(zum.x,zum.z); this._schau(ch, 9); const mitte = p.clone().lerp(ort,.5).setY(p.y-1.35); this.blickAuf = ()=>mitte;      // tief gezielt, damit die Karte unten nichts verdeckt
+    let schlaege = 0; const wert = ()=>min(10, Math.floor(schlaege/3)), ich = ch.m.isMe;
     const el = this._karte(ch,'mine',{ text:ich ? 'Mach dich bereit …' : ch.m.name+' hackt drauflos.' }), balken = document.createElement('div'); balken.className = 'zeit'; balken.innerHTML = '<i></i>'; const zahl = document.createElement('b'); zahl.className = 'gold'; zahl.textContent = '0'; el.append(balken); el.querySelector('div').append(zahl);
-    if(!await this.fahre(.7, k=>fels.scale.setScalar(max(.01,raus(k)*(1+sin(k*PI)*.2))))) return false;
-    let knopf = null; const hau = ()=>{ if(!this.hacken) return; schlaege++; schwung = 0; zahl.textContent = wert(); this.klang.klack(.6); this.klang.ton(1300+random()*500,.16,.3,'triangle'); this.funkeln.streu(V(ort.x,ort.y+.7,ort.z),7,3.4,.45,F.gold); if(schlaege%3===0 && schlaege<=30) this.klang.ton(988,.3,.3,'square'); };
+    if(!await this.fahre(.7, k=>{ fels.scale.setScalar(max(.01,raus(k)*(1+sin(k*PI)*.2))); hacke.scale.setScalar(max(.01,raus(k*1.6))); })) return false;
+    let knopf = null; const hau = ()=>{ if(!this.hacken) return; schlaege++; treffer++; runter = true; zahl.textContent = wert(); if(schlaege%3===0 && schlaege<=30) this.klang.ton(988,.3,.3,'square'); };
     if(ich){ knopf = document.createElement('button'); knopf.type = 'button'; knopf.className = 'hau'; knopf.textContent = 'Hacken!'; knopf.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); hau(); }); el.append(knopf); el.querySelector('span').textContent = 'Schnell klicken oder die Leertaste hämmern!'; }
+    // schnell nach unten, Funken beim Aufprall, dann wieder ausholen
+    const spitze = V(), schwinge = dt=>{ if(runter){ hieb = min(1,hieb+dt/.075); if(hieb===1){ runter = false; wucht = 1; hacke.localToWorld(spitze.copy(hacke.userData.spitze)); this.klang.klack(.6); this.klang.ton(1300+random()*500,.16,.3,'triangle'); this.funkeln.streu(spitze,min(16,7*treffer),3.4,.45,F.gold); treffer = 0; } } else hieb = max(0,hieb-dt/.2);
+      wucht = max(0,wucht-dt*7); fels.scale.set(1+wucht*.07,1-wucht*.09,1+wucht*.07); };
     this.hacken = ich ? hau : ()=>{}; const bot = 9+random()*13; let n = 0;
-    const da = await this.fahre(5, k=>{ balken.firstChild.style.width = (1-k)*100+'%'; if(!ich) while(n<bot*k){ n++; hau(); } schwung = min(1,schwung+.16); arm.z = .5-sin(schwung*PI)*1.25; const s = 1+sin(schwung*PI)*.07; fels.scale.set(s,2-s,s); });
+    const da = await this.fahre(5, (k,dt)=>{ balken.firstChild.style.width = (1-k)*100+'%'; if(!ich) while(n<bot*k){ n++; hau(); } schwinge(dt); });
     this.hacken = null; knopf?.remove(); balken.remove(); if(!da) return false;
-    const n2 = max(1,wert()); el.querySelector('span').textContent = `${sparks(n2)} aus dem Fels geholt!`; this.klang.fanfare(); this.funkeln.streu(V(ort.x,ort.y+.6,ort.z),46,7,.7,F.gold); ch.richtung = null;
-    if(!await this.fahre(.35, k=>{ fels.scale.setScalar(max(.01,1-k)); hacke.scale.setScalar(max(.01,1-k)); })) return false;
+    const n2 = max(1,wert()); el.querySelector('span').textContent = `${sparks(n2)} aus dem Fels geholt!`; this.klang.fanfare(); this.funkeln.streu(V(ort.x,ort.y+.6,ort.z),46,7,.7,F.gold);
+    if(!await this.fahre(.35, k=>{ fels.scale.setScalar(max(.01,1-k)); hacke.scale.setScalar(max(.01,1-k)); hieb = max(0,hieb-.1); })) return false;
+    ch.haltung = null; ch.richtung = null; ch.c.loslassen(); ch.c.cheer();
     const r = await this.L.muenze(ch, n2); this._karteWeg(); return r;
   }
 
@@ -328,7 +343,7 @@ export class Ereignisse {
     this._bruell(); const ab = p.clone().setY(p.y+GRIFF), an = q.clone().setY(q.y+GRIFF), hin = V(q.x-p.x,0,q.z-p.z).normalize(), fern = V(p.x-35,0,p.z+55).normalize();
     const hoch = 8+p.distanceTo(q)*.16, m = p.clone().lerp(q,.5).addScaledVector(fern,5), kurve = new THREE.CatmullRomCurve3([ab, ab.clone().lerp(m,.25).setY(p.y+hoch*.75), m.setY(max(p.y,q.y)+hoch), an.clone().lerp(m,.25).setY(q.y+hoch*.65), an]);
     // Blick von schräg vorn, damit man zwischen den Beinen die Figur in den Krallen sieht
-    this.blickAuf = ()=>haengt.copy(ch.haengt ? D.last : ch.c.root.position).setY((ch.haengt ? D.last.y-GRIFF : ch.c.root.position.y)+.5).add(voraus); const [yaw,pitch] = this._schraeg(kurve, hin, 13); this._weite(16,pitch+.12,yaw);
+    this.blickAuf = ()=>haengt.copy(ch.haltung ? D.last : ch.c.root.position).setY((ch.haltung ? D.last.y-GRIFF : ch.c.root.position.y)+.5).add(voraus); const [yaw,pitch] = this._schraeg(kurve, hin, 13); this._weite(16,pitch+.12,yaw);
     // kommt vom Vulkan, streckt die offenen Krallen aus und sinkt über die Figur; sie dreht sich schon in Flugrichtung
     D.greift = 0; D.auf = 1; D.schwung = 0; D.blick = null; D.ort.copy(ab).setY(ab.y+6);
     if(!await this.fahre(2.5, k=>{ D.an = glatt(k); if(k>.55) D.blick = hin; D.greift = glatt(k*2.5-1.5); })) return false; D.an = D.greift = 1; ch.richtung = Math.atan2(hin.x,hin.z);
@@ -349,8 +364,8 @@ export class Ereignisse {
   }
   /** Hängt eine Figur in die Krallen des Drachen (D null: lässt sie los). Ausgeführt in game.js, nachdem der Drache in diesem Bild steht */
   _haenge(ch, D, tief=0){
-    if(!D){ ch.haengt = null; return; } const v = V(); let t = 0;
-    ch.haengt = (R,dt)=>{ t += dt; R.quaternion.copy(D.lage); R.position.copy(D.last).sub(v.set(0,tief,0).applyQuaternion(D.lage)); ch.yaw = Math.atan2(D.blick?.x ?? 0, D.blick?.z ?? 1); ch.c.baumeln(t); };
+    if(!D){ ch.haltung = null; return; } const v = V(); let t = 0;
+    ch.haltung = (R,dt)=>{ t += dt; R.quaternion.copy(D.lage); R.position.copy(D.last).sub(v.set(0,tief,0).applyQuaternion(D.lage)); ch.yaw = Math.atan2(D.blick?.x ?? 0, D.blick?.z ?? 1); ch.c.baumeln(t); };
   }
   /** Blick von schräg vorn auf einen Flug, sodass von Start bis Landung weder Berg noch Baum im Weg ist: [yaw, pitch] */
   _schraeg(kurve, hin, dist){
@@ -422,7 +437,7 @@ export class Ereignisse {
   abbruch(){
     const l = this.laeufe; this.laeufe = []; this._karteWeg(); this.slot.abbruch(); const w = this.offen; this.offen = null; this.hacken = null;
     this._aufraeumen(); l.forEach(x=>x.ok(false)); w?.(null);
-    this.g.chars?.forEach(ch=>{ ch.skala = null; ch.wirbel = 0; ch.richtung = null; ch.haengt = null; });
+    this.g.chars?.forEach(ch=>{ ch.skala = null; ch.wirbel = 0; ch.richtung = null; ch.haltung = null; ch.c.loslassen(); });
     if(l.length || w) this.g.chars?.forEach(ch=>{ if(ch.vorher>=0 || this.felder[ch.feld].type!=='start') ch.c.root.position.copy(this.L.platz(ch, ch.feld, ch.c.root.position)); });
     const H = this.g.board?.helfer; if(H){ H.zug.tempo = 1; [H.ballon,H.drache,...H.geister].forEach(r=>{ if(r!==this.heim?.ruf || l.length) r.an = 0; }); if(l.length) this.heim = null; }
   }
