@@ -108,6 +108,10 @@ export const MINISPIELE = [
     lade:()=>import('./klotzregen.js').then(m=>m.BlockRain), ausblenden:g=>[kulisse(g)] },
   { id:'wirbel', name:'Wirbelbalken', min:2, max:8,
     lade:()=>import('./wirbel.js').then(m=>m.SpinBars), ausblenden:g=>[kulisse(g)] },
+  { id:'minigolf', name:'Minigolf', min:2, max:8,
+    lade:()=>import('./minigolf.js').then(m=>m.MiniGolf), ausblenden:g=>[kulisse(g)] },
+  { id:'kueken', name:'Kükenklau', min:2, max:8,
+    lade:()=>import('./kueken.js').then(m=>m.ChickThief), ausblenden:g=>[kulisse(g)] },
 ];
 /** Gruppen der Spielauswahl, sortiert wie in Jans Liste. Was in keiner Teamgruppe steht, ist „Alle gegen alle“. */
 const TEAMGROESSE = {
