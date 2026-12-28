@@ -69,6 +69,7 @@ export const KURZ = {
   voll:{ ziel:'Bloß nicht auf die vollste Insel!', tipps:[['💥','Die vollste Insel stürzt ab'],['💰','Alle anderen teilen den Schatz'],['⏱️','Mitte heißt: Du fällst']], tasten:[LAUF] },
   schatz:{ ziel:'Such mit dem Detektor und grab Schätze aus!', tipps:[['📡','Schneller piepen: näher dran'],['🔴','Rot heißt: hier graben'],['🦀','Manchmal zwickt eine Krabbe']], tasten:[LAUF,['LMB','Graben'],['RMB','Rempeln']] },
   lianen:{ ziel:'Schwing dich von Liane zu Liane ins Ziel!', tipps:[['🟢','Im grünen Bogen loslassen'],['🐍','Schlangen rutschen weg'],['🐊','Ins Wasser kostet Zeit']], tasten:[['LEER','Loslassen']] },
+  maulwurf:{ ziel:'Hau die Maulwürfe, bevor sie verschwinden!', tipps:[['⛑️','Mit Helm: zweimal hauen'],['💣','Finger weg von der Bombe'],['🔨','Mitspieler platt klopfen']], tasten:[LAUF,['LMB','Hammer'],SPRUNG] },
   volleyball:{ ziel:'Der Ball darf nicht in euren Sand!', tipps:[['🟡','Lauf in den Ring'],['🤝','Höchstens drei Kontakte'],['🔥','Springen und schmettern']], tasten:[LAUF,['LMB','Schlagen'],SPRUNG] },
   voelkerball:{ ziel:'Werft alle Gegner ab!', tipps:[['🏐','Drüberlaufen: aufheben'],['🧤','Rechtzeitig klicken: fangen'],['💚','Fangen holt einen zurück'],['❤️','Zwei Leben']], tasten:[LAUF,['LMB','Werfen, fangen'],SPRUNG] },
   erobern:{ ziel:'Färbt mehr Boden als das andere Team!', tipps:[['👣','Laufen färbt'],['💣','Länger halten, weiter werfen']], tasten:[LAUF,['LMB','Bombe halten']] },
