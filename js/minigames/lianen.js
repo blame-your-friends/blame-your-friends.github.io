@@ -8,7 +8,7 @@ import { weltBau, weltMit, kacheln, Sammler, rennLeiste } from './welt.js';
 
 export const INFO = {
   id:'lianen', name:'Lianenschwung', kategorie:'Alle gegen alle', spieler:[2,8], ort:'Dschungelfluss', akzent:'#7cff6a', musik:'lianen', geist:null, stupsen:false, freieMaus:true, tod:-1e9, keinFall:true, springen:false, karten:[], ausscheiden:false, finale:false, flug:{ r:26, h:9, blick:5 }, siegerkamera:false,
-  regeln:'Schwing von Liane zu Liane und sei als Erster am Ziel!', handy:{ stick:false, t:[['LOSLASSEN',0]] },
+  regeln:'Schwing von Liane zu Liane und sei als Erster am Ziel!', handy:{ stick:false, t:[['LOS!',0]] },
   hilfe:'Leertaste oder Linksklick: Loslassen', rundenText:'Wer ist zuerst drüben?', eigeneTasten:[['Leertaste / Linksklick','Loslassen'],['Enter','Spieler 2']],
   anleitung:[ { title:'Loslassen', text:'Lass im grünen Bogen los, dann fliegst du bis zur nächsten Liane. Greifen passiert von selbst.' }, { title:'Schlangen', text:'Grüne Schlangen rutschen nach kurzer Zeit weg. Schnell weiter!' }, { title:'Fluss', text:'Wer ins Wasser fällt, fängt an seiner letzten Liane neu an.' } ],
 };
@@ -94,7 +94,7 @@ export class VineSwing extends Schiene {
     const an = me && this.phase==='play' && !me.ziel_, G_ = this.bogen; G_.visible = !!an && me.haengt && !me.nass; if(G_.visible){ const s = this.S[me.k], in_ = me.dir>0 && me.th>GUT[0] && me.th<GUT[1]; G_.position.set(s.x,H+s.h,me.zz-0.05); G_.material.opacity = in_ ? 0.95 : 0.42; } this.koennen('l',an ? 'Loslassen' : null,me?.haengt && me.dir>0 && me.th>GUT[0]-0.1 && me.th<GUT[1] ? 1 : 0.15,'Leertaste',INFO.akzent); this.uhr(this.phase==='play' && this.erster ? this.endT : null,12); this.leiste?.setze(this.players,p=>p.ziel_ ? 1 : p.fort||0);
   }
   kamera(dt, cam){
-    this._fov(cam,44); const k = Math.max(1,1.5/cam.aspect), me = this._me(), zw = this.zweiMenschen(), l = zw ? this.players.filter(p=>p.m.human!=null) : me ? [me] : this.players; let x = 0, y = 0; for(const p of l){ x += (p.nass>0 ? this.S[p.k].x-4 : p.haengt ? this.S[p.k].x+Math.sin(p.th||0)*2.4 : p.ziel_ ? this.zx+5 : p.hx||0)/l.length; y += (p.ziel_ ? 5 : 5.6+(this.S[p.k||0]?.h||0)*0.6)/l.length; } if(this.phase==='end' && this.sieger?.[0]?.ziel_){ x = this.zx+6; y = 4.4; }
+    const hk = cam.aspect<1; this._fov(cam,hk ? 62 : 44); const k = hk ? 1.75 : Math.max(1,1.5/cam.aspect), me = this._me(), zw = this.zweiMenschen(), l = zw ? this.players.filter(p=>p.m.human!=null) : me ? [me] : this.players; let x = 0, y = 0; for(const p of l){ x += (p.nass>0 ? this.S[p.k].x-4 : p.haengt ? this.S[p.k].x+Math.sin(p.th||0)*2.4 : p.ziel_ ? this.zx+5 : p.hx||0)/l.length; y += (p.ziel_ ? 5 : 5.6+(this.S[p.k||0]?.h||0)*0.6)/l.length; } if(this.phase==='end' && this.sieger?.[0]?.ziel_){ x = this.zx+6; y = 4.4; }
     this._cx = this._cx==null || this.phase==='intro' && this.spiel===0 && Math.abs(this._cx-x)>30 ? x : zu(this._cx,x,this.phase==='end' ? 2.5 : 4.5,dt); this._cy = zu(this._cy??y,y,3,dt); const e = this.phase==='end' && this.sieger?.[0]?.ziel_, z = e ? 13 : zw ? 25 : 18.5; this._cz = zu(this._cz||z,z,2.5,dt); cam.position.set(this._cx+3.2,this._cy+1.6,this._cz*k); cam.lookAt(this._cx+4.2,this._cy+0.3,0); return true;
   }
 }

@@ -94,6 +94,6 @@ export class PenaltyDuel extends mitPaaren(Schiene) {
   kamera(dt, cam){
     const q = this._schau(); if(!q) return true; const k = Math.max(1,1.45/cam.aspect); if(this.phase==='end'){ this._fov(cam,48); const w = this.t*0.4, sg = q.sieger!=null ? q.d[q.sieger] : null, L = sg ? this._lage(q,sg) : { x:0, z:0 }, x = q.x+L.x; cam.position.set(x+Math.sin(w)*2.5,2.3,L.z+(L.z<0 ? 5.5 : -5.5)*k); cam.lookAt(x,1.2,L.z); return true; }
     const H = this.players.filter(p=>p.m.human!=null); if(this.zweiMenschen() && H[0].q!==H[1].q){ const x = (H[0].q.x+H[1].q.x)/2, b = Math.abs(H[0].q.x-H[1].q.x); this._fov(cam,46); cam.position.set(x,7,14+b*0.55); cam.lookAt(x,1,TZ); return true; }
-    if(this._hinten(q)){ this._fov(cam,58); cam.position.set(q.x+Math.sin(this.t*0.5)*0.05,2.5,TZ-5.6*k); cam.lookAt(q.x,1.35,BZ); } else { this._fov(cam,34); cam.position.set(q.x+0.7,2.9,BZ+7.6*k); cam.lookAt(q.x,1.15,TZ); } return true;
+    if(this._hinten(q)){ const kh = Math.min(k,1.4); this._fov(cam,58+Math.min(34,(k-kh)*22)); cam.position.set(q.x+Math.sin(this.t*0.5)*0.05,2.5,TZ-5.6*kh); cam.lookAt(q.x,1.35,BZ); } else { const kh = Math.min(k,1.2); this._fov(cam,34+Math.min(18,(k-kh)*9)); cam.position.set(q.x+0.7,2.9,BZ+7.6*kh); cam.lookAt(q.x,1.15,TZ); } return true;
   }
 }
