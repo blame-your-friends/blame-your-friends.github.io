@@ -2,17 +2,17 @@
 // Helm braucht zwei Schläge, Gold ist schnell weg, und wer den mit der Bombe haut, fliegt selbst.
 import * as THREE from 'three';
 import { Basis, klemm, hyp, rundGrenze } from './basis.js';
-import { rnd, pick, TAU, teil, fuege, mat4, plattformRund, bodenkarte } from './kulisse.js';
+import { rnd, pick, TAU, teil, fuege, mat4, plattformRund, bodenkarte, neon } from './kulisse.js';
 import { weltBau, kacheln, Sammler } from './welt.js';
 
 export const INFO = {
-  id:'maulwurf', name:'Maulwurfjagd', kategorie:'Alle gegen alle', spieler:[2,8], ort:'Dachgarten', akzent:'#ff8a4a', musik:'maulwurf', karten:['turbo','kopf','flummi'],
+  id:'maulwurf', name:'Maulwurfjagd', kategorie:'Alle gegen alle', spieler:[2,8], ort:'Dachgarten', akzent:'#ff8a4a', musik:'maulwurf', karten:['turbo','kopf','flummi'], figurZielt:true,
   regeln:'Hau die Maulwürfe, sobald sie aus den Löchern gucken!',
   tempo:7.4, sprung:8, schwer:22, ausscheiden:false, finale:false, keinFall:true, tod:-1e9, geist:null, stupsen:true, neigung:0.66, sicht:62, zoom:{ start:10.5, max:22 }, flug:{ r:25, h:15 }, staub:'#c8a070',
   tasten:{ d:'Hammer', D:'HAMMER' }, hilfe:'WASD: Laufen · Linksklick: Hammer · Leertaste: Springen', rundenText:'Am Ende kommen doppelt so viele.',
   anleitung:[ { title:'Hauen', text:'Lauf zum Loch und schlag zu, bevor der Maulwurf wieder verschwindet.' }, { title:'Sorten', text:'Mit Helm: zwei Schläge, 3 Punkte. Gold: 5 Punkte. Mit Bombe: Finger weg!' }, { title:'Platt', text:'Dein Hammer macht auch Mitspieler platt.' } ],
 };
-const R = 14.5, ZEIT = 60, CD = 0.62, WEG = 1.15, TREFF = 1.4, LOCH = 0.95;
+const R = 14.5, ZEIT = 35, CD = 0.62, WEG = 1.15, TREFF = 1.4, LOCH = 0.95;
 const LOECHER = [[0,0]]; for(const [n,r,d] of [[6,4.8,0],[12,9.8,0.26]]) for(let i=0;i<n;i++) LOECHER.push([Math.cos(i/n*TAU+d)*r,Math.sin(i/n*TAU+d)*r]);
 const ART = [ { n:'Maulwurf', w:1, t:[1.5,2.4], f:'#c88a5a', l:1 }, { n:'Helm', w:3, t:[2.4,3.2], f:'#ffd23f', l:2 }, { n:'Goldmaulwurf', w:5, t:[1.05,1.4], f:'#ffcf3a', l:1 }, { n:'Bombe', w:-2, t:[1.8,2.6], f:'#ff4a4a', l:1 } ];
 
@@ -57,7 +57,7 @@ export class MoleHunt extends Basis {
     for(const o of this.players){ if(o===p || o.plattT>0 || o.schonT>this.t || Math.abs(o.y-p.y)>1.2) continue; if(hyp(o.pos.x-x,o.pos.z-z)>1.25) continue; o.plattT = 1.25; o.schonT = this.t+4.5; o.stun = Math.max(o.stun,1.25); o.vel.set(0,0,0); o.stats.umgehauen++; p.stats.platt++; this.klang.treffer(0.7); this.effekt.funken({ x:o.pos.x, y:0.6, z:o.pos.z },['#ffffff',o.m.color],18,{ v:5, hoch:3 }); this.effekt.welle({ x:o.pos.x, y:0.06, z:o.pos.z },'#ffffff',2.4); this.feed(`${p.m.name} klopft ${o.m.name} platt`,p.m.color); if(o.m.human!=null){ this.banner('Platt!','',800,'#ff9a8b'); this.ruettel(0.7); } }
   }
   regie(dt){
-    const rest = ZEIT-this.spiel; if(rest<15 && !this.alarm){ this.alarm = true; this.banner('Maulwurf-Alarm!','Doppelt so viele',1400,'#ff8a4a'); this.klang.alarm(); }
+    const rest = ZEIT-this.spiel; if(rest<13 && !this.alarm){ this.alarm = true; this.banner('Maulwurf-Alarm!','Doppelt so viele',1400,'#ff8a4a'); this.klang.alarm(); }
     this.neuT -= dt; const max = Math.min(15,(3.5+this.players.length*0.9)*(this.alarm ? 1.7 : 1)); if(this.neuT<=0){ this.neuT = rnd(0.7,1.3)/(0.6+this.players.length*0.25)/(this.alarm ? 1.9 : 1); if(this.mw.length<max) this._neu(); }
     if(rest<=0){ const m = Math.max(...this.players.map(p=>p.n)); this.rundeVorbei(this.players.filter(p=>p.n===m && m>0)); }
   }
@@ -79,6 +79,7 @@ export class MoleHunt extends Basis {
     for(const m of this.mw){ const pl = me && hyp(me.pos.x-m.x,me.pos.z-m.z)<12 ? Math.atan2(me.pos.x-m.x,me.pos.z-m.z) : m.i, tot = m.s==='tot', z = Math.max(0,m.z_)*3; E.set(0,pl+Math.sin(t*2.4+m.i)*0.35,tot ? 0 : Math.sin(t*(m.a===3 ? 16 : 7)+m.i)*0.07); Q.setFromEuler(E); S.set(1.12*(1+z*0.5),1.12*(tot ? 0.62 : 1-z*0.4+Math.sin(t*6+m.i)*0.03),1.12*(1+z*0.5)); this.mO[m.a].setMatrixAt(n[m.a]++,M.compose(P.set(m.x,m.h+0.05,m.z),Q,S)); if(m.a>1 && m.h>-0.5 && Math.random()<dt*14) this.effekt.funken({ x:m.x+0.1, y:m.a===3 ? 2.7 : 1.6, z:m.z },m.a===3 ? ['#ffb03a','#ff5a3a'] : ['#fff3b0','#ffd23f'],1,{ v:1.4, hoch:2.4, gross:0.1 }); if(m.s==='auf' && m.h<-0.9 && Math.random()<dt*30) this.effekt.staub({ x:m.x, y:0.1, z:m.z },'#a87848',1,1.2); }
     this.mO.forEach((o,i)=>{ o.count = n[i]; o.instanceMatrix.needsUpdate = true; });
     for(const p of this.players){ const o = p.hO, b = p.body; if(!o) continue; o.visible = p.plattT<=0 && this.phase!=='end' && this.phase!=='over'; const f = b.rotation.y, s = p.schw>0 ? 1-p.schw/0.36 : -1, a = s<0 ? -0.55+Math.sin(t*3+p.i)*0.04 : s<0.35 ? -0.9+s*7 : 1.5-(s-0.35)*3; const r = 0.42, v = 0.35; o.position.set(b.position.x+Math.sin(f)*v-Math.cos(f)*r*(s<0 ? 1 : 0.2),b.position.y+0.95,b.position.z+Math.cos(f)*v+Math.sin(f)*r*(s<0 ? 1 : 0.2)); o.rotation.set(a,f,0,'YXZ'); o.scale.setScalar(0.92); }
+    if(!this.zielR){ this.zielR = new THREE.Mesh(new THREE.RingGeometry(0.62,0.78,40).rotateX(-Math.PI/2),neon('#ffffff',1.3,{ transparent:true, opacity:0.75, depthWrite:false })); this.buehne.add(this.zielR); } this.zielR.visible = !!me && this.phase==='play' && me.plattT<=0; if(this.zielR.visible){ const f = me.body.rotation.y, x = me.pos.x+Math.sin(f)*WEG, z = me.pos.z+Math.cos(f)*WEG; this.zielR.position.set(x,0.07,z); this.zielR.scale.setScalar(this.mw.some(m=>m.a!==3 && m.s!=='tot' && m.h>-1 && hyp(m.x-x,m.z-z)<TREFF) ? 1.45+Math.sin(t*14)*0.12 : 1); }
     const an = me && this.phase==='play'; this.koennen('h',an ? 'Hammer' : null,1-Math.max(0,me?.cd||0)/CD,'Linksklick'); this.uhr(this.phase==='play' ? ZEIT-this.spiel : null,ZEIT);
   }
 }

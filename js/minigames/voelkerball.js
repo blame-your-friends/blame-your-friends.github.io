@@ -13,7 +13,7 @@ export const INFO = {
   tasten:{ d:'Werfen', D:'WURF' }, hilfe:'Laufen: WASD · Werfen oder Fangen: Linksklick · Ausweichen: Leertaste', rundenText:'Eine Runde endet, wenn ein Team leer ist.',
   anleitung:[ { title:'Werfen', text:'Lauf über einen Ball, ziel und wirf mit Linksklick.' }, { title:'Zwei Leben', text:'Erst der zweite Treffer wirft dich raus.' }, { title:'Fangen', text:'Ohne Ball fängt der Linksklick. Dann ist der Werfer raus und einer von euch darf zurück.' }, { title:'Abgeworfen', text:'Du stehst jetzt hinter den Gegnern. Triff einen und du bist wieder drin.' } ],
 };
-const X = 11, Z = 6.6, AUS = 3.4, RB = 0.4, ZEIT = 80, WV = 20;
+const X = 11, Z = 6.6, AUS = 3.4, RB = 0.4, ZEIT = 40, WV = 20;
 
 export class DodgeBall extends mitTeams(Basis) {
   constructor(o){ super(o, INFO); this.R = X+3; this.B = []; this._welt(); }
@@ -29,7 +29,7 @@ export class DodgeBall extends mitTeams(Basis) {
   }
   statistik(){ return { treff:0, fang:0, zurueck:0 }; }
   auszeichnungen(){ return [ { title:'Kanonenarm', stat:'treff', min:2, text:v=>`${v} Gegner abgeworfen` }, { title:'Klebehände', stat:'fang', min:1, text:v=>`${v} Bälle gefangen` }, { title:'Stehaufmännchen', stat:'zurueck', min:1, text:v=>`${v}× zurück ins Feld gekämpft` } ]; }
-  aufbau(n){ for(const b of this.B) b.o?.removeFromParent(); this.B = []; const m = n<4 ? 2 : n<7 ? 3 : 4; for(let i=0;i<m;i++) this._ball(0,(i-(m-1)/2)*2.6); this.mehr = 30; }
+  aufbau(n){ for(const b of this.B) b.o?.removeFromParent(); this.B = []; const m = n<4 ? 2 : n<7 ? 3 : 4; for(let i=0;i<m;i++) this._ball(0,(i-(m-1)/2)*2.6); this.mehr = 14; }
   _ball(x, z){ const o = new THREE.Group(), k = new THREE.Mesh(this.bG,this.bM[2]), r = new THREE.Mesh(this.bR,stoff('#ff7a4a')); k.castShadow = true; o.add(k,r); this.buehne.add(o); this.B.push({ x, y:RB, z, vx:0, vy:0, vz:0, p:null, von:null, scharf:false, o, k }); }
   teamPlatz(t, k, von){ const s = t ? 1 : -1; return { x:s*(5+k%2*3), z:(k-(von-1)/2)*Math.min(3.6,10/von), y:0, face:-s*Math.PI/2 }; }
   teamBereit(){ for(const p of this.players){ Object.assign(p,{ ball:null, draus:false, cd:0, fang:0, fcd:0, wurf:0, leben:(this.players.length>6 ? 2 : 3)+(p.nr===0 ? Math.max(0,this.groesse[1-p.team]-this.groesse[p.team]) : 0), schutz:0 }); leibchen(p); this._zeig(p); } this._feldZahl(); }
@@ -59,7 +59,7 @@ export class DodgeBall extends mitTeams(Basis) {
   regie(dt){
     this._feldZahl();
     for(const p of this.players) if(p.ball){ p.halt = (p.halt||0)+dt; if(p.halt>7){ const b = p.ball; p.ball = null; Object.assign(b,{ p:null, scharf:false, vx:(p.team ? -1 : 1)*(p.draus ? -9 : 9), vz:0, vy:4, t:0 }); p.cd = 1; if(p.m.human!=null) this.banner('Zu lange gehalten!','',800,'#ff9a8b'); } }
-    if(this.spiel>this.mehr && this.B.length<7){ this.mehr += 14; this._ball(0,rnd(-4,4)); const b = this.B[this.B.length-1]; b.y = 9; this.banner('Noch ein Ball!','',800,'#ff7a4a'); this.klang.alarm(); }
+    if(this.spiel>this.mehr && this.B.length<7){ this.mehr += 8; this._ball(0,rnd(-4,4)); const b = this.B[this.B.length-1]; b.y = 9; this.banner('Noch ein Ball!','',800,'#ff7a4a'); this.klang.alarm(); }
     const N = [0,1].map(t=>this.team(t).filter(p=>!p.draus).length); if(!N[0] || !N[1]) this.teamVorbei(N[0] ? 0 : N[1] ? 1 : null); else if(this.spiel>=ZEIT) this.teamVorbei(N[0]===N[1] ? null : N[0]>N[1] ? 0 : 1);
   }
   rundeText(w){ const [a,b] = super.rundeText(w); return [a, this.sieg==null ? b : `noch ${this.team(this.sieg).filter(p=>!p.draus).length} im Feld`]; }

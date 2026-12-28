@@ -15,7 +15,7 @@ export const INFO = {
   tasten:{}, rundenText:'Jede Runde eine neue Strecke. Je früher im Ziel, desto mehr Punkte.', eigeneTasten:[['WASD','Laufen'],['Leertaste','Springen'],['Leertaste in der Luft','Doppelsprung'],['Maus','Umschauen']], hilfe:'Laufen: WASD · Springen: Leertaste, in der Luft noch einmal · Umschauen: Maus',
   anleitung:[ { title:'Doppelsprung', text:'Drück in der Luft noch einmal Springen. Weite Lücken gehen nur so.' }, { title:'Hindernisse', text:'Über Dreharme springst du drüber. Bei Hämmern und Kolben wartest du auf die Lücke.' }, { title:'Abkürzungen', text:'Kleine Plattformen sind schneller, breite Stege sicherer.' }, { title:'Gefallen?', text:'Dann geht es am letzten Tor weiter. Danach zählt jede Sekunde.' } ],
 };
-const FARBEN = ['#38e8c8','#ff5fa8','#ffc845','#8f7bff'], DJ = 7.7, REST = 28, BR = 0.36, BRZ = 3;
+const FARBEN = ['#38e8c8','#ff5fa8','#ffc845','#8f7bff'], DJ = 7.7, REST = 12, BR = 0.36, BRZ = 3;
 
 export class Parkour extends Basis {
   constructor(o){ super(o, INFO); this.K = []; this.R = 20; this._welt(); }
@@ -75,7 +75,7 @@ export class Parkour extends Basis {
   }
   aufbau(){
     if(this.bau){ this.bau.traverse(o=>{ o.geometry?.dispose(); }); this.bau.removeFromParent(); } Object.assign(this,{ K:[], W:[], S:new Sammler(), H:[], fl:[], tramp:[], bew:[], seile:[], wi:[], tor:[], fertig:0, rest:null }); const T = this._bauteile();
-    let l = mische(Object.keys(T)); if(this.runde>1 && this._alt){ l = [...l.filter(k=>!this._alt.includes(k)), ...l.filter(k=>this._alt.includes(k))]; } l = mische(l.slice(0,9)); this._alt = l;
+    let l = mische(Object.keys(T)); if(this.runde>1 && this._alt){ l = [...l.filter(k=>!this._alt.includes(k)), ...l.filter(k=>this._alt.includes(k))]; } l = mische(l.slice(0,3)); this._alt = l;
     let z = -6, h = 0; this._haus(0,z+5.5,13,11,0,FARBEN[0]); z += 11; this.start_ = 0; this._weg(0,z-1,0); this.schilder ||= []; this.schilder.forEach(s=>s.removeFromParent()); this.schilder = [];
     l.forEach((k,i)=>{ const f = FARBEN[i%4]; [z,h] = T[k](z,h,f); const g = i===l.length-1 ? 0 : 1; z += pick([0.4,3.2]); const ziel = !g, w = ziel ? 13 : 7, d = ziel ? 12 : 5.4; this._haus(0,z+d/2,w,d,h,ziel ? '#ffc845' : '#ffffff'); this._weg(0,z+1.2,h); if(!ziel) this._weg(0,z+d-0.7,h); this.tor.push({ z:z+1, h, ziel });
       const S = this.S, x = ziel ? 4 : 3.1; for(const q of [-1,1]) S.kiste(q*x,h,z+1,0.36,4,0.36,'#f2eeff'); S.neon(0,h+4.05,z+1,x*2+0.4,0.22,0.22,ziel ? '#ffc845' : '#38e8c8',2.2); const t = schild(ziel ? 5 : 3,ziel ? 1.7 : 1,ziel ? 'ZIEL' : `TOR ${i+1}`,ziel ? '#ffc845' : '#38e8c8'); t.position.set(0,h+(ziel ? 5.2 : 4.8),z+1); t.rotation.y = Math.PI; this.buehne.add(t); this.schilder.push(t); z += d; });
@@ -117,7 +117,7 @@ export class Parkour extends Basis {
     if(p.zt<3) return; const l = this.players.filter(o=>!o.ziel && !o.geist); if(!l.length) return; const v = l.reduce((a,b)=>b.pos.z>a.pos.z ? b : a); p.fest = false; p.alive = false; p.weg = 0; this._werdeGeist(p); p.pos.x = p.i%2 ? 3 : -3; p.pos.z = Math.min(this.zielZ+6,v.pos.z+11); p.geist.h = v.y+4.5; p.face = Math.PI; if(p.m.human===0){ this.camYaw = Math.PI; this.camPitch = 0.35; this._head = null; }
   }
   _geist(p, dt){ const l = this.players.filter(o=>!o.ziel && !o.geist), o = l.length ? l[p.i%l.length] : null; const G = this.I.geist; G.kreis = 6; if(p.bot){ p.ai.mz ??= p.pos.z; if(o) p.ai.mz += (o.pos.z+4-p.ai.mz)*Math.min(1,dt*3); G.mitte = { x:0, z:p.ai.mz }; } else G.mitte = null; let h = 0, d = 1e9; for(const t of this.tor){ const q = Math.abs(t.z-p.pos.z); if(q<d){ d = q; h = t.h; } } G.ebene = h; super._geist(p,dt); p.pos.x = klemm(p.pos.x,-14,14); p.pos.z = klemm(p.pos.z,-12,this.zielZ+16); }
-  regie(dt){ if(this.rest!=null) this.rest -= dt; const alle = this.players.every(p=>p.ziel); if(alle && this.players.some(p=>p.zt>1.2) || this.rest!=null && this.rest<=0 || this.spiel>170) this.rundeVorbei(this.players.filter(p=>p.ziel===1)); }
+  regie(dt){ if(this.rest!=null) this.rest -= dt; const alle = this.players.every(p=>p.ziel); if(alle && this.players.some(p=>p.zt>1.2) || this.rest!=null && this.rest<=0 || this.spiel>50) this.rundeVorbei(this.players.filter(p=>p.ziel===1)); }
   _rang(){ return [...this.players].sort((a,b)=>(a.ziel||99)-(b.ziel||99) || b.pos.z-a.pos.z || a.i-b.i); }
   rundenPunkte(p){ return this.players.length-1-this._rang().indexOf(p); }
   rundeText(w){ return w[0] ? [w[0].m.name,'war zuerst im Ziel'] : ['Zeit vorbei','Niemand war im Ziel']; }
@@ -143,6 +143,7 @@ export class Parkour extends Basis {
   // ----- Anzeige -----
   figur(p){ if(p.zip){ p.ring.visible = false; const J = p.J; if(J) for(const n of ['ArmL','ArmR']) if(J[n]) J[n].rotation.x = -3; } else if(p.dj && !p.am && p.vy>-1){ p.salto = (p.salto||0)+0.3; p.body.rotation.x += Math.min(6.28,p.salto); if(p.salto>6.28) p.salto = 6.28; } else p.salto = 0; }
   optik(dt){
+    this.uhr(this.phase==='play' && this.rest!=null ? this.rest : null,REST,true);
     this.weltTick(dt); const me = this._me() || this._rang()[0], z = me ? me.pos.z : 0, M = this._M ||= new THREE.Matrix4(), P = this._P ||= V(), Q = this._Q ||= new THREE.Quaternion(), S = this._S ||= V(), c = this._c ||= new THREE.Color(); this.ferne.position.z += (z-this.ferne.position.z)*Math.min(1,dt*2); this.himmel.position.z = z; const y = me ? me.y : 0; this.L.sonne.position.set(-12,y+26,z-8); this.L.sonne.target.position.set(0,y,z+5);
     for(let i=0;i<30;i++){ const k = this.fl[i]; if(!k){ this.platte.setMatrixAt(i,M.makeScale(0,0,0)); continue; } const b = k.art==='platte' && k.t>=0 && !k.weg, s = k.art==='platte' && k.t>BR+BRZ-0.3 ? 0.01 : 1; this.platte.setMatrixAt(i,M.compose(P.set(k.x+(b ? Math.sin(this.t*70+i)*0.05 : 0),k.h+(k.y||0),k.z),Q,S.set(k.w*s,1,k.d*s))); this.platte.setColorAt(i,c.set(b ? '#ff5a5a' : k.art==='platte' ? '#ffd890' : '#7af0e0')); } this.platte.instanceMatrix.needsUpdate = this.platte.instanceColor.needsUpdate = true;
     this.griff.forEach((g,i)=>{ const p = this.players[i]; g.visible = !!p?.zip; if(p?.zip) g.position.set(p.pos.x,p.y+2.75,p.pos.z); });

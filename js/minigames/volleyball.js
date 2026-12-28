@@ -13,7 +13,7 @@ export const INFO = {
   tasten:{ d:'Schlagen', D:'SCHLAG' }, hilfe:'Laufen: WASD · Schlagen: Linksklick · Schmettern: Leertaste, dann Linksklick', rundenText:'Fünf Punkte gewinnen die Runde.',
   anleitung:[ { title:'Lauf in den Ring', text:'Der Ring zeigt, wo der Ball landet. Klick, sobald er über dir ist.' }, { title:'Drei Kontakte', text:'Höchstens drei Mal berühren, dann muss er rüber.' }, { title:'Schmettern', text:'Spring am Netz hoch und klick in der Luft. Der Ball fliegt dorthin, wo du hinschaust.' } ],
 };
-const X = 9.2, Z = 5.2, NH = 2.55, RB = 0.46, GR = 13, ZIEL = 5, ZEIT = 95;
+const X = 9.2, Z = 5.2, NH = 2.55, RB = 0.46, GR = 13, ZIEL = 3, ZEIT = 38;
 
 export class BeachVolley extends mitTeams(Basis) {
   constructor(o){ super(o, INFO); this.R = X+2; this._welt(); }
@@ -70,7 +70,7 @@ export class BeachVolley extends mitTeams(Basis) {
   }
   regie(dt){
     if(this.aufT!=null && this.auf){ this.aufT -= dt; const p = this.auf; if(this.aufT<=0 || p.bot && this.aufT<2) this._serve(p); } if(this.pause>0){ this.pause -= dt; if(this.pause<=0) this._aufschlag(this.nach); return; }
-    if(this.spiel>=ZEIT){ if(this.tp[0]!==this.tp[1]) this.teamVorbei(this.tp[0]>this.tp[1] ? 0 : 1); else if(!this.gold){ this.gold = true; this.banner('Letzter Ball!','Der nächste Punkt entscheidet',1400,'#ffd23f'); this.klang.finale(); } else if(this.spiel>ZEIT+30) this.teamVorbei(null); }
+    if(this.spiel>=ZEIT){ if(this.tp[0]!==this.tp[1]) this.teamVorbei(this.tp[0]>this.tp[1] ? 0 : 1); else if(!this.gold){ this.gold = true; this.banner('Letzter Ball!','Der nächste Punkt entscheidet',1400,'#ffd23f'); this.klang.finale(); } else if(this.spiel>ZEIT+15) this.teamVorbei(null); }
   }
   rundeText(w){ const [a,b] = super.rundeText(w); return [a, this.sieg==null ? b : `gewinnt ${this.tp[this.sieg]} zu ${this.tp[1-this.sieg]}`]; }
   statusText(me){ if(!me) return 'Beachvolleyball'; if(this.auf) return this.auf===me ? ['Dein Aufschlag!',true] : `${this.auf.m.name} schlägt auf`; if(this.gold) return 'Letzter Ball!'; return this.seite===me.team && this.kon ? `Kontakt ${this.kon} von 3` : TEAM[me.team].name; }

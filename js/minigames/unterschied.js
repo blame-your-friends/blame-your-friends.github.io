@@ -16,7 +16,7 @@ export const INFO = {
   anleitung:[ { title:'Vergleichen', text:'Links und rechts hängt fast dasselbe Bild.' }, { title:'Anklicken', text:'Klick auf jeden Unterschied. Teilt euch das Bild auf!' }, { title:'Nicht raten', text:'Ein falscher Klick sperrt dich zwei Sekunden.' } ],
   css:`.mg.bs.unterschied .mg-chips,.mg.bs.unterschied .bs-feed,.mg.bs.unterschied .mg-title{display:none} .mg.bs.unterschied .mg-top{flex-direction:row;justify-content:center;gap:18px}`,
 };
-const PX = 1200, PY = 860, BB = 10.6, BH = BB*PY/PX, BX = [-5.65,5.65], BY = 6.1, BZ = -3, ZEIT = 90, SPERR = 2;
+const PX = 1200, PY = 860, BB = 10.6, BH = BB*PY/PX, BX = [-5.65,5.65], BY = 6.1, BZ = -3, ZEIT = 40, SPERR = 2;
 const FB = ['#ff5a6a','#ffb02e','#ffe04a','#4fd87a','#4fb8ff','#a07aff','#ff8ad0','#ffffff'];
 const kr = (g,x,y,r,f)=>{ g.fillStyle = f; g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); }, re = (g,x,y,w,h,r,f)=>{ g.fillStyle = f; rr(g,x,y,w,h,r); g.fill(); }, vi = (g,f,...p)=>{ g.fillStyle = f; g.beginPath(); p.forEach(([x,y],i)=>g[i ? 'lineTo' : 'moveTo'](x,y)); g.closePath(); g.fill(); };
 // Alle Dinge um (0,0) in etwa 100 × 100 groß; f = Farbe, n = Stückzahl eines Details

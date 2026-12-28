@@ -15,7 +15,7 @@ export const INFO = {
 };
 // Wert, Größe, Klicks zum Einholen, Farbe, Häufigkeit
 const ART = [ { n:'Sardine', w:1, g:0.55, k:0, f:'#8ad8ff', m:9 }, { n:'Barsch', w:2, g:0.8, k:2, f:'#7cff9b', m:7 }, { n:'Lachs', w:3, g:1.05, k:4, f:'#ff9ad0', m:4 }, { n:'Riesenwels', w:5, g:1.5, k:7, f:'#a88aff', m:2 }, { n:'Goldfisch', w:8, g:1.15, k:6, f:'#ffcf3a', m:0 }, { n:'Stiefel', w:-1, g:0.7, k:0, f:'#a06a4a', m:3 } ];
-const RS = 9.6, RP = 11.4, ZEIT = 70, BISS = 0.85;
+const RS = 9.6, RP = 11.4, ZEIT = 40, BISS = 0.85;
 
 export class FishOff extends Schiene {
   constructor(o){ super(o, INFO); this.R = 13; this.F = []; this._welt(); }
@@ -40,7 +40,7 @@ export class FishOff extends Schiene {
   auszeichnungen(){ return [ { title:'Angelkönig', stat:'fang', min:5, text:v=>`${v} Fische gefangen` }, { title:'Dicker Brocken', stat:'dick', min:1, text:v=>`${v} Riesen aus dem See geholt` }, { title:'Schuhladen', stat:'stiefel', min:1, text:v=>`${v} Stiefel geangelt` }, { title:'Zappelfinger', stat:'frueh', min:2, text:v=>`${v}× zu früh gezogen` } ]; }
   aufbau(n){
     this.bau?.traverse(o=>o.geometry?.dispose()); this.bau?.removeFromParent(); const S = new Sammler(); for(let i=0;i<n;i++){ const a = i/n*TAU+Math.PI/2, r = -a, W = Math.min(3,58/n*0.62); const A = (d,q)=>[Math.cos(a)*d-Math.sin(a)*q,Math.sin(a)*d+Math.cos(a)*q]; for(let k=0;k<9;k++){ const [x,z] = A(RP-0.9+k*0.62,0); S.kiste(x,-0.22,z,0.56,0.2,W,k%2 ? '#b87a52' : '#a86c48',0.05,r); } for(const q of [-1,1]) for(const d of [RP-0.9,RP+2,RP+4.2]){ const [x,z] = A(d,q*W*0.46); S.rohr(x,-1.6,z,0.13,2.2,'#7a4a38',0.13,8).geo(new THREE.SphereGeometry(0.17,10,8),'#fff0d8',mat4(x,0.62,z)); } for(const q of [-1,1]){ const [x,z] = A(RP-0.9,q*W*0.46); S.rohr(x,0.5,z,0.05,1.2,'#7a4a38',0.05,6).glut(new THREE.SphereGeometry(0.2,14,10),'#ffd07a',mat4(x,1.85,z),1.9); } const [x,z] = A(RP+0.9,W*0.3); S.rohr(x,-0.02,z,0.32,0.5,'#6a86e8',0.38,14); } this.bau = S.netz(); this.buehne.add(this.bau);
-    this.F = []; this._nr = 0; ART.forEach((a,i)=>{ for(let k=0;k<Math.round(a.m*(0.55+n*0.11));k++) this._fisch(i); }); this._gold = 20+rnd(0,6);
+    this.F = []; this._nr = 0; ART.forEach((a,i)=>{ for(let k=0;k<Math.round(a.m*(0.55+n*0.11));k++) this._fisch(i); }); this._gold = 11+rnd(0,4);
   }
   _fisch(a, x, z){ const w = rnd(0,TAU), r = Math.sqrt(rnd(0.02,1))*(RS-1.2); this.F.push({ nr:++this._nr, a, x:x??Math.cos(w)*r, z:z??Math.sin(w)*r, w:rnd(0,TAU), zw:rnd(0,TAU), t:rnd(0,2), v:rnd(0.8,1.5), scheu:0, p:null, da:x==null ? 1 : 0, ph:rnd(0,6) }); }
   platz(i, n){ const a = i/n*TAU+Math.PI/2; return { x:Math.cos(a)*RP, y:0, z:Math.sin(a)*RP, face:Math.atan2(-Math.cos(a),-Math.sin(a)) }; }
@@ -64,7 +64,7 @@ export class FishOff extends Schiene {
   // ----- Ablauf -----
   regie(dt){
     this._neuT ||= []; for(let i=this._neuT.length-1;i>=0;i--) if(this.spiel>this._neuT[i][0]){ this._fisch(this._neuT[i][1]); this.F[this.F.length-1].da = 0; this._neuT.splice(i,1); }
-    if(this._gold && this.spiel>this._gold){ this._fisch(4,0,0); this._gold = this.spiel<38 ? this.spiel+rnd(20,26) : 0; this.banner('Goldfisch!','Er schwimmt in der Mitte und bringt 8 Punkte',1500,'#ffcf3a'); this.klang.item(); }
+    if(this._gold && this.spiel>this._gold){ this._fisch(4,0,0); this._gold = this.spiel<20 ? this.spiel+rnd(12,16) : 0; this.banner('Goldfisch!','Er schwimmt in der Mitte und bringt 8 Punkte',1500,'#ffcf3a'); this.klang.item(); }
     for(const f of this.F){ f.t -= dt; f.scheu -= dt; f.da = Math.min(1,f.da+dt); if(f.hak) continue; const A = ART[f.a]; let v = f.v*(f.a===3 ? 0.7 : f.a===5 ? 0.25 : 1);
       if(f.p){ const p = f.p, d = hyp(p.px-f.x,p.pz-f.z); f.zw = Math.atan2(p.px-f.x,p.pz-f.z); v = d>0.75 ? 3 : 0; if(d<=0.8 && !f.nah){ f.nah = true; p.zucken = Math.floor(rnd(1,3.6)); p.nT = rnd(0.3,0.8); } } else { if(f.scheu>0) v = 4; else if(f.t<=0){ f.t = rnd(1,3); f.zw += rnd(-1.4,1.4); } const l = hyp(f.x,f.z); if(l>RS-1 && f.x*Math.sin(f.zw)+f.z*Math.cos(f.zw)>0) f.zw = Math.atan2(-f.x,-f.z)+rnd(-0.7,0.7); }
       let d = f.zw-f.w; d = Math.atan2(Math.sin(d),Math.cos(d)); f.w += klemm(d,-5*dt,5*dt); f.x += Math.sin(f.w)*v*dt; f.z += Math.cos(f.w)*v*dt; }

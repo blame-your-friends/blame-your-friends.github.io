@@ -12,7 +12,7 @@ export const INFO = {
   tasten:{ d:'Höher', D:'SPRUNG' }, hilfe:'WASD: Lenken · Leertaste beim Aufkommen: höher', rundenText:'Oben hängen die besten Sterne.',
   anleitung:[ { title:'Höher', text:'Drück die Leertaste genau, wenn du aufkommst. Der Ring unter dir zeigt den Moment.' }, { title:'Sterne', text:'Unten zählen sie eins, in der Mitte zwei, ganz oben fünf.' }, { title:'Köpfe', text:'Lande auf einem Mitspieler, dann fliegst du hoch und er verliert seinen Schwung.' } ],
 };
-const R = 11.5, ZEIT = 50, V0 = 9.2, VK = 2.1, KMAX = 5, FENSTER = 0.24, G = 22;
+const R = 11.5, ZEIT = 35, V0 = 9.2, VK = 2.1, KMAX = 5, FENSTER = 0.24, G = 22;
 const ART = [ { w:1, y:[2.4,3.9], f:'#5fe0ff', r:0.42 }, { w:2, y:[4.8,7], f:'#ff8ad8', r:0.5 }, { w:5, y:[8.3,10], f:'#ffcf3a', r:0.66 } ];
 
 export class StarBounce extends Basis {

@@ -53,8 +53,8 @@ const SPUK_CD = 1.6, SPUK_T = 0.7, SPUK_V = 4.2;         // Spuk-Statist (R1): P
 const SPUK_REIZ = { easy:0.7, normal:0.5, hard:0.3, pro:0.18 };   // so oft fällt der Bot-Wächter aufs Zappeln rein
 const KNAPP = 2.4;                         // Knapp vorbei (R4): Einschlag so nah am Läufer
 const PITCH_MIN = -0.6, PITCH_MAX = 1.2;   // Läufer-Kamera: negativ = von unten nach oben schauen (z. B. hoch zum Turm)
-const courseLen = runners => 40 + runners*4;         // Startlinie → Zielkreis (44 … 68 m)
-const timeLimit = len => Math.round(24 + len*0.78);  // 58 … 77 s
+const courseLen = runners => 28 + runners*3;         // Startlinie → Zielkreis (31 … 49 m)
+const timeLimit = len => Math.round(15 + len*0.62);  // 34 … 45 s
 
 const BOT_LEVEL = {
   easy:   { react:[0.4,1.1],   late:0.18, fake:0.3,  cover:0.15, aim:[1.5,2.1],  hit:0.42, speed:0.85, think:0.6 },

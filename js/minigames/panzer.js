@@ -10,7 +10,7 @@ import { modellTeil, teilGeo } from './modell.js';
 import D from './panzer-modell.js';
 
 export const INFO = {
-  id:'panzer', name:'Prallpanzer', kategorie:'1 gegen 1', spieler:[2,8], ort:'Marsfestung', akzent:'#c8ff5a', musik:'panzer', runden:3, abstand:23, bis:5, zeit:85,
+  id:'panzer', name:'Prallpanzer', kategorie:'1 gegen 1', spieler:[2,8], ort:'Marsfestung', akzent:'#c8ff5a', musik:'panzer', runden:3, abstand:23, bis:5, zeit:40,
   regeln:'Triff den Panzer deines Gegners fünfmal. Deine Kugeln prallen zweimal ab, auch auf dich selbst!',
   handy:{ stick:true, t:[['FEUER',0]] }, springen:false, geist:null, stupsen:false, freieMaus:true, tod:-1e9, keinFall:true, tasten:{ d:'Schießen' }, cd:0.45, flug:{ r:26, h:12, blick:0 },
   hilfe:'WASD: fahren · Maus: zielen · Linksklick oder Leertaste: schießen', rundenText:'Jede Runde ein neuer Gegner und ein anderes Labyrinth.', eigeneTasten:[['WASD','Fahren'],['Maus','Zielen'],['Linksklick / Leertaste','Schießen'],['Pfeile + Enter','Spieler 2']],

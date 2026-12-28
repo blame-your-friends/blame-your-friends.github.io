@@ -10,10 +10,10 @@ export const INFO = {
   id:'fussball', name:'Fußball', kategorie:'3 gegen 3', spieler:[2,8], ort:'Neonstadion', akzent:'#7cff9b', musik:'fussball',
   regeln:'Schießt den Ball ins andere Tor. Drei Tore gewinnen die Runde.',
   tempo:7.6, sprung:7.6, schwer:22, keinFall:true, tod:-1e9, geist:null, neigung:0.42, sicht:66, zoom:{ start:9.5, max:24 }, flug:{ r:27, h:17, blick:0 }, staub:'#d8ffe0',
-  tasten:{ d:'Schuss', D:'SCHUSS', b:'Grätsche', B:'GRÄTSCHE' }, hilfe:'Laufen: WASD · Schuss: Linksklick · Grätsche: Rechtsklick · Springen: Leertaste', rundenText:'Eine Runde dauert 75 Sekunden oder drei Tore. Bei Gleichstand gilt das goldene Tor.',
+  tasten:{ d:'Schuss', D:'SCHUSS', b:'Grätsche', B:'GRÄTSCHE' }, hilfe:'Laufen: WASD · Schuss: Linksklick · Grätsche: Rechtsklick · Springen: Leertaste', rundenText:'Eine Runde dauert 38 Sekunden oder drei Tore. Bei Gleichstand gilt das goldene Tor.',
   anleitung:[ { title:'Schießen', text:'Lauf an den Ball und schieß mit Linksklick dorthin, wo du hinschaust. Nach einem Tor hat der Torwart, der es kassiert hat, den Ball.' }, { title:'Grätsche', text:'Rechtsklick rutscht nach vorn, nimmt den Ball mit und haut Gegner um.' }, { title:'Power-ups', text:'Feuerball: ein Schuss, den keiner hält. Riesentor: Das gegnerische Tor wird riesig.' } ],
 };
-const X = 19, Z = 12, TB = 3.1, TH = 2.9, RB = 0.62, ZEIT = 75, ZIEL = 3;
+const X = 19, Z = 12, TB = 3.1, TH = 2.9, RB = 0.62, ZEIT = 38, GOLD = 12, ZIEL = 3;
 
 export class NeonSoccer extends mitTeams(Basis) {
   constructor(o){ super(o, INFO); this.R = X; this._welt(); }
@@ -63,7 +63,7 @@ export class NeonSoccer extends mitTeams(Basis) {
   }
   regie(dt){
     const K = this.kiste; K.t -= dt; if(!K.da && K.t<=0){ K.da = true; K.x = rnd(-9,9); K.z = rnd(-9,9); K.art = Math.random()<0.55 ? 0 : 1; this.klang.item(); } if(K.da) for(const p of this.players) if(hyp(p.pos.x-K.x,p.pos.z-K.z)<1.25 && p.y<1.2){ K.da = false; K.t = rnd(10,15); this.klang.item(); this.effekt.funken({ x:K.x, y:1, z:K.z },['#ffd23f','#ff8a3d'],24,{ v:5 }); if(K.art===0){ p.fb = true; this.feed(`${p.m.name} hat den Feuerball`,'#ff8a3d'); if(p.m.human!=null) this.banner('Feuerball!','Dein nächster Schuss brennt',1100,'#ff8a3d'); } else { this.riesen[1-p.team] = 9; this.banner('Riesentor!',`Das Tor von ${TEAM[1-p.team].name} wächst`,1200,TEAM[p.team].f); } break; }
-    if(this.spiel>=ZEIT && !(this.pause>0)){ if(this.tp[0]!==this.tp[1]) this.teamVorbei(this.tp[0]>this.tp[1] ? 0 : 1); else if(!this.gold){ this.gold = true; this.banner('Goldenes Tor!','Das nächste Tor entscheidet',1600,'#ffd23f'); this.klang.finale(); this.riesen = [25,25]; } else if(this.spiel>ZEIT+25) this.teamVorbei(null); }
+    if(this.spiel>=ZEIT && !(this.pause>0)){ if(this.tp[0]!==this.tp[1]) this.teamVorbei(this.tp[0]>this.tp[1] ? 0 : 1); else if(!this.gold){ this.gold = true; this.banner('Goldenes Tor!','Das nächste Tor entscheidet',1600,'#ffd23f'); this.klang.finale(); this.riesen = [GOLD,GOLD]; } else if(this.spiel>ZEIT+GOLD) this.teamVorbei(null); }
   }
   rundeText(w){ const [a,b] = super.rundeText(w); return [a, this.sieg==null ? b : `gewinnt ${this.tp[this.sieg]} zu ${this.tp[1-this.sieg]}`]; }
   statusText(me){ return this.gold ? 'Goldenes Tor!' : me ? TEAM[me.team].name+(me.fb ? ': Feuerball bereit!' : '') : 'Anstoß'; }
@@ -84,6 +84,6 @@ export class NeonSoccer extends mitTeams(Basis) {
     this.bring.position.set(b.x,0.04,b.z); this.bring.scale.setScalar(1+Math.sin(t*6)*0.08+b.y*0.1); this.tore.forEach((g,i)=>{ const k = this.toreG[i]; g.scale.set(1,k,k); }); const K = this.kiste, P = this.pu; P.visible = K.da; if(K.da){ P.position.set(K.x,1.1+Math.sin(t*3)*0.12,K.z); P.userData.kr.rotation.y = t*2; const f = K.art ? '#7cff9b' : '#ff8a3d'; P.userData.kr.material.color.set(f); P.userData.kr.material.emissive.set(f); this.puS.userData.set(K.art ? 'RIESENTOR' : 'FEUERBALL',f); this.puS.quaternion.copy(this._cam.quaternion); }
     this.robo.forEach((g,i)=>{ g.visible = !!this.robA?.[i]; if(g.visible){ g.position.set((i ? 1 : -1)*(X-1.1),Math.sin(t*4+i)*0.06,this.robZ[i]); } });
     for(const p of this.players) if(p.fb && Math.random()<dt*22) this.effekt.hauch({ x:p.pos.x, y:p.y+0.3, z:p.pos.z },'#ff8a3d',1,{ gross:0.6, add:1, hoch:2 });
-    const me = this._me(); if(me && this.phase==='play'){ this.koennen('s',me.fb ? 'Feuerball' : 'Schuss',hyp(b.x-me.pos.x,b.z-me.pos.z)<1.95 ? 1 : 0.15,'Linksklick',me.fb ? '#ff8a3d' : '#7cff9b'); this.koennen('g','Grätsche',1-Math.max(0,me.grCd)/2,'Rechtsklick','#4fe3ff'); } else { this.koennen('s',null); this.koennen('g',null); } this.uhr(this.phase==='play' ? this.gold ? ZEIT+25-this.spiel : ZEIT-this.spiel : null,this.gold ? 25 : ZEIT);
+    const me = this._me(); if(me && this.phase==='play'){ this.koennen('s',me.fb ? 'Feuerball' : 'Schuss',hyp(b.x-me.pos.x,b.z-me.pos.z)<1.95 ? 1 : 0.15,'Linksklick',me.fb ? '#ff8a3d' : '#7cff9b'); this.koennen('g','Grätsche',1-Math.max(0,me.grCd)/2,'Rechtsklick','#4fe3ff'); } else { this.koennen('s',null); this.koennen('g',null); } this.uhr(this.phase==='play' ? this.gold ? ZEIT+GOLD-this.spiel : ZEIT-this.spiel : null,this.gold ? GOLD : ZEIT);
   }
 }

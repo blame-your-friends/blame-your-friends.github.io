@@ -15,7 +15,7 @@ export const INFO = {
   hilfe:'Angriff: Maus zielt, Linksklick schießt · Abwehr: WASD fliegt mit dem Schild', rundenText:'In jeder Runde greift jedes Team einmal an. Wer mehr Steine zerstört, gewinnt.', eigeneTasten:[['Maus','Zielen (Angriff)'],['Linksklick','Schießen'],['WASD','Schild fliegen (Abwehr)'],['Pfeile + Enter','Spieler 2']],
   anleitung:[ { title:'Angriff', text:'Ziel mit der Maus auf die Festung und schieß. Goldene Steine zählen dreifach.' }, { title:'Abwehr', text:'Flieg mit deinem Schild vor die Ringe, dort schlagen die Kugeln ein.' }, { title:'Seitenwechsel', text:'Nach 35 Sekunden tauschen die Teams.' } ],
 };
-const SP = 11, RE = 5, BW = 2, BH = 1.55, WZ = -8, ZEIT = 35, FLUG = 0.95, MX = SP*BW/2, SB = 1.45, SH = 1.15;
+const SP = 11, RE = 5, BW = 2, BH = 1.55, WZ = -8, ZEIT = 18, FLUG = 0.95, MX = SP*BW/2, SB = 1.45, SH = 1.15;
 
 export class CannonFort extends mitTeams(Schiene) {
   constructor(o){ super(o, INFO); this.R = 16; this.kugeln = []; this._welt(); }

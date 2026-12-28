@@ -21,6 +21,7 @@ import { zeigeTafel, TAFEL_ZEIT } from './tafel.js';
 import { leise, spielZeit, zeitlupe, zeitlupeAus, nxRoot, geisterLeiste, createEmotes, istTouch } from './neu.js';
 import { ActionMusik } from './actionmusik.js';
 import { ladeModelle, geladen, modell, festMaterial, tritt, kante, steigung, L, W, RISE } from './treppenlauf-modell.js';
+import { umrissMaterial, umranden } from './umriss.js';
 
 export const INFO = {
   id:'treppenlauf', name:'Treppenlauf', kategorie:'Alle gegen alle', spieler:[2,8],
@@ -71,7 +72,6 @@ const WALZE_DR = 3.7;                    // so weit außen halten die beiden Dro
 // Jede Etage hat ihre eigenen zwei Neonfarben (kein Rot und kein Gelb: das sind die Warnfarben). Jede Runde beginnt mit einer anderen.
 const FARBEN = [['#12d4ff','#ff7a1a'],['#a24dff','#1fffb0'],['#2f6bff','#ff3fb4'],['#1fff94','#a860ff']];
 const TOR_S = 20.65;                     // hier steht auf jeder Etage das Tor (Meter ab Etagenanfang, wie in modell/)
-const UMRISS = 0.0052;                   // Dicke der Umrandung um die eigene Figur (Anteil am Kameraabstand)
 const MOTTO = ['Fässer und Räder', 'Umzugstag', 'Alles muss raus'];
 const GEIST_POOL = ['FASS','BALL','SAUG','RAD','SCOOTER'];
 
@@ -82,25 +82,7 @@ const BOT_LEVEL = {
   pro:    { think:0.07, sicht:0.985,sprung:0.96, tempo:1.0,  wurf:0.5 },
 };
 
-// ---------- Markierung der eigenen Figur ----------
-// Leuchtende Umrandung in Spielerfarbe: jedes Teil der Figur bekommt eine etwas größere Hülle, die nach hinten geschoben
-// wird. So bleibt nur der Rand um die ganze Figur sichtbar, keine Linien innerhalb.
-const HUELLEN = new WeakMap();
-function huelle(geo){
-  let h = HUELLEN.get(geo); if(h) return h;
-  const P = geo.attributes.position, N = geo.attributes.normal, S = new Map(), k = i=>`${P.getX(i).toFixed(3)},${P.getY(i).toFixed(3)},${P.getZ(i).toFixed(3)}`, out = new Float32Array(P.count*3);
-  for(let i=0;i<P.count;i++){ const q = k(i); let v = S.get(q); if(!v) S.set(q, v = V()); v.x += N.getX(i); v.y += N.getY(i); v.z += N.getZ(i); }   // an Kanten gemittelt, sonst reißt die Hülle auf
-  for(let i=0;i<P.count;i++) S.get(k(i)).clone().normalize().toArray(out,i*3);
-  h = new THREE.BufferGeometry(); h.setAttribute('position',P); h.setAttribute('normal', new THREE.BufferAttribute(out,3)); h.setIndex(geo.index); h.boundingSphere = geo.boundingSphere; HUELLEN.set(geo,h); return h;
-}
-const umrissMaterial = farbe=>new THREE.ShaderMaterial({ side:THREE.BackSide, uniforms:{ uF:{ value:new THREE.Color(farbe).multiplyScalar(1.7) }, uD:{ value:UMRISS } },
-  vertexShader:`uniform float uD; void main(){ vec4 m=modelViewMatrix*vec4(position,1.); vec3 n=normalMatrix*normal; m.xyz+=n/max(length(n),1e-5)*uD*-m.z; gl_Position=projectionMatrix*m; vec4 q=projectionMatrix*(m-vec4(0.,0.,.45,0.)); gl_Position.z=q.z/q.w*gl_Position.w; }`,
-  fragmentShader:`uniform vec3 uF; void main(){ gl_FragColor=vec4(uF,1.); }` });
-/** Umrandung um alle festen Teile unter „wurzel“; gibt die Hüllen zurück */
-function umranden(wurzel, mat){
-  const teile = []; wurzel.updateWorldMatrix(true,true); wurzel.traverse(o=>{ if(o.isMesh && o.castShadow && !o.material.transparent) teile.push(o); });
-  return teile.map(o=>{ const m = new THREE.Mesh(huelle(o.geometry), mat); m.name = 'umriss'; o.add(m); return m; });
-}
+// ---------- Markierung der eigenen Figur ---------- (Umrandung: umriss.js)
 // Lichtfleck am Boden und schwacher Lichtschein um die Figur
 const marke = farbe=>{
   const g = new THREE.Group(), u = { uF:{ value:new THREE.Color(farbe) }, uT:{ value:0 }, uK:{ value:1 } }, m = (o,f)=>new THREE.ShaderMaterial({ transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, uniforms:u, vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`, fragmentShader:`varying vec2 vUv; uniform vec3 uF; uniform float uT,uK; void main(){ ${f} }`, ...o });

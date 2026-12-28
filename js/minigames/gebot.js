@@ -1,4 +1,4 @@
-// Minispiel „Höchstgebot“ (alle gegen alle, 2–8 Spieler, Jans Ideenliste vom 20.12.): Die Eule versteigert sieben Preise, alle bieten gleichzeitig und geheim.
+// Minispiel „Höchstgebot“ (alle gegen alle, 2–8 Spieler, Jans Ideenliste vom 20.12.): Die Eule versteigert fünf Preise, alle bieten gleichzeitig und geheim.
 // Das höchste Gebot gewinnt. Bieten zwei dasselbe, heben sie sich auf und das nächste Gebot ist dran. Nur wer gewinnt, zahlt.
 import * as THREE from 'three';
 import { klemm } from './basis.js';
@@ -10,11 +10,11 @@ import { weltBau, Sammler } from './welt.js';
 export const INFO = {
   id:'gebot', name:'Höchstgebot', kategorie:'Alle gegen alle', spieler:[2,8], ort:'Auktionshaus', akzent:'#ffc23f', musik:'gebot', geist:null, stupsen:false, freieMaus:true, tod:-1e9, keinFall:true, springen:false, karten:[], ausscheiden:false, finale:false, flug:{ r:19, h:8, blick:3 }, siegerkamera:false,
   regeln:'Biete geheim auf die Preise und hol die meisten Punkte!', handy:{ stick:false, t:[] },
-  hilfe:'Linksklick auf eine Zahl: Bieten', rundenText:'Sieben Preise, 25 Münzen.', eigeneTasten:[['Linksklick','Bieten'],['A / D + Leertaste','Zahl wählen, bieten'],['Pfeile + Enter','Spieler 2']],
-  anleitung:[ { title:'Bieten', text:'Alle bieten gleichzeitig. Das höchste Gebot bekommt den Preis und zahlt. Platz zwei bekommt gratis einen Punkt.' }, { title:'Gleich', text:'Zwei gleiche Gebote heben sich auf, dann gewinnt das nächste.' }, { title:'Münzen', text:'Du hast 25 Münzen für sieben Preise. Bei gleichen Punkten zählt, wer mehr übrig hat.' } ],
+  hilfe:'Linksklick auf eine Zahl: Bieten', rundenText:'Fünf Preise, 16 Münzen.', eigeneTasten:[['Linksklick','Bieten'],['A / D + Leertaste','Zahl wählen, bieten'],['Pfeile + Enter','Spieler 2']],
+  anleitung:[ { title:'Bieten', text:'Alle bieten gleichzeitig. Das höchste Gebot bekommt den Preis und zahlt. Platz zwei bekommt gratis einen Punkt.' }, { title:'Gleich', text:'Zwei gleiche Gebote heben sich auf, dann gewinnt das nächste.' }, { title:'Münzen', text:'Du hast 16 Münzen für fünf Preise. Bei gleichen Punkten zählt, wer mehr übrig hat.' } ],
   css:`.mg.bs .ge{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:min(96vw,720px);text-align:center;font:800 16px Rubik,sans-serif;color:#fff;text-shadow:0 2px 6px #000} .mg.bs .ge>div{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:8px} .mg.bs .ge button{pointer-events:auto;touch-action:none;width:54px;height:54px;border-radius:50%;border:4px solid #b8791a;background:radial-gradient(circle at 35% 30%,#ffe9a0,#ffc23f 60%,#e09a1e);color:#4a2a00;font:900 20px Unbounded,Rubik,sans-serif;cursor:pointer;transition:transform .12s} .mg.bs .ge button.an{transform:translateY(-7px) scale(1.12);border-color:#fff} .mg.bs .ge button.zu{filter:grayscale(1) brightness(.5);cursor:default} .mg.bs .ge.fest button:not(.an){opacity:.25} @media(max-width:700px){.mg.bs .ge{font-size:14px} .mg.bs .ge button{width:48px;height:48px;font-size:17px}}`,
 };
-const MAX = 10, GELD = 25, BIET = 9, SOLD = 1.75, REST = 3.5, VORN = 5.4, PY = 3.2;
+const MAX = 10, GELD = 16, BIET = 7, SOLD = 1.4, REST = 2.9, VORN = 5.4, PY = 3.2;
 const WARE = [ { n:'Gummiente', w:2, f:'#ffd83f' }, { n:'Donut', w:3, f:'#ff8ac8' }, { n:'Teddy', w:4, f:'#c88a5a' }, { n:'Rakete', w:5, f:'#ff5a4a' }, { n:'Königskrone', w:6, f:'#ffc23f' }, { n:'Diamant', w:8, f:'#6ae4ff' }, { n:'Wundertüte', w:0, f:'#b47aff' } ];
 
 export class BlindAuction extends Schiene {
@@ -54,7 +54,7 @@ export class BlindAuction extends Schiene {
   statistik(){ return { preise:0, schnapp:0, gleich:0, teuer:0, stink:0 }; }
   auszeichnungen(){ return [ { title:'Sammler', stat:'preise', min:4, text:v=>`${v} Preise ersteigert` }, { title:'Schnäppchenjäger', stat:'schnapp', min:2, text:v=>`${v}× für höchstens 3 Münzen gewonnen` }, { title:'Zwei Dumme, ein Gedanke', stat:'gleich', min:3, text:v=>`${v}× dasselbe geboten wie jemand anderes` }, { title:'Stinktier', stat:'stink', min:1, text:v=>`${v}× eine Stinkbombe ersteigert` } ]; }
   platz(i, n){ const b = Math.min(2.7,18.4/n), x = (i-(n-1)/2)*b; return { x, z:VORN-Math.abs(x)*0.05, y:0, face:Math.PI }; }
-  aufbau(){ this.folge = mische([0,1,2,3,4,5,6]); this.pnr = -1; this.phG = 'warten'; this.gT = 0; this.wert = 0; this.wer = null; this.pr.forEach(m=>{ m.visible = false; }); this.taf.userData.set('Willkommen!','#ffc23f','Sieben Preise kommen unter den Hammer'); }
+  aufbau(){ this.folge = mische([0,1,2,3,4,5,6]).slice(0,5); this.pnr = -1; this.phG = 'warten'; this.gT = 0; this.wert = 0; this.wer = null; this.pr.forEach(m=>{ m.visible = false; }); this.taf.userData.set('Willkommen!','#ffc23f','Fünf Preise kommen unter den Hammer'); }
   bereitgestellt(){ for(const p of this.players){ Object.assign(p,{ n:0, geld:GELD, geb:null, sel:0, kg:null, aus:false, kh:0 }); this.stand(p,0); if(!p.kelle){ const P = this.platz(p.i,this.players.length); p.kelle = new THREE.Group(); p.kelle.add(new THREE.Mesh(this.kelleG,new THREE.MeshStandardMaterial({ vertexColors:true, roughness:0.5 }))); p.kT = leinwand(256,256,()=>{}); const s = new THREE.Mesh(new THREE.CircleGeometry(0.62,32),new THREE.MeshBasicMaterial({ map:p.kT, transparent:true })); s.position.z = 0.07; p.kelle.add(s); p.kelle.position.set(P.x+0.35,0,P.z); this.buehne.add(p.kelle); const u = new THREE.Mesh(this.pultG,new THREE.MeshStandardMaterial({ vertexColors:true, roughness:0.5 })); u.position.set(P.x,0,P.z-1.05); u.castShadow = true; const l = p.lampG = new THREE.Mesh(new THREE.TorusGeometry(0.58,0.05,8,30).rotateX(Math.PI/2),neon(p.m.color,1.4)); l.position.set(P.x,0.98,P.z-1.05); this.buehne.add(u,l); } } }
   _naechst(){ this.pnr++; const w = this.folge[this.pnr], W = WARE[w]; this.phG = 'zeig'; this.gT = 0; this.wer = null; this.wert = w===6 ? (rnd(0,1)<0.22 ? -3 : 3+Math.floor(rnd(0,7.999))) : W.w; for(const p of this.players){ p.geb = null; p.kg = null; p.aus = false; p.sel = 0; } this.pr.forEach((m,i)=>{ m.visible = i===w; m.scale.setScalar(1); }); this.taf.userData.set(W.n,W.f,w===6 ? 'Bis zu 10 Punkte, oder eine Stinkbombe' : `${W.w} Punkte`); this.klang.item(); }
   // ----- Eingabe -----
@@ -68,7 +68,7 @@ export class BlindAuction extends Schiene {
     this.gT += dt; const g = this.phG; if(g==='warten'){ if(this.gT>1.1) this._naechst(); }
     else if(g==='zeig'){ if(this.gT>1.0){ this.phG = 'biet'; this.gT = 0; } }
     else if(g==='biet'){ for(const p of this.players) if(p.bot && p.geb==null) this._ki(p); if(this.gT>=BIET || this.players.every(p=>p.geb!=null) && this.gT>0.8){ for(const p of this.players) p.geb ??= 0; this.phG = 'auf'; this.gT = 0; this.sold = false; this.durch = false; this._ausz(); this.klang.wusch(); } }
-    else if(g==='auf'){ if(!this.durch && this.gT>1.0){ this.durch = true; const d = this.players.filter(p=>p.aus); if(d.length){ this.klang.schlecht(); for(const p of d) p.stats.gleich++; } } if(!this.sold && this.gT>SOLD){ this.sold = true; this._verkauft(); } if(this.gT>REST){ if(this.pnr>=6){ this.phG = 'aus'; const m = Math.max(...this.players.map(p=>p.n)), B = this.players.filter(p=>p.n===m && m>0), k = Math.max(...B.map(p=>p.geld),0); this.rundeVorbei(B.filter(p=>p.geld===k)); } else this._naechst(); } }
+    else if(g==='auf'){ if(!this.durch && this.gT>1.0){ this.durch = true; const d = this.players.filter(p=>p.aus); if(d.length){ this.klang.schlecht(); for(const p of d) p.stats.gleich++; } } if(!this.sold && this.gT>SOLD){ this.sold = true; this._verkauft(); } if(this.gT>REST){ if(this.pnr>=this.folge.length-1){ this.phG = 'aus'; const m = Math.max(...this.players.map(p=>p.n)), B = this.players.filter(p=>p.n===m && m>0), k = Math.max(...B.map(p=>p.geld),0); this.rundeVorbei(B.filter(p=>p.geld===k)); } else this._naechst(); } }
   }
   _ausz(){ let b = null; for(const p of this.players){ p.aus = p.geb>0 && this.players.some(o=>o!==p && o.geb===p.geb); if(p.geb>0 && !p.aus && (!b || p.geb>b.geb)) b = p; } this.wer = b; let z = null; for(const p of this.players) if(p.geb>0 && !p.aus && p!==b && (!z || p.geb>z.geb)) z = p; this.zweit = z; }
   _verkauft(){
@@ -78,7 +78,7 @@ export class BlindAuction extends Schiene {
   }
   rundenPunkte(p){ return p.n ? this.players.filter(o=>o!==p && (o.n<p.n || o.n===p.n && o.geld<p.geld)).length : 0; }
   rundeText(w){ return [w.length===1 ? w[0].m.name : w.length ? 'Gleichstand' : 'Nichts verkauft', w.length ? `${w[0].n} Punkte, ${w[0].geld} Münzen übrig` : 'Die Eule ist beleidigt']; }
-  statusText(me){ return this.phG==='biet' ? me?.geb!=null ? 'Geboten! Warte auf die anderen' : ['Wie viel bietest du?',true] : `Preis ${klemm(this.pnr+1,1,7)} von 7`; }
+  statusText(me){ return this.phG==='biet' ? me?.geb!=null ? 'Geboten! Warte auf die anderen' : ['Wie viel bietest du?',true] : `Preis ${klemm(this.pnr+1,1,5)} von 5`; }
   spannung(){ return this.phG==='biet' ? klemm(this.gT/BIET,0,1)*0.7 : 0.3; }
   /** Bot: teilt sein Geld nach dem Wert der restlichen Preise auf und schwankt dabei */
   _ki(p){ const E = this.level; if(!p.kg){ const wt = i=>i===6 ? 5 : WARE[i].w, r = this.folge.slice(this.pnr), s = r.reduce((a,i)=>a+wt(i),0), n = this.players.length; let g = p.geld*wt(r[0])/s*(1.2+Math.min(6,n)*0.08)*rnd(0.35,1.75); if(rnd(0,1)<0.2) g = rnd(0,1.4); else if(rnd(0,1)<0.12+E.fehler*0.2) g += rnd(2,5); p.kg = { t:rnd(1.2,4.6)+E.denk, g:klemm(Math.round(g+rnd(-0.4,0.8)),r.length===1 ? Math.min(p.geld,3) : 0,Math.min(MAX,p.geld)) }; } if(this.gT>=p.kg.t) this._bietet(p,p.kg.g); }

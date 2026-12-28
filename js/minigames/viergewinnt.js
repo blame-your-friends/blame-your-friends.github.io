@@ -8,12 +8,12 @@ import { weltBau, Sammler, kacheln } from './welt.js';
 import { mitPaaren, DF } from './duelle.js';
 
 export const INFO = {
-  id:'viergewinnt', name:'Vier gewinnt', kategorie:'1 gegen 1', spieler:[2,8], ort:'Leuchtwand über der Stadt', akzent:'#ffd23f', musik:'viergewinnt', runden:3, abstand:26, bis:1, zeit:150,
+  id:'viergewinnt', name:'Vier gewinnt', kategorie:'1 gegen 1', spieler:[2,8], ort:'Leuchtwand über der Stadt', akzent:'#ffd23f', musik:'viergewinnt', runden:3, abstand:26, bis:1, zeit:45,
   regeln:'Vier eigene Scheiben in einer Reihe gewinnen.', handy:{ stick:false, t:[] }, springen:false, geist:null, stupsen:false, freieMaus:true, tod:-1e9, keinFall:true, flug:{ r:22, h:8, blick:3 },
   hilfe:'Linksklick: Spalte wählen · oder A, D und Leertaste', rundenText:'Jede Runde ein neuer Gegner und weniger Bedenkzeit.', eigeneTasten:[['Linksklick','Scheibe in die Spalte werfen'],['A / D, Leertaste','Wählen und fallen lassen'],['Pfeile + Enter','Spieler 2']],
   anleitung:[ { title:'Einwerfen', text:'Klick auf eine Spalte. Deine Scheibe fällt nach unten.' }, { title:'Vier in einer Reihe', text:'Waagerecht, senkrecht oder schräg.' }, { title:'Beeil dich', text:'Läuft die Zeit ab, fällt deine Scheibe irgendwohin.' } ],
 };
-const SP = 7, ZE = 6, G = 1.12, UN = 1.0, DENK = [8,6.5,5];
+const SP = 7, ZE = 6, G = 1.12, UN = 1.0, DENK = [4,3.5,3];
 const px = c=>(c-3)*G, py = r=>UN+0.62+r*G;
 /** Vier in einer Reihe um das zuletzt gelegte Feld? Gibt die Felder zurück */
 function vier(F, c, r){ const s = F[c][r]; for(const [a,b] of [[1,0],[0,1],[1,1],[1,-1]]){ const L = [[c,r]]; for(const q of [1,-1]) for(let i=1;i<4;i++){ const x = c+a*i*q, y = r+b*i*q; if(F[x]?.[y]!==s || y<0) break; L.push([x,y]); } if(L.length>=4) return L; } return null; }
@@ -47,12 +47,12 @@ export class ConnectFour extends mitPaaren(Schiene) {
   _setz(p, c){ const q = p.q; if(q.zu || q.am!==p.a.seite || q.pause>0) return; if(q.F[c].length>=ZE){ this.klang.schlecht(); return; } this.will(p,`z${q.z},${c}`); }
   tat(p, w){ const m = /^z(\d+),(\d)$/.exec(w), q = p.q; if(m && q && !q.zu && q.am===p.a.seite && +m[1]===q.z && q.F[+m[2]]?.length<ZE) this._leg(q,+m[2]); }
   _leg(q, c, zufall){
-    const s = q.am, r = q.F[c].length, a = q.d[s], mein = this._schau()===q; q.F[c].push(s); q.steine.push({ c, r, s, y:UN+ZE*G+1.1, vy:0, o:null, da:false }); q.z++; if(a.p){ if(q.t<1 && !zufall) a.p.stats.blitz++; if(zufall) a.p.stats.lahm++; } if(mein){ this.klang.wusch(); if(zufall && a.p?.m.human!=null) this.banner('Zu langsam!','',700,'#ff9a8b'); } q.t = 0; q.pause = 0.45; q.am = 1-s; for(const d of q.d) d.kiT = null; const V4 = vier(q.F,c,r); if(V4){ q.reihe = V4; if(a.p) a.p.stats.sieg++; q.sT = 0.7; q.gew = s; } else if(q.F.every(f=>f.length>=ZE)){ q.sT = 0.7; q.gew = null; }
+    const s = q.am, r = q.F[c].length, a = q.d[s], mein = this._schau()===q; q.F[c].push(s); q.steine.push({ c, r, s, y:UN+ZE*G+1.1, vy:0, o:null, da:false }); q.z++; if(a.p){ if(q.t<1 && !zufall) a.p.stats.blitz++; if(zufall) a.p.stats.lahm++; } if(mein){ this.klang.wusch(); if(zufall && a.p?.m.human!=null) this.banner('Zu langsam!','',700,'#ff9a8b'); } q.t = 0; q.pause = 0.3; q.am = 1-s; for(const d of q.d) d.kiT = null; const V4 = vier(q.F,c,r); if(V4){ q.reihe = V4; if(a.p) a.p.stats.sieg++; q.sT = 0.7; q.gew = s; } else if(q.F.every(f=>f.length>=ZE)){ q.sT = 0.7; q.gew = null; }
   }
   duell(q, dt, an){
     for(const s of q.steine){ if(s.da) continue; s.vy -= 42*dt; s.y += s.vy*dt; const z = py(s.r); if(s.y<=z){ s.y = z; if(s.vy<-3){ s.vy *= -0.28; if(this._schau()===q) this.klang.ton(170+s.r*45,0.12,{ vol:0.16, zu:0.7 }); } else { s.vy = 0; s.da = true; } } }
     if(!an) return; if(q.sT!=null){ q.sT -= dt; if(q.sT<=0){ q.sT = null; if(q.gew==null) this._zu(q,null); else this.punkt(q,q.gew); } return; } if(q.pause>0){ q.pause -= dt; return; }
-    q.t += dt; const a = q.d[q.am], D = DENK[this.runde-1] ?? 5; if(!a.p || a.p.bot){ if(a.kiT==null) a.kiT = rnd(0.7,1.9)+this.level.denk; if(q.t>=a.kiT) this._leg(q,this._ki(q)); } else if(q.t>D+0.25){ const L = q.F.map((f,i)=>f.length<ZE ? i : -1).filter(i=>i>=0); this._leg(q,pick(L),true); }
+    q.t += dt; const a = q.d[q.am], D = DENK[this.runde-1] ?? 5; if(!a.p || a.p.bot){ if(a.kiT==null) a.kiT = rnd(0.4,1.1)+this.level.denk; if(q.t>=a.kiT) this._leg(q,this._ki(q)); } else if(q.t>D+0.25){ const L = q.F.map((f,i)=>f.length<ZE ? i : -1).filter(i=>i>=0); this._leg(q,pick(L),true); }
   }
   /** Bot: schaut vier Züge voraus, macht aber hin und wieder einen schwächeren Zug */
   _ki(q){ const s = q.am, E = this.level, tief = E.fehler>0.4 ? 1 : E.fehler>0.15 ? 2 : 4; let b = -1e9, w = 3; for(let c=0;c<SP;c++){ const r = q.F[c].length; if(r>=ZE) continue; q.F[c].push(s); const v = (vier(q.F,c,r) ? 1e5 : suche(q.F,s,1-s,tief,-1e7,1e7))+rnd(-1,1)*(3+E.fehler*22); q.F[c].pop(); if(v>b){ b = v; w = c; } } if(b<9e4 && Math.random()<E.fehler*0.35){ const L = q.F.map((f,i)=>f.length<ZE ? i : -1).filter(i=>i>=0); return pick(L); } return w; }

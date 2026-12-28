@@ -16,7 +16,7 @@ export const INFO = {
   css:`.mg.bs.memory .mg-stick,.mg.bs.memory .mg-btn{display:none} .mg.bs .mm{position:absolute;left:26px;top:52%;transform:translateY(-50%);width:min(24vw,330px);text-align:left;padding:16px 22px 20px;border-radius:20px;background:rgba(9,14,44,.88);border:2px solid var(--a);box-shadow:0 0 26px color-mix(in srgb,var(--a) 40%,transparent);overflow:hidden} .mg.bs .mm b{display:block;font:900 clamp(17px,2vw,28px)/1.15 Unbounded,Rubik,sans-serif} .mg.bs .mm span{font-weight:600;font-size:14px;color:#c9e6ff} .mg.bs .mm i{position:absolute;left:0;bottom:0;height:5px;width:100%;transform-origin:left;transform:scaleX(var(--p,1));background:var(--a)} .mg.bs .mm.gut{border-color:#5dffa0;box-shadow:0 0 30px #5dffa088} .mg.bs .mm.weg{border-color:#ff5a6e;box-shadow:0 0 30px #ff5a6e88}
   .mg.bs.memory .mg-banner{top:58%} .mg.bs.memory .mg-status{display:none} @media(max-width:700px){.mg.bs .mm{top:auto;bottom:14px;left:50%;transform:translateX(-50%);width:88vw;text-align:center}}`,
 };
-const STUFEN_N = 6, GR = 7.4, MITTE = 6.4, WZ = -7, ART = ['muster','reihe','farbe'], GROSS = [3,4,4,4,5,5];   // Jan (27.12.2026): Mittelmaß zwischen der ersten (zu leicht) und der zweiten Fassung (viel zu schwer), eher Richtung leicht
+const STUFEN_N = 4, GR = 7.4, MITTE = 6.4, WZ = -7, ART = ['muster','reihe','farbe'], GROSS = [3,4,4,5];   // Jan (27.12.2026): Mittelmaß zwischen der ersten (zu leicht) und der zweiten Fassung (viel zu schwer), eher Richtung leicht
 const TITEL = { muster:['Muster','Welche Felder leuchten?'], reihe:['Reihenfolge','Doppelt gezeigt heißt doppelt antippen'], farbe:['Gold und Rot','Nur die goldenen Felder zählen, rote sind Fallen'] };
 
 export class PatternMemory extends Schiene {

@@ -9,7 +9,7 @@ import { weltBau, Sammler } from './welt.js';
 import { mitPaaren, DF } from './duelle.js';
 
 export const INFO = {
-  id:'seeschlacht', name:'Seeschlacht', kategorie:'1 gegen 1', spieler:[2,8], ort:'Bucht bei Nacht', akzent:'#4fd0ff', musik:'seeschlacht', runden:3, abstand:30, bis:3, zeit:100,
+  id:'seeschlacht', name:'Seeschlacht', kategorie:'1 gegen 1', spieler:[2,8], ort:'Bucht bei Nacht', akzent:'#4fd0ff', musik:'seeschlacht', runden:3, abstand:30, bis:3, zeit:40,
   regeln:'Finde und versenke alle drei Schiffe des Gegners.', handy:{ stick:false, t:[] }, springen:false, geist:null, stupsen:false, freieMaus:true, tod:-1e9, keinFall:true, flug:{ r:20, h:14, blick:0 },
   hilfe:'Linksklick auf ein Feld: Feuer · oder WASD und Leertaste', rundenText:'Jede Runde ein neuer Gegner.', eigeneTasten:[['Linksklick','Feld beschießen'],['WASD, Leertaste','Feld wählen und schießen'],['Pfeile + Enter','Spieler 2']],
   anleitung:[ { title:'Feuer!', text:'Klick auf ein Feld im hinteren Gitter. Beide schießen gleichzeitig.' }, { title:'Treffer', text:'Rot heißt Treffer, und du darfst sofort noch einmal.' }, { title:'Versenken', text:'Drei Schiffe, ein großes und zwei kleinere. Alle weg heißt gewonnen.' } ],

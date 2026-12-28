@@ -7,7 +7,7 @@ import { weltBau, Sammler } from './welt.js';
 import { mitPaaren, DF } from './duelle.js';
 
 export const INFO = {
-  id:'hockey', name:'Neon-Hockey', kategorie:'1 gegen 1', spieler:[2,8], ort:'Orbitalhalle', akzent:'#4fe3ff', musik:'hockey', runden:3, abstand:17, bis:5, zeit:75,
+  id:'hockey', name:'Neon-Hockey', kategorie:'1 gegen 1', spieler:[2,8], ort:'Orbitalhalle', akzent:'#4fe3ff', musik:'hockey', runden:3, abstand:17, bis:5, zeit:40,
   regeln:'Schieb die Scheibe ins Tor deines Gegners. Wer zuerst fünf Tore hat, gewinnt das Duell.',
   handy:{ stick:true, t:[['SCHLAG',0]] }, springen:false, geist:null, stupsen:false, freieMaus:true, tod:-1e9, keinFall:true, tasten:{ d:'Schmettern' }, cd:1.1, flug:{ r:26, h:10, blick:0 },
   hilfe:'WASD: gleiten · Leertaste: Schmettern', rundenText:'Jede Runde ein neuer Gegner. In Runde 3 sind zwei Scheiben im Spiel!', eigeneTasten:[['WASD','Gleiten'],['Leertaste / Linksklick','Schmettern'],['Pfeile + Enter','Spieler 2']],

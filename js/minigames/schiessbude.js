@@ -12,7 +12,7 @@ export const INFO = {
   hilfe:'Maus: Zielen · Linksklick: Schießen', rundenText:'45 Sekunden Zeit.', eigeneTasten:[['Maus','Zielen'],['Linksklick','Schießen'],['Pfeile + Enter','Spieler 2']],
   anleitung:[ { title:'Schießen', text:'Klick auf eine Figur. Wer zuerst trifft, bekommt die Punkte.' }, { title:'Punkte', text:'Ente 1, Hase 2, Flieger 3, Goldstern 8.' }, { title:'Katzen', text:'Nicht auf die Katzen schießen, das kostet drei Punkte.' } ],
 };
-const ZEIT = 45, BR = 11.5, MUN = 8, LADE = 1.15, TAKT = 0.2, VORN = 9.2, SLOT = [-9,-6,-3,0,3,6,9];
+const ZEIT = 35, BR = 11.5, MUN = 8, LADE = 1.15, TAKT = 0.2, VORN = 9.2, SLOT = [-9,-6,-3,0,3,6,9];
 const ART = [ { n:'Ente', w:1, r:0.95, f:'#ffd23f' }, { n:'Hase', w:2, r:0.9, f:'#ffffff' }, { n:'Flieger', w:3, r:0.9, f:'#5fc8ff' }, { n:'Goldstern', w:8, r:0.72, f:'#ffcf3a' }, { n:'Katze', w:-3, r:0.85, f:'#ff8ac0' } ];
 
 export class ShootingGallery extends Schiene {

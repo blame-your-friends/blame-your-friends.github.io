@@ -13,7 +13,7 @@ export const INFO = {
   tasten:{ d:'Farbbombe', D:'BOMBE' }, hilfe:'Laufen: WASD (färbt den Boden) · Farbbombe: Linksklick halten und loslassen', rundenText:'Jede Runde eine andere Halle. Das Siegerteam bekommt drei Punkte je Kopf.',
   anleitung:[ { title:'Laufen färbt', text:'Hinter dir bleibt eine breite Spur in eurer Farbe.' }, { title:'Farbbombe', text:'Linksklick halten: Je länger, desto weiter. Der Kreis am Boden zeigt, wo sie landet. Loslassen wirft!' }, { title:'Riesenrolle', text:'Hol dir die leuchtende Kiste: Deine Spur wird dreimal so breit.' } ],
 };
-const X = 17, Z = 11.5, C = 0.5, NX = X*2/C, NZ = Z*2/C, ZEIT = 60, NAH = 3, WEIT = 17, LADE = 0.95, FALL = 17;
+const X = 17, Z = 11.5, C = 0.5, NX = X*2/C, NZ = Z*2/C, ZEIT = 40, NAH = 3, WEIT = 17, LADE = 0.95, FALL = 17;
 const HALLEN = [ [[0,0,5,1.6,1.3],[-8,5,1.6,4,1.3],[8,-5,1.6,4,1.3],[-8,-6,3,1.6,1.3],[8,6,3,1.6,1.3]], [[-5,0,1.6,8,1.3],[5,0,1.6,8,1.3],[0,7.4,4,1.6,1.3],[0,-7.4,4,1.6,1.3],[-12,0,1.8,1.8,2.4],[12,0,1.8,1.8,2.4]], [[0,0,3,3,2.4],[-9,0,4,1.5,1.3],[9,0,4,1.5,1.3],[-4.5,7,1.5,3.6,1.3],[4.5,-7,1.5,3.6,1.3],[4.5,7,1.5,3.6,1.3],[-4.5,-7,1.5,3.6,1.3]] ];
 
 export class PaintWar extends mitTeams(Basis) {

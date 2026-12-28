@@ -13,7 +13,7 @@ export const INFO = {
   tasten:{ d:'Hechten', D:'HECHT' }, hilfe:'Laufen: WASD · Hechten: Linksklick · Springen: Leertaste', rundenText:'Zwei Fahnen gewinnen die Runde.',
   anleitung:[ { title:'Fahne holen', text:'Lauf über die Fahne im gegnerischen Feld, dann ab nach Hause.' }, { title:'Hechten', text:'Linksklick springt nach vorn. Wer getroffen wird, verliert die Fahne.' }, { title:'Verteidigen', text:'In eurem Feld schickt ein Treffer die Gegner zurück zu ihrer Basis.' } ],
 };
-const X = 19, Z = 11, BX = 15.6, ZIEL = 2, ZEIT = 90;
+const X = 19, Z = 11, BX = 15.6, ZIEL = 2, ZEIT = 40;
 
 export class FlagRush extends mitTeams(Basis) {
   constructor(o){ super(o, INFO); this.R = X; this._welt(); }
@@ -29,7 +29,7 @@ export class FlagRush extends mitTeams(Basis) {
   }
   statistik(){ return { fahnen:0, stopp:0, rett:0 }; }
   auszeichnungen(){ return [ { title:'Meisterdieb', stat:'fahnen', min:1, text:v=>`${v} Fahnen nach Hause gebracht` }, { title:'Türsteher', stat:'stopp', min:3, text:v=>`${v} Gegner umgehauen` }, { title:'Fahnenretter', stat:'rett', min:1, text:v=>`${v}× die eigene Fahne gerettet` } ]; }
-  aufbau(){ this.F = [0,1].map(t=>({ t, x:(t ? 1 : -1)*BX, y:0.22, z:0, p:null, da:true, lt:0 })); }
+  aufbau(){ this.nahT = [99,99]; this.F = [0,1].map(t=>({ t, x:(t ? 1 : -1)*BX, y:0.22, z:0, p:null, da:true, lt:0 })); }
   teamPlatz(t, k, von){ const s = t ? 1 : -1; return { x:s*(BX-2.3-(k%2)*1.3), z:(k-(von-1)/2)*Math.min(3,10/von), y:0, face:-s*Math.PI/2 }; }
   teamBereit(){ for(const p of this.players){ Object.assign(p,{ hecht:0, hcd:0, fl:null, padT:0 }); p.rolle = p.nr===0 && this.groesse[p.team]>2 ? 'wache' : 'dieb'; leibchen(p); } }
   boden(x, z, p){ return klotzBoden(this.kl,x,z,p ? p.y : 0); }
@@ -40,12 +40,13 @@ export class FlagRush extends mitTeams(Basis) {
   immer(dt){ for(const p of this.players){ p.hcd -= dt; p.padT -= dt; if(p.schutz>0) p.schutz -= dt; if(p.hecht>0){ p.hecht -= dt; if(this.phase!=='play') continue; for(const o of this.players) if(o.team!==p.team && !(o.schutz>0) && hyp(o.pos.x-p.pos.x,o.pos.z-p.pos.z)<1.12 && Math.abs(o.y-p.y)<1.3){ p.hecht = 0; p.stats.stopp++; const wo = { x:o.pos.x, y:o.y+0.8, z:o.pos.z }, heim = o.pos.x*(p.team ? 1 : -1)>0.3; this._fallen(o); this.klang.treffer(0.9); this.effekt.funken(wo,['#ffffff',TEAM[p.team].f],22,{ v:7, hoch:4 }); this.ruettel(o.m.human!=null ? 0.8 : 0.2); if(heim){ this.effekt.ausbruch(wo,TEAM[o.team].f,0.8); const q = this.teamPlatz(o.team,o.nr,this.groesse[o.team]); o.pos.x = q.x; o.pos.z = q.z; o.y = 0; o.vel.set(0,0,0); o.stun = 0.9; o.schutz = 2; o.face = q.face; if(o.m.human===0) this.camYaw = q.face; if(o.m.human!=null) this.banner('Erwischt!','Zurück zur Basis',1000,'#ff9a8b'); this.effekt.blitz({ x:q.x, y:1, z:q.z },TEAM[o.team].f,3); } else { this.stoss(o,p.vel.x*0.55,p.vel.z*0.55,5,0.7); o.schutz = 1.5; } break; } } }
     for(const f of this.F||[]) if(f.p){ f.x = f.p.pos.x-Math.sin(f.p.face)*0.45; f.z = f.p.pos.z-Math.cos(f.p.face)*0.45; f.y = f.p.y+0.55; } }
   regie(dt){
+    for(const p of this.players) if(p.fl) this.nahT[p.team] = Math.min(this.nahT[p.team],hyp(p.pos.x-(p.team ? 1 : -1)*BX,p.pos.z));     // wie nah kam die Beute ans eigene Tor? Entscheidet bei Gleichstand
     for(const p of this.players) if(p.am && p.padT<=0) for(const [x,z] of this.pads) if(hyp(p.pos.x-x,p.pos.z-z)<1.1){ p.padT = 3; p.tempoT = 2.4; p.tempoK = 1.45; this.effekt.welle({ x, y:0.05, z },'#ffd23f',2,0.4); if(p.m.human!=null){ this.klang.item(); this.banner('Turbo!','',500,'#ffd23f'); } }
     for(const f of this.F){ f.sperr = (f.sperr||0)-dt; if(!f.p && !f.da && (f.lt -= dt)<=0) this._heim(f); if(f.p || f.sperr>0) continue; for(const p of this.players) if(p.stun<=0 && hyp(p.pos.x-f.x,p.pos.z-f.z)<1.25 && p.y<1.7){ if(p.team===f.t){ if(!f.da){ this._heim(f); p.stats.rett++; this.feed(`${p.m.name} rettet die Fahne`,TEAM[f.t].f); this.klang.gut(); } } else if(!p.fl){ f.p = p; f.da = false; p.fl = f; p.schutz = 1.6; this.klang.item(); this.feed(`${p.m.name} hat die Fahne!`,TEAM[p.team].f); if(p.m.human!=null) this.banner('Du hast die Fahne!','Bring sie nach Hause',1200,TEAM[f.t].f); else if(this.meinTeam()===f.t && this._me()) this.banner('Eure Fahne ist weg!','',900,'#ff9a8b'); break; } } }
     for(const p of this.players) if(p.fl && hyp(p.pos.x-(p.team ? 1 : -1)*BX,p.pos.z)<2.4){ const f = p.fl; p.fl = null; this._heim(f); this.tp[p.team]++; this.teamStand(p.team,this.tp[p.team]); p.stats.fahnen++; p.c.cheer(); this.banner(`Punkt für ${TEAM[p.team].kurz}`,`${p.m.name} bringt die Fahne`,1600,TEAM[p.team].f); this.klang.finale(); this.jubel?.(1.4); this.effekt.konfetti({ x:p.pos.x, y:2.5, z:p.pos.z },90); if(this.tp[p.team]>=ZIEL){ this.teamVorbei(p.team); return; } }
-    if(this.spiel>=ZEIT) this.teamVorbei(this.tp[0]===this.tp[1] ? null : this.tp[0]>this.tp[1] ? 0 : 1);
+    if(this.spiel>=ZEIT) { const [a,b] = this.tp, [c,d] = this.nahT; this.teamVorbei(a!==b ? (a>b ? 0 : 1) : Math.abs(c-d)<0.5 ? null : c<d ? 0 : 1); }
   }
-  rundeText(w){ const [a,b] = super.rundeText(w); return [a, this.sieg==null ? b : `gewinnt ${this.tp[this.sieg]} zu ${this.tp[1-this.sieg]}`]; }
+  rundeText(w){ const [a,b] = super.rundeText(w); return [a, this.sieg==null ? b : this.tp[0]===this.tp[1] ? 'hat die Fahne am weitesten gebracht' : `gewinnt ${this.tp[this.sieg]} zu ${this.tp[1-this.sieg]}`]; }
   statusText(me){ if(!me) return 'Fahnenklau'; return me.fl ? ['Ab nach Hause!',true] : this.F[me.team].p ? ['Holt eure Fahne zurück!',true] : TEAM[me.team].name; }
   spannung(){ return klemm(Math.max(this.spiel/ZEIT,Math.max(...(this.tp||[0]))/ZIEL),0,1); }
   bot(p, dt){

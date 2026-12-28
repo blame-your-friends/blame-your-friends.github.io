@@ -19,7 +19,7 @@ export const INFO = {
   .mg.bs .wf-k button:hover,.mg.bs .wf-k button.m0{transform:translateY(-6px);border-color:#fff} .mg.bs .wf-k button.m1{outline:3px dashed #ffd23f} .mg.bs .wf-k button.fix{border-color:var(--a);box-shadow:0 0 26px var(--a)} .mg.bs .wf-k.zu button:not(.fix){opacity:.42} .mg.bs .wf-k button.ja{opacity:1!important;border-color:#6dff8a;background:linear-gradient(170deg,#1f9a4a,#0c4a2a);transform:translateY(-10px) scale(1.06)} .mg.bs .wf-k button.nein{border-color:#ff5a6a;background:linear-gradient(170deg,#a82a44,#4a1024)}
   .mg.bs.wasfehlt .mg-banner{top:34%} @media(max-width:700px){.mg.bs .wf-k button{width:27vw;font-size:12px}}`,
 };
-const JE = 3, FRAGE = 'Was fehlt?', SCHAU = 1.7;   // SCHAU: ab dann zeigt die Auflösung die Spieler
+const JE = 2, FRAGE = 'Was fehlt?', SCHAU = 1.7;   // SCHAU: ab dann zeigt die Auflösung die Spieler
 
 const VR = 1.06, VH = 3.05;   // Vitrine: Radius und Höhe
 export class MissingThing extends Basis {

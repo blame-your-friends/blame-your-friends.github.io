@@ -13,7 +13,7 @@ export const INFO = {
   hilfe:'A und D: Lehnen · Leertaste: Springen, aber nur gemeinsam', rundenText:'Jede Runde eine neue Rutsche.', eigeneTasten:[['A / D','Lehnen'],['Leertaste','Gemeinsam springen'],['Pfeile + Enter','Spieler 2']],
   anleitung:[ { title:'Lehnen', text:'Der Reifen fährt dorthin, wohin sich das Team lehnt.' }, { title:'Springen', text:'Drückt fast gleichzeitig die Leertaste, dann hüpft der Reifen über die Enten.' }, { title:'Düsen', text:'Blaue Düsen geben Schub, Enten und der Rand bremsen.' } ],
 };
-const L = 800, R = 3.7, PM = 1.32, ZEIT = 80, V0 = 21, FALL = 0.2, S0 = -40, NP = L+140, SITZ = [[0.62,0.5],[-0.62,0.5],[0.62,-0.62],[-0.62,-0.62]];
+const L = 800, R = 3.7, PM = 1.32, ZEIT = 50, V0 = 21, FALL = 0.2, S0 = -40, NP = L+140, SITZ = [[0.62,0.5],[-0.62,0.5],[0.62,-0.62],[-0.62,-0.62]];
 
 export class GiantSlide extends mitTeams(Schiene) {
   constructor(o){ super(o, INFO); this.R = 14; this.B = null; this.enten = []; this.duesen = []; this._kurve([0,0,0,1,1]); this._welt(); }

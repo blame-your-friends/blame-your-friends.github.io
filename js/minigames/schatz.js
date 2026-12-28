@@ -6,13 +6,13 @@ import { V, rnd, pick, TAU, neon, stoff, teil, fuege, mat4, plattformRund, boden
 import { weltBau, kacheln, Sammler } from './welt.js';
 
 export const INFO = {
-  id:'schatz', name:'Schatzsuche', kategorie:'Alle gegen alle', spieler:[2,8], ort:'Pirateninsel', akzent:'#ffc94a', musik:'schatz', karten:['turbo','kopf'],
+  id:'schatz', name:'Schatzsuche', kategorie:'Alle gegen alle', spieler:[2,8], ort:'Pirateninsel', akzent:'#ffc94a', musik:'schatz', karten:['turbo','kopf'], figurZielt:true,
   regeln:'Such mit dem Detektor nach vergrabenen Schätzen und grab sie aus!',
   tempo:6.6, sprung:8, schwer:22, ausscheiden:false, finale:false, keinFall:true, tod:-1e9, geist:null, stupsen:true, neigung:0.62, sicht:60, zoom:{ start:10, max:22 }, flug:{ r:29, h:16 }, staub:'#d8a868',
-  tasten:{ d:'Graben', D:'GRABEN', b:'Rempeln', B:'REMPELN' }, hilfe:'WASD: Laufen · Linksklick: Graben · Rechtsklick: Rempeln', rundenText:'Eine Minute Zeit.',
+  tasten:{ d:'Graben', D:'GRABEN', b:'Rempeln', B:'REMPELN' }, hilfe:'WASD: Laufen · Linksklick: Graben · Rechtsklick: Rempeln', rundenText:'Vierzig Sekunden Zeit.',
   anleitung:[ { title:'Suchen', text:'Je schneller dein Detektor piept, desto näher ist ein Schatz. Blau ist kalt, rot ist heiß.' }, { title:'Graben', text:'Grab dort, wo der Teller deines Detektors ist. Manchmal wartet nur eine Krabbe.' }, { title:'Stören', text:'Rempel andere beim Graben weg und hol dir ihren Fund.' } ],
 };
-const R = 18, ZEIT = 60, WEIT = 1.15, NAH = 1.15, HOER = 8.5, GRAB = 0.8, CD = 1.6;
+const R = 18, ZEIT = 40, WEIT = 1.15, NAH = 1.15, HOER = 8.5, GRAB = 0.8, CD = 1.6;
 const ART = [ { n:'Goldmünzen', w:1, f:'#ffd23f' }, { n:'Schatztruhe', w:3, f:'#ff9a4a' }, { n:'Piratenkrone', w:6, f:'#ffe14a' } ];
 const PALMEN = [[-9.5,-7.5,0.3],[10.5,-6,2.2],[6.5,10.5,4],[-10.5,7,5.2]];
 
@@ -50,7 +50,7 @@ export class TreasureHunt extends Basis {
   }
   statistik(){ return { funde:0, leer:0, krabbe:0, remp:0, krone:0 }; }
   auszeichnungen(){ return [ { title:'Goldnase', stat:'funde', min:4, text:v=>`${v} Schätze ausgegraben` }, { title:'Maulwurf', stat:'leer', min:5, text:v=>`${v} leere Löcher` }, { title:'Krabbenfreund', stat:'krabbe', min:2, text:v=>`${v}× gezwickt worden` }, { title:'Störenfried', stat:'remp', min:2, text:v=>`${v}× beim Graben gestört` } ]; }
-  aufbau(n){ for(const f of this.fund) f.o?.removeFromParent(); this.fund = []; this.loch = []; this.sch = []; const m = 3+Math.ceil(n*0.6); for(let i=0;i<m;i++) this._lege(i%3===1 ? 1 : 0); this.kroneT = 18; this.neuT = []; }
+  aufbau(n){ for(const f of this.fund) f.o?.removeFromParent(); this.fund = []; this.loch = []; this.sch = []; const m = 3+Math.ceil(n*0.6); for(let i=0;i<m;i++) this._lege(i%3===1 ? 1 : 0); this.kroneT = 12; this.neuT = []; }
   _lege(a){ let x = 0, z = 0; for(let v=0;v<40;v++){ const w = rnd(0,TAU), r = Math.sqrt(rnd(0.03,1))*(R-2); x = Math.cos(w)*r; z = Math.sin(w)*r; if(!this.sch.some(s=>hyp(s.x-x,s.z-z)<4.6) && !PALMEN.some(q=>hyp(q[0]-x,q[1]-z)<1.8) && !(this.players||[]).some(p=>hyp(p.pos.x-x,p.pos.z-z)<4.5)) break; } this.sch.push({ x, z, a }); }
   platz(i, n){ const a = i/n*TAU+this.runde*0.7+0.4, r = R*0.5; return { x:Math.cos(a)*r, z:Math.sin(a)*r }; }
   bereitgestellt(){ for(const p of this.players){ p.n = 0; p.grabT = 0; p.cd = 0; p.fest = false; p.heiss = 0; p.piepT = 0; p.freu = 0; this.stand(p,0); if(!p.dO){ const d = p.dO = new THREE.Mesh(this.dG,new THREE.MeshStandardMaterial({ vertexColors:true, roughness:0.35, metalness:0.4 })); d.castShadow = true; p.dR = new THREE.Mesh(this.telG,neon('#4fa8ff',1.6)); p.dR.position.set(0,0.14,WEIT); d.add(p.dR); p.sO = new THREE.Mesh(this.sG,d.material); p.sO.castShadow = true; this.buehne.add(d,p.sO); } } }
@@ -72,7 +72,7 @@ export class TreasureHunt extends Basis {
   }
   regie(dt){
     for(let i=this.neuT.length-1;i>=0;i--){ if(this.neuT[i]<0 || (this.neuT[i] -= dt)<=0){ if(this.neuT[i]>-1) this._lege(rnd(0,1)<0.34 ? 1 : 0); this.neuT.splice(i,1); } }
-    this.kroneT -= dt; if(this.kroneT<=0){ this.kroneT = 22; if(!this.sch.some(s=>s.a===2)){ this._lege(2); this.banner('Piratenkrone vergraben!','+6 Punkte',1300,'#ffe14a'); this.klang.item(); } }
+    this.kroneT -= dt; if(this.kroneT<=0){ this.kroneT = 14; if(!this.sch.some(s=>s.a===2)){ this._lege(2); this.banner('Piratenkrone vergraben!','+6 Punkte',1300,'#ffe14a'); this.klang.item(); } }
     for(const p of this.players){ const T = this._teller(p); p.heiss = klemm(1-(this._naechster(T.x,T.z)[1]-0.5)/HOER,0,1); }
     if(this.spiel>=ZEIT){ const m = Math.max(...this.players.map(p=>p.n)); this.rundeVorbei(this.players.filter(p=>p.n===m && m>0)); }
   }

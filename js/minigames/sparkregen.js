@@ -14,7 +14,7 @@ export const INFO = {
   tasten:{ d:'Rempeln', D:'REMPELN' }, ausscheiden:false, finale:false, geist:null, zaehlt:true, keinFall:true, tempo:7, zoom:{ start:8.5, max:28 }, flug:{ r:30, h:16, blick:5 }, tafel:'Sparks', rundenText:'Alle Sparks zählen zusammen. Wer am Ende die meisten hat, gewinnt.', staub:'#ffe6a8',
   anleitung:[ { title:'Sammeln', text:'Renn unter die fallenden Sparks. Große zählen fünf.' }, { title:'Kapseln', text:'Turbo, Magnet, Doppelt oder Riese. Einfach reinlaufen.' }, { title:'Rempeln', text:'Ramm andere, dann fallen ihre Sparks raus. Finger weg von Bomben!' } ],
 };
-const R = 14, ZEIT = 45, MAXM = 170, G = 10, REMPEL_CD = 1.5, REMPEL_T = 0.32;
+const R = 14, ZEIT = 40, MAXM = 170, G = 10, REMPEL_CD = 1.5, REMPEL_T = 0.32;
 const PODEST = [{ x:0, z:0, r:3.4, h:0.95 }, ...[0,1,2,3].map(i=>{ const a = Math.PI/4+i*Math.PI/2; return { x:Math.cos(a)*9.2, z:Math.sin(a)*9.2, r:1.9, h:0.95 }; })];
 const ART = { turbo:{ f:'#4fe3ff', name:'Turbo', t:6 }, magnet:{ f:'#ff5fa2', name:'Magnet', t:7 }, doppel:{ f:'#ffd23f', name:'Doppelt', t:7 }, riese:{ f:'#7cff9b', name:'Riese', t:5 } };
 

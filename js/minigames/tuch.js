@@ -14,7 +14,7 @@ export const INFO = {
   tasten:{}, hilfe:'Laufen: WASD', rundenText:'50 Sekunden, jeder Gerettete zählt.', eigeneTasten:[['WASD','Laufen'],['Pfeile','Spieler 2']],
   anleitung:[ { title:'Das Tuch', text:'Es hängt zwischen dir und deinem Team. Zieht es unter den Ring.' }, { title:'Retten', text:'Jeder Gefangene hüpft in Sicherheit und zählt. Katzen zählen doppelt.' }, { title:'Klavier!', text:'Der rote Ring heißt Klavier. Bloß weg mit dem Tuch.' } ],
 };
-const MX = 8.4, HX = 5.4, ZV = 5.2, ZH = -3.4, HZ = -7, TY = 1.05, ZEIT = 50, MAXL = 4.5, ALARM = 13;
+const MX = 8.4, HX = 5.4, ZV = 5.2, ZH = -3.4, HZ = -7, TY = 1.05, ZEIT = 38, MAXL = 4.5, ALARM = 13;
 const KLEID = [['#ff6a7a','#ffd9b8','#5a3a2a'],['#4fb8ff','#f0c090','#2a1a1a'],['#7cd86a','#c88a5a','#1a1010'],['#ffb84a','#ffe0c8','#d86a2a'],['#c08aff','#a86a42','#241414']];
 
 export class RescueSheet extends mitTeams(Basis) {

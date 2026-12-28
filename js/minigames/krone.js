@@ -12,7 +12,7 @@ export const INFO = {
   tasten:{ d:'Schlagen', D:'SCHLAG' }, hilfe:'Laufen: WASD · Schlagen: Linksklick · Als König: Druckwelle · Springen: Leertaste', rundenText:'Jede Sekunde mit der Krone zählt. Wer sie am längsten hatte, bekommt die meisten Punkte.',
   anleitung:[ { title:'Krone klauen', text:'Lauf nah an den König und hau ihn mit Linksklick. Dann gehört sie dir.' }, { title:'Du bist König', text:'Lauf weg! Linksklick ist jetzt eine Druckwelle, die alle wegstößt.' }, { title:'Goldzone', text:'Im goldenen Kreis zählt die Krone doppelt.' } ],
 };
-const R = 19, ZEIT = 60, ZR = 3.4, ZIEL = 30, CD = 0.65, WEIT = 2.3;
+const R = 19, ZEIT = 40, ZR = 3.4, ZIEL = 26, CD = 0.65, WEIT = 2.3;
 // Podeste: x, z, Radius, Höhe. Hohe erreicht man über die niedrigen oder über Sprungplatten.
 const KARTE = [ [[0,0,3.6,1.3],[0,0,1.7,2.6],[10,0,2.4,1.4],[-10,0,2.4,1.4],[0,10.5,2.4,1.4],[0,-10.5,2.4,1.4],[8,8.4,1.5,2.7],[-8,-8.4,1.5,2.7]],
   [[-7,-5,3,1.4],[7,5,3,1.4],[-8.4,6.5,2.2,2.8],[8.4,-6.5,2.2,2.8],[-4,9.4,1.8,1.4],[4,-9.4,1.8,1.4],[0,0,2.2,1.3]],

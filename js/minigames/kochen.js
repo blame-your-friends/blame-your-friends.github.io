@@ -15,7 +15,7 @@ export const INFO = {
   anleitung:[ { title:'Rezept lesen', text:'Über eurem Topf steht, was als Nächstes hinein muss. Von links nach rechts!' }, { title:'Holen und werfen', text:'Linksklick am Spender nimmt eine Zutat, noch ein Linksklick wirft sie in den Topf. Grob in die Richtung schauen reicht.' }, { title:'Teilt euch auf', text:'Einer holt schon die nächste, während der andere wirft. Falsches fliegt zurück!' } ],
   css:`.mg.bs .kr{position:absolute;top:150px;left:50%;transform:translateX(-50%);display:flex;gap:7px;padding:8px 14px;border-radius:16px;background:rgba(10,10,38,.72);border:2px solid var(--c)} .mg.bs .kr span{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:27px;background:rgba(255,255,255,.12)} .mg.bs .kr .ok{opacity:.28} .mg.bs .kr .jetzt{background:#fff;transform:scale(1.18);box-shadow:0 0 16px var(--c)} .mg.bs.kochen .mg-status{display:none} body .mg.bs.zt.kochen .mg-banner{top:50%!important} @media (max-height:520px) and (orientation:landscape){.mg.bs .kr{top:58px;zoom:.72}} @media(max-width:700px){.mg.bs .kr{top:215px} .mg.bs .kr span{width:32px;height:32px;font-size:20px}}`,
 };
-const KX = [-8.6,8.6], BR = 7.6, TI = 7.4, ZIEL = 5, ZEIT = 100;
+const KX = [-8.6,8.6], BR = 7.6, TI = 7.4, ZIEL = 5, ZEIT = 40;
 const ZUT = [ { n:'Tomate', e:'🍅', f:'#ff4a3d' }, { n:'Karotte', e:'🥕', f:'#ff8a2a' }, { n:'Käse', e:'🧀', f:'#ffd23f' }, { n:'Pilz', e:'🍄', f:'#e86a5a' }, { n:'Brokkoli', e:'🥦', f:'#3fbf5a' }, { n:'Fisch', e:'🐟', f:'#5ab4ff' } ];
 function zutatGeo(i){
   const T = (g,f,m)=>teil(g,f,m || mat4(0,0,0)), K = (r,w=18,h=14)=>new THREE.SphereGeometry(r,w,h), Z = (a,b,h,n=16)=>new THREE.CylinderGeometry(a,b,h,n);

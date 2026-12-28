@@ -16,8 +16,9 @@ export const INFO = {
 };
 const R0 = 10.2, R1 = 7.6, RI = 1.75, CD = 0.9, TIEF = 0.42, HOCH = 1.62, WARN = 2.2;
 const BLAU = '#3fa8ff', ORANGE = '#ff9a3d';
+// Jeder Balken hat sein eigenes Tempo (k) und wechselt es alle paar Sekunden: k wandert auf kz zu
 // Wann ein neuer Balken dazukommt (Sekunden), seine Art und Drehrichtung
-const PLAN = [[0.5,'tief',1],[11,'hoch',1],[23,'tief',-1],[36,'wechsel',1],[50,'hoch',-1]];
+const PLAN = [[0.5,'tief',1],[7,'hoch',1],[15,'tief',-1],[24,'wechsel',1],[33,'hoch',-1]];
 
 export class SpinBars extends Basis {
   constructor(o){ super(o, INFO); this.R = R0; this.balken = []; this._welt(); }
@@ -40,16 +41,18 @@ export class SpinBars extends Basis {
   // ----- Runde -----
   statistik(){ return { aus:0, treffer:0 }; }
   auszeichnungen(){ return [ { title:'Seilspringprofi', stat:'aus', min:6, text:v=>`${v} Balken ausgewichen` }, { title:'Prügelknabe', stat:'treffer', min:3, text:v=>`${v}× vom Balken erwischt` }, { title:'Türsteher', stat:'kicks', min:1, text:v=>`${v}× jemanden runtergeschubst` } ]; }
-  aufbau(){ for(const b of this.balken){ b.o.g.removeFromParent(); b.o.sp.removeFromParent(); b.o.sp.material.dispose(); } this.balken = []; this.plan = 0; this.R = R0; this.bruch = 27+rnd(0,4); this.richt = Math.random()<0.5 ? 1 : -1; for(const m of this.seg){ m.visible = true; m.position.set(0,0,0); m.rotation.set(0,m.userData.i/this.seg.length*TAU,0); m.material.emissiveIntensity = 0; } this.kante.visible = true; }
+  aufbau(){ for(const b of this.balken){ b.o.g.removeFromParent(); b.o.sp.removeFromParent(); b.o.sp.material.dispose(); } this.balken = []; this.plan = 0; this.R = R0; this.bruch = 19+rnd(0,3); this.richt = Math.random()<0.5 ? 1 : -1; for(const m of this.seg){ m.visible = true; m.position.set(0,0,0); m.rotation.set(0,m.userData.i/this.seg.length*TAU,0); m.material.emissiveIntensity = 0; } this.kante.visible = true; }
   platz(i, n){ const a = this.dreh+i/n*TAU; return { x:Math.cos(a)*6, z:Math.sin(a)*6 }; }
   bereitgestellt(){ for(const p of this.players){ p.cd = 0; p.triff = 0; } }
   boden(x, z){ return hyp(x,z)<this.R+0.12 ? 0 : -Infinity; }
   waende(p){ const d = hyp(p.pos.x,p.pos.z), m = RI+0.4; if(d<m){ const l = d>1e-4 ? 1/d : 0, x = p.pos.x*l, z = p.pos.z*l; p.pos.x = x*m; p.pos.z = z*m; const v = p.vel.x*x+p.vel.z*z; if(v<0){ p.vel.x -= x*v; p.vel.z -= z*v; } } }
-  spannung(){ return klemm(this.spiel/55,0,1); }
+  spannung(){ return klemm(this.spiel/38,0,1); }
   statusText(){ return `${this.balken.length===1 ? 'Ein Balken' : this.balken.length+' Balken'} · Noch ${this.lebende().length} auf der Plattform`; }
   rausText(p, g, k){ return [k ? `${k.m.name} schubst ${p.m.name} runter` : `${p.m.name} wurde weggefegt`, 'Weggefegt!']; }
-  /** Drehtempo aller Balken: steigt mit der Zeit */
-  _tempo(){ return Math.min(3.1,1.05+this.spiel*0.026)*(this.players.length<3 ? 1.12 : 1); }
+  /** Neues Tempo für einen Balken: deutlich anders als sein altes und als das der anderen */
+  _neuK(b, dir){ let best = 1, bd = -1; for(let i=0;i<5;i++){ const k = dir<0 ? rnd(0.45,0.95) : rnd(0.6,1.6), d = Math.min(b ? Math.abs(k-b.kz) : 1,...this.balken.filter(o=>o!==b).map(o=>Math.abs(k-o.kz))); if(d>bd){ bd = d; best = k; } } return best; }
+  /** Grundtempo für alle Balken: steigt mit der Zeit */
+  _tempo(){ return Math.min(2.9,1.1+this.spiel*0.032)*(this.players.length<3 ? 1.12 : 1); }
   immer(dt){
     if(this.phase!=='play' && this.phase!=='end') return; const v = this._tempo()*(this.phase==='end' ? Math.max(0,1-this.phaseT*0.8) : 1);
     for(const b of this.balken){
@@ -61,9 +64,9 @@ export class SpinBars extends Basis {
     }
   }
   regie(dt){
-    for(const p of this.players) p.cd -= dt; const P = PLAN[this.plan]; if(P && this.spiel>=P[0]){ this.plan++; const [,art,dir] = P, frei = this.balken.length ? this.balken[0].a+Math.PI*(this.plan%2 ? 0.66 : 1) : this.dreh+0.5, b = { a:frei, art, ist:art==='hoch' ? 'hoch' : 'tief', dir:dir*this.richt, k:dir<0 ? 0.62 : 1, y:0, t:0, w:5, o:this._stange() }; b.y = art==='hoch' ? HOCH : TIEF; this.balken.push(b); if(this.plan>1) this.banner(art==='wechsel' ? 'Achtung, er wechselt!' : art==='hoch' ? 'Orange: ducken!' : 'Noch ein Balken!','',1200,art==='hoch' ? '#ffc48a' : '#8fd0ff'); this.klang.item(); }
+    for(const p of this.players) p.cd -= dt; const P = PLAN[this.plan]; if(P && this.spiel>=P[0]){ this.plan++; const [,art,dir] = P, frei = this.balken.length ? this.balken[0].a+Math.PI*(this.plan%2 ? 0.66 : 1) : this.dreh+0.5, b = { a:frei, art, ist:art==='hoch' ? 'hoch' : 'tief', dir:dir*this.richt, k:0.8, kz:this._neuK(null,dir), kt:rnd(4,6), gegen:dir<0, y:0, t:0, w:5, o:this._stange() }; b.y = art==='hoch' ? HOCH : TIEF; this.balken.push(b); if(this.plan>1) this.banner(art==='wechsel' ? 'Achtung, er wechselt!' : art==='hoch' ? 'Orange: ducken!' : 'Noch ein Balken!','',1200,art==='hoch' ? '#ffc48a' : '#8fd0ff'); this.klang.item(); }
     if(this.bruch>0){ const vor = this.bruch; this.bruch -= dt; if(vor>WARN && this.bruch<=WARN){ this.banner('Der Rand bricht!','Ab nach innen',1300,'#ff9a8b'); this.klang.alarm(); } if(this.bruch<=0){ this.R = R1+0.3; this.kante.visible = false; this.klang.knall(0.9); this.ruettel(0.6); } }
-    if(this.spiel>62){ for(const b of this.balken) b.k += dt*0.02; }
+    for(const b of this.balken){ b.k += klemm(b.kz-b.k,-0.9*dt,0.9*dt); b.kt -= dt; if(b.kt<=0){ const alt = b.kz; b.kt = rnd(3.2,5.5); b.kz = this._neuK(b,b.gegen ? -1 : 1); if(b.kz>alt+0.3) this.klang.ton(180,0.5,{ art:'sawtooth', vol:0.05, zu:3 }); } }
   }
   aktion(p){
     if(p.cd>0) return false; p.cd = CD; p.armT = 0.28; const x = Math.sin(p.face), z = Math.cos(p.face); p.vel.x += x*2.6; p.vel.z += z*2.6; this.klang.wusch(); this.effekt.hauch({ x:p.pos.x+x, y:p.y+1, z:p.pos.z+z },p.m.color,3,{ gross:0.7, add:0.6, leben:0.25 });
@@ -73,14 +76,14 @@ export class SpinBars extends Basis {
   bot(p, dt){
     const A = p.ai, L = this.level, d = hyp(p.pos.x,p.pos.z)||1, pa = Math.atan2(-p.pos.z,p.pos.x), v = this._tempo(); let na = null, nt = 9; for(const b of this.balken){ const w = winkel(pa-b.a)*b.dir, t = (w<-0.12 ? w+TAU : w)/(v*b.k); if(t<nt){ nt = t; na = b; } }
     A.t -= dt; if(A.t<=0){ A.t = rnd(0.7,1.8); const rs = (this.bruch<4 ? 4.7 : 5.6)+rnd(-1.1,1.1), a = Math.atan2(p.pos.z,p.pos.x)+rnd(-0.5,0.5); A.x = Math.cos(a)*rs; A.z = Math.sin(a)*rs; }
-    let sprung = false, duck = false; if(na){ if(A.b!==na || nt>(A.nt||0)+0.5){ A.b = na; A.patz = Math.random()<L.fehler*(0.07+Math.min(0.32,this.spiel*0.0052)); A.vor = 0.26+rnd(-0.05,0.05)*(1+L.fehler*2); } A.nt = nt; const tief = na.y<1; if(!A.patz){ if(tief && nt<A.vor && nt>0.02) sprung = p.am; if(!tief && nt<0.32) duck = true; } else if(tief && nt<A.vor-0.17) sprung = p.am; else if(!tief && nt<0.03) duck = true; }
+    let sprung = false, duck = false; if(na){ if(A.b!==na || nt>(A.nt||0)+0.5){ A.b = na; A.patz = Math.random()<L.fehler*(0.07+Math.min(0.32,this.spiel*0.007)); A.vor = 0.26+rnd(-0.05,0.05)*(1+L.fehler*2); } A.nt = nt; const tief = na.y<1; if(!A.patz){ if(tief && nt<A.vor && nt>0.02) sprung = p.am; if(!tief && nt<0.32) duck = true; } else if(tief && nt<A.vor-0.17) sprung = p.am; else if(!tief && nt<0.03) duck = true; }
     for(const b of this.balken) if(b.y>1){ const w = winkel(pa-b.a)*b.dir; if(!A.patz && w>-0.16 && w<0.05) duck = true; }
     let akt = false, ziel = null; if(p.cd<=0 && nt>0.6 && Math.random()<dt*1.3*L.lust) for(const o of this.lebende()) if(o!==p){ const ex = o.pos.x-p.pos.x, ez = o.pos.z-p.pos.z, e = hyp(ex,ez); if(e<1.8 && (hyp(o.pos.x,o.pos.z)>d-0.3 || Math.random()<0.3)){ akt = true; ziel = { x:ex/e, z:ez/e }; break; } }
     const dx = (A.x??0)-p.pos.x, dz = (A.z??0)-p.pos.z, e = hyp(dx,dz), k = e<0.25 ? 0 : Math.min(1,e/1.2); return { x:e ? dx/e*k : 0, z:e ? dz/e*k : 0, sprung, duck, aktion:akt, ziel };
   }
   // ----- Anzeige -----
   optik(dt){
-    this.weltTick(dt); const t = this.t; for(const b of this.balken){ const o = b.o, f = b.ist==='tief' ? BLAU : ORANGE, auf = weich(b.t/1.2); o.g.position.y = b.y+(1-auf)*4; o.g.rotation.y = b.a; o.stab.material = b.ist==='tief' ? this.bm.tief : this.bm.hoch; if(b.art==='wechsel' && b.w<0.8) o.stab.material = Math.sin(t*30)>0 ? this.bm.tief : this.bm.hoch; o.sp.position.y = 0.05; o.sp.material.uniforms.f.value.set(f); o.sp.material.uniforms.s.value = auf*1.6; o.sp.scale.set(1,1,b.dir>0 ? 1 : -1); o.sp.rotation.y = b.a; }
+    this.weltTick(dt); const t = this.t; for(const b of this.balken){ const o = b.o, f = b.ist==='tief' ? BLAU : ORANGE, auf = weich(b.t/1.2); o.g.position.y = b.y+(1-auf)*4; o.g.rotation.y = b.a; o.stab.material = b.ist==='tief' ? this.bm.tief : this.bm.hoch; if(b.art==='wechsel' && b.w<0.8) o.stab.material = Math.sin(t*30)>0 ? this.bm.tief : this.bm.hoch; o.sp.position.y = 0.05; o.sp.material.uniforms.f.value.set(f); o.sp.material.uniforms.s.value = auf*(0.7+b.k); o.sp.scale.set(1,1,b.dir>0 ? 1 : -1); o.sp.rotation.y = b.a; }
     const w = this.bruch<WARN && this.bruch>0, weg = this.bruch<=0; this._wegT = weg ? (this._wegT||0)+dt : 0; for(const m of this.seg){ const i = m.userData.i; m.material.emissiveIntensity = w ? 0.7+0.7*Math.sin(t*16+i) : 0; if(weg){ const s = Math.max(0,this._wegT-(i*7%24)*0.02); m.position.y = -9*s*s; m.rotation.x = s*0.5; m.visible = s<1.8; } }
     const me = this._me(), an = me?.alive && this.phase==='play'; this.koennen('d',an ? 'Schubsen' : null,1-Math.max(0,me?.cd||0)/CD,'Linksklick'); this.koennen('u',an ? 'Ducken' : null,1,'Shift',ORANGE);
   }

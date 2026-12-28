@@ -24,7 +24,7 @@ const BRETT = [
   ['S.....o....','....#......','..o.#.###..','....#...#o.','###.#.c.#..','....###.#..','.o......#..','...##.o.#c.','...#......Z'],
   ['...S.......','.......o...','#####.####.','..o.....c..','...........','.####.##.#.','...c..o....','.o.........','....#.Z.#..'],
 ];
-const NX = 11, NZ = 9, C = 0.92, RB = 0.27, G = 8.5, KIPP = 0.3, ZEIT = 110, SX = 7.4;
+const NX = 11, NZ = 9, C = 0.92, RB = 0.27, G = 8.5, KIPP = 0.3, ZEIT = 40, SX = 7.4;
 const wx = c=>(c-(NX-1)/2)*C, wz = r=>(r-(NZ-1)/2)*C;
 /** Weg vom Ziel aus: Entfernung je Feld, Löcher und Wände gesperrt */
 function weg(B){ const D = Array.from({ length:NZ },()=>Array(NX).fill(99)), Q = []; for(let r=0;r<NZ;r++) for(let c=0;c<NX;c++) if(B[r][c]==='Z'){ D[r][c] = 0; Q.push([c,r]); } while(Q.length){ const [c,r] = Q.shift(); for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){ const x = c+a, z = r+b, f = B[z]?.[x]; if(!f || f==='#' || f==='o' || D[z][x]<=D[r][c]+1) continue; D[z][x] = D[r][c]+1; Q.push([x,z]); } } return D; }
@@ -69,7 +69,7 @@ export class TiltMaze extends mitTeams(Schiene) {
   _meins(T){ return this.meinTeam()===T.t; }
   _tock(T, v){ if(v>0.9 && this._meins(T)) this.klang.oft('tock',70) && this.klang.ton(190,0.06,{ vol:Math.min(0.2,v*0.05), zu:0.7 }); }
   _ort(T, x, y, z){ return { x:(T.t ? SX : -SX)+x, y:0.35+y, z }; }
-  regie(){ const T = this.T; for(const t of [0,1]) if(this.tp[t]>=3){ this.teamVorbei(t); return; } if(this.spiel>=ZEIT){ const a = this.fort(T[0]), b = this.fort(T[1]); this.teamVorbei(a===b ? null : a>b ? 0 : 1); } }
+  regie(){ const T = this.T; for(const t of [0,1]) if(this.tp[t]>=2){ this.teamVorbei(t); return; } if(this.spiel>=ZEIT){ const a = this.fort(T[0]), b = this.fort(T[1]); this.teamVorbei(a===b ? null : a>b ? 0 : 1); } }
   
   fort(T){ const c = klemm(Math.round(T.x/C+(NX-1)/2),0,NX-1), r = klemm(Math.round(T.z/C+(NZ-1)/2),0,NZ-1), d = T.D[r][c]; return T.nr*100+(d<99 ? 60-d : 0); }
   rundeText(w){ const [a,b] = super.rundeText(w); return [a, this.sieg==null ? b : `${this.tp[this.sieg]} zu ${this.tp[1-this.sieg]} Bretter`]; }

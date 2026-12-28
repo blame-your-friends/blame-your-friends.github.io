@@ -8,7 +8,7 @@ import { weltBau, Sammler } from './welt.js';
 import { mitPaaren, DF } from './duelle.js';
 
 export const INFO = {
-  id:'schwerter', name:'Lichtschwerter', kategorie:'1 gegen 1', spieler:[2,8], ort:'Tempel über den Wolken', akzent:'#ff5a7a', musik:'schwerter', runden:3, abstand:24, bis:5, zeit:75,
+  id:'schwerter', name:'Lichtschwerter', kategorie:'1 gegen 1', spieler:[2,8], ort:'Tempel über den Wolken', akzent:'#ff5a7a', musik:'schwerter', runden:3, abstand:24, bis:5, zeit:40,
   regeln:'Triff den Gegner dort, wo keine Deckung ist. Fünf Treffer gewinnen.', handy:{ stick:true, t:[['SCHLAG',0]] }, springen:false, geist:null, stupsen:false, freieMaus:true, tod:-1e9, keinFall:true, flug:{ r:19, h:8, blick:1.5 },
   hilfe:'A, W, D: Richtung für Deckung und Schlag · Linksklick oder Leertaste: Schlagen', rundenText:'Jede Runde ein neuer Gegner.', eigeneTasten:[['A / W / D','Links, oben, rechts'],['Linksklick / Leertaste','Schlagen'],['Pfeile + Enter','Spieler 2']],
   anleitung:[ { title:'Decken', text:'Halt dein Schwert dorthin, wo der Pfeil des Gegners leuchtet.' }, { title:'Schlagen', text:'Schlag in eine Richtung, die gerade offen ist.' }, { title:'Abgewehrt', text:'Wer in die Deckung schlägt, taumelt kurz. Jetzt zurückschlagen!' } ],

@@ -13,7 +13,7 @@ export const INFO = {
   hilfe:'Leertaste oder Linksklick: dein Flipperarm · Allein im Team: A links, D rechts', rundenText:'Jede Runde stehen die Pilze anders.', eigeneTasten:[['Leertaste / Linksklick','Flippern'],['A / D','Links / rechts, wenn du allein bist'],['Enter oder Pfeile','Spieler 2']],
   anleitung:[ { title:'Flippern', text:'Drück im richtigen Moment, dann saust die Kugel zurück.' }, { title:'Loch', text:'Rollt sie zwischen euren Armen durch, punkten die anderen.' }, { title:'Stern', text:'Wer den Stern trifft, bekommt eine zweite Kugel ins Spiel.' } ],
 };
-const W = 7, LZ = 11, PX = 3.7, PZ = 8.4, LEN = 3.0, RF = 0.28, RB = 0.42, RUH = 0.42, HUB = 0.95, G = 8.2, VM = 21, ZIEL = 7, ZEIT = 75, NACH = 15;
+const W = 7, LZ = 11, PX = 3.7, PZ = 8.4, LEN = 3.0, RF = 0.28, RB = 0.42, RUH = 0.42, HUB = 0.95, G = 8.2, VM = 21, ZIEL = 7, ZEIT = 38, NACH = 12;
 /** Pilze je Runde: x, z, Radius. Der Tisch ist punktsymmetrisch, damit beide Seiten dasselbe haben */
 const PILZE = [ [[3.1,2.5,0.85],[-3.1,2.5,0.85],[-3.1,-2.5,0.85],[3.1,-2.5,0.85],[0,0,1.0]], [[0,3.3,0.95],[0,-3.3,0.95],[4.7,1.3,0.75],[-4.7,-1.3,0.75],[-4.7,2.6,0.6],[4.7,-2.6,0.6]], [[2.3,0,1.05],[-2.3,0,1.05],[4.9,3.4,0.65],[-4.9,-3.4,0.65],[-1.6,3.8,0.65],[1.6,-3.8,0.65]], [[1.7,2.0,0.8],[-1.7,-2.0,0.8],[-4.3,0.6,0.9],[4.3,-0.6,0.9],[-2.0,4.2,0.6],[2.0,-4.2,0.6]] ], PF = ['#ff5ad0','#ffd23f','#5ce08a','#8a7aff','#ff8a3a','#3fd0ff'];
 /** Banden als Strecken: Seiten und die vier Schrägen zu den Flipperarmen */

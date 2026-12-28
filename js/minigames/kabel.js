@@ -9,10 +9,10 @@ import { weltBau, Sammler } from './welt.js';
 export const INFO = {
   id:'kabel', name:'Kabelsalat', kategorie:'Alle gegen alle', spieler:[2,8], ort:'Raumstation', akzent:'#ff5a4a', musik:'kabel', geist:null, stupsen:false, freieMaus:true, tod:-1e9, keinFall:true, springen:false, karten:[], ausscheiden:false, finale:false, flug:{ r:21, h:8, blick:4 }, siegerkamera:false, css:'.mg.kabel{cursor:pointer}',
   regeln:'Schneid das richtige Kabel durch, bevor es knallt!', handy:{ stick:false, t:[] },
-  hilfe:'Linksklick: Kabel durchschneiden', rundenText:'Sechs Rätsel, eine Bombe.', eigeneTasten:[['Linksklick','Schneiden'],['A / D + Leertaste','Schneiden'],['Pfeile + Enter','Spieler 2']],
+  hilfe:'Linksklick: Kabel durchschneiden', rundenText:'Vier Rätsel, eine Bombe.', eigeneTasten:[['Linksklick','Schneiden'],['A / D + Leertaste','Schneiden'],['Pfeile + Enter','Spieler 2']],
   anleitung:[ { title:'Lesen', text:'Oben steht, welches Kabel weg muss. Gezählt wird immer von links.' }, { title:'Schneiden', text:'Klick auf das Kabel. Du hast nur einen Schnitt pro Rätsel.' }, { title:'Punkte', text:'Richtig bringt zwei Punkte, der Schnellste bekommt zwei dazu, der Zweite einen. Falsch kostet einen.' } ],
 };
-const FRAGEN = 6, K = 6, KX = 1.62, KY = 3.55, KH = 3.1, KZ = 0.75, VORN = 5.6, REST = 2.7;
+const FRAGEN = 4, K = 6, KX = 1.62, KY = 3.55, KH = 3.1, KZ = 0.75, VORN = 5.6, REST = 2.2;
 const F = [ { n:'rote', g:'ROT', f:'#ff3b3b' }, { n:'blaue', g:'BLAU', f:'#3f8cff' }, { n:'gelbe', g:'GELB', f:'#ffd21f' }, { n:'grüne', g:'GRÜN', f:'#35d65a' }, { n:'weiße', g:'WEISS', f:'#f4f6ff' }, { n:'lila', g:'LILA', f:'#b45cff' } ];
 const WO = ['erste','zweite','dritte','vierte'], ORT = i=>(i-(K-1)/2)*KX;
 /** Text aus Stücken: { t:Wort, f:Farbe }. [Satzteile, Lösung] oder null, wenn die Regel zu diesen Kabeln nicht passt */
@@ -26,7 +26,7 @@ const REGELN = [
   (c)=>{ const o = []; for(let i=1;i<K-1;i++) if(c[i-1]===c[i+1] && c[i]!==c[i-1]) o.push(i); if(o.length!==1) return null; const i = o[0], f = c[i-1]; return [[['Schneid das Kabel zwischen zwei'],[F[f].n==='lila' ? 'lila' : F[f].n+'n',f]],i]; },
   (c,z)=>{ if(z.einmal.length<2) return null; const a = pick(z.einmal), b = pick(z.einmal.filter(x=>x!==a)), m = z.da.filter(x=>x!==a && x!==b); if(!m.length) return null; const f = pick(m), ja = c.filter(x=>x===f).length>1; return [[['Mehr als ein'],[F[f].n==='lila' ? 'lila' : F[f].n+'s',f],['Kabel?'],['Dann'],[F[a].g+',',a],['sonst'],[F[b].g,b]],c.indexOf(ja ? a : b)]; },
 ];
-const STUFEN = [[0],[0,1],[1,3,2],[2,5,4],[6,4,3],[7,7,2]];
+const STUFEN = [[0,1],[1,3,2],[2,5,4,6],[7,7,4]];
 
 export class WireCutters extends Schiene {
   constructor(o){ super(o, INFO); this.R = 12; this.ab = 'warten'; this.aT = 0; this.nrF = 0; this.farb = [0,1,2,3,4,5]; this.loes = 0; this.frist = 9; this.knall = 0; this._welt(); }
@@ -67,7 +67,7 @@ export class WireCutters extends Schiene {
   bereitgestellt(){ for(const p of this.players){ Object.assign(p,{ n:0, wahl:null, wT:0, erg:0, serieK:0, sel:2, kt:0, hop:0, russ:0 }); this.stand(p,0); if(!p.pult){ const x = this.platz(p.i,this.players.length).x; p.pult = new THREE.Mesh(this.pultG,new THREE.MeshStandardMaterial({ vertexColors:true, roughness:0.4, metalness:0.3 })); p.mini = new THREE.Mesh(this.miniG,new THREE.MeshStandardMaterial({ vertexColors:true, roughness:0.3, metalness:0.4 })); p.lampe = new THREE.Mesh(new THREE.TorusGeometry(0.56,0.06,8,30).rotateX(Math.PI/2),neon(p.m.color,1.6)); p.pult.position.set(x,0,VORN-1.15); p.mini.position.copy(p.pult.position); p.lampe.position.set(x,0.95,VORN-1.15); p.pult.castShadow = true; this.buehne.add(p.pult,p.mini,p.lampe); } p.mini.visible = true; } }
   _raetsel(){
     const st = STUFEN[Math.min(this.nrF,FRAGEN-1)]; let r = null; for(let v=0;v<80 && !r;v++){ const art = pick(st); if(v<40 && art===this.letzteR) continue; const m = art===5 ? 3 : 3+Math.floor(rnd(0,2.999)), da = []; while(da.length<m){ const f = Math.floor(rnd(0,5.999)); if(!da.includes(f)) da.push(f); } const c = Array.from({ length:K },(_,i)=>i<m ? da[i] : pick(da)); for(let i=K-1;i>0;i--){ const j = Math.floor(rnd(0,i+0.999)); [c[i],c[j]] = [c[j],c[i]]; } const z = c.map(f=>c.filter(x=>x===f).length), e = REGELN[art](c,{ da, einmal:da.filter(f=>z[c.indexOf(f)]===1), mehr:da.filter(f=>z[c.indexOf(f)]>1) }); if(e && e[1]>=0 && e[1]<K) r = [c,...e,art]; }
-    if(!r) r = [[0,1,2,3,4,5],[['Schneid das'],['rote',0],['Kabel']],0,0]; [this.farb,this.satz,this.loes,this.letzteR] = r; this.nrF++; this.frist = 10.5-this.nrF*0.4+(this.letzteR===7 ? 2 : 0); this.ab = 'kommt'; this.aT = 0; this.kab.forEach((k,i)=>{ k.auf = 0; k.da = -i*0.07; k.m.color.set(F[this.farb[i]].f); k.m.emissive.set(F[this.farb[i]].f); k.m.emissiveIntensity = 0.12; }); for(const p of this.players){ p.wahl = null; p.erg = 0; p.kt = rnd(0,1); p.russ = 0; p.mini.visible = true; } this._tafel([[`Rätsel ${this.nrF} von ${FRAGEN}`]],'#ffd23f'); this.klang.tick(1);
+    if(!r) r = [[0,1,2,3,4,5],[['Schneid das'],['rote',0],['Kabel']],0,0]; [this.farb,this.satz,this.loes,this.letzteR] = r; this.nrF++; this.frist = 9-this.nrF*0.4+(this.letzteR===7 ? 2 : 0); this.ab = 'kommt'; this.aT = 0; this.kab.forEach((k,i)=>{ k.auf = 0; k.da = -i*0.07; k.m.color.set(F[this.farb[i]].f); k.m.emissive.set(F[this.farb[i]].f); k.m.emissiveIntensity = 0.12; }); for(const p of this.players){ p.wahl = null; p.erg = 0; p.kt = rnd(0,1); p.russ = 0; p.mini.visible = true; } this._tafel([[`Rätsel ${this.nrF} von ${FRAGEN}`]],'#ffd23f'); this.klang.tick(1);
   }
   // ----- Eingabe -----
   klick(x, y){ const p = this._me(); if(!p) return; const t = this.strahl(x,y,this.kab.map(k=>k.h)); if(t){ p.sel = t.object.userData.i; this._schneid(p,p.sel); } }

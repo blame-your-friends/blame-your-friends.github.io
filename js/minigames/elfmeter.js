@@ -13,7 +13,7 @@ export const INFO = {
   hilfe:'Linksklick ins Tor: Schießen oder Hechten', rundenText:'Jede Runde ein neuer Gegner.', eigeneTasten:[['Linksklick','Schießen und Hechten'],['WASD + Leertaste','Zielen und los'],['Pfeile + Enter','Spieler 2']],
   anleitung:[ { title:'Schießen', text:'Klick ins Tor, wenn der Kreis klein ist. Dann geht der Ball genau dorthin.' }, { title:'Halten', text:'Sobald der Ball fliegt, klick dorthin, wo er ankommt.' }, { title:'Sieg', text:'Jeder schießt viermal. Steht es dann gleich, geht es Schuss um Schuss weiter.' } ],
 };
-const TZ = -7, HW = 3.6, HT = 2.75, BZ = 4, BR = 0.27, SCH = 4, LAUF = 0.42, FLUG = 0.95, ZIELZEIT = 5, HT0 = 11;
+const TZ = -7, HW = 3.6, HT = 2.75, BZ = 4, BR = 0.27, SCH = 3, LAUF = 0.42, FLUG = 0.95, ZIELZEIT = 5, HT0 = 11;
 
 export class PenaltyDuel extends mitPaaren(Schiene) {
   constructor(o){ super(o, INFO); this.R = 16; this.weiterDanach = true; this._welt(); }

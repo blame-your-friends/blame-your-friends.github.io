@@ -13,7 +13,7 @@ export const INFO = {
   hilfe:'A links · W oben · D rechts · S Bombe entschärfen', rundenText:'Achtung, die Klappen tauschen!', eigeneTasten:[['A / W / D','Links / oben / rechts'],['S','Bombe wegwerfen'],['Pfeile','Spieler 2']],
   anleitung:[ { title:'Sortieren', text:'Schau auf das vorderste Paket und drück die Taste der passenden Klappe.' }, { title:'Tausch', text:'Nach einer Weile tauschen die Klappen ihre Plätze. Hinschauen!' }, { title:'Bomben', text:'Zehn am Stück schicken dem Führenden eine Bombe. Mit S wirfst du sie weg.' } ],
 };
-const ZEIT = 45, TAUSCH = [15,30], VOR = -0.5, AB = 1.65, SICHT = 7, HB = 1.05, SPERRE = 0.1, KLEMM = 1.1, ZUENDER = 2.6;
+const ZEIT = 40, TAUSCH = [15,30], VOR = -0.5, AB = 1.65, SICHT = 7, HB = 1.05, SPERRE = 0.1, KLEMM = 1.1, ZUENDER = 2.6;
 const F = ['#3f9cff','#ffc81e','#ff4a5e'], ZN = ['Kreis','Dreieck','Quadrat'], ORT = [[-2.05,1.15,-0.75],[0,3.55,-2.7],[2.05,1.15,-0.75]], TASTE = { '-1':0, '2':1, '1':2 };
 
 export class ParcelRush extends Schiene {

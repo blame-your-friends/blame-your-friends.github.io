@@ -15,7 +15,7 @@ export const INFO = {
   tasten:{ d:'Drehen', D:'DREHEN' }, hilfe:'Laufen: WASD · Rohr drehen: Linksklick oder Leertaste', rundenText:'Drei Leitungen gewinnen die Runde.', eigeneTasten:[['WASD','Laufen'],['Linksklick / Leertaste','Rohr unter dir drehen'],['Pfeile + Enter','Spieler 2']],
   anleitung:[ { title:'Drehen', text:'Stell dich auf ein Rohr und klick. Es dreht sich ein Viertel weiter.' }, { title:'Leitung bauen', text:'Verbindet den Tank links mit der Blume rechts. Blau heißt: Hier fließt es schon.' }, { title:'Teilt euch auf', text:'Alle drehen gleichzeitig. Drei fertige Leitungen gewinnen.' } ],
 };
-const NX = 6, NZ = 5, G = 1.85, MX = 7.9, ZIEL = 3, ZEIT = 100;
+const NX = 6, NZ = 5, G = 1.85, MX = 7.9, ZIEL = 3, ZEIT = 40;
 const FORM = [5,3,7], DX = [0,1,0,-1], DZ = [-1,0,1,0];   // gerade, Bogen, T-Stück. Bits: 1 oben, 2 rechts, 4 unten, 8 links
 const dreh = (m,r)=>{ for(let i=0;i<r%4;i++) m = (m<<1&15)|(m>>3); return m; };
 const tx = c=>(c-(NX-1)/2)*G, tz = r=>(r-(NZ-1)/2)*G;

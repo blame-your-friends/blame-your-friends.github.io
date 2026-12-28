@@ -85,7 +85,7 @@ export class RoundTheTable extends Schiene {
     }
     this.pause -= dt; if(this.pause>0) return; const l = this.lebende(); if(l.length<2) return;
     if(l.some(p=>this.ziel_(p)-p.a>0.05) && this.pause>-3) return; const s = this.reihe[0].length>=this.reihe[1].length ? (this.reihe[0].length>this.reihe[1].length ? 0 : (this.nr&1)) : 1, p = this.reihe[s][0]; if(!p) return;
-    this.lang = 0; this.tempoT = this.duell ? 1.3 : 1.45; p.schw = 1; this._flug(p,s,1.5,false,rnd(-0.45,0.45)); this._weiter(p,s); this.klang.ton(720,0.07,{ art:'square', vol:0.06 });
+    this.lang = 0; this.tempoT = this.duell ? 1.2 : 1.3; p.schw = 1; this._flug(p,s,1.5,false,rnd(-0.45,0.45)); this._weiter(p,s); this.klang.ton(720,0.07,{ art:'square', vol:0.06 });
   }
   /** Ball fliegt von Seite s auf die andere und kommt dort bei xl auf (jenseits der Tischkante: vorbei) */
   _flug(p, s, T, hart, xl){
@@ -101,7 +101,7 @@ export class RoundTheTable extends Schiene {
   _weiter(p, s){ if(this.duell) return; const l = this.reihe[s], i = l.indexOf(p); if(i>=0) l.splice(i,1); this.reihe[1-s].push(p); p.k++; p.warte = p.bot ? 0.08+this.level.denk*rnd(0.3,0.9) : 0; }
   /** d: -1 nach links, 1 nach rechts, immer aus der Sicht des Schlägers */
   _schlag(p, ab, d=1){
-    const s = this.b.nach, a = Math.abs(ab), hart = a<=0.06, lahm = a>0.14, min = this.duell ? 0.56 : this.lebende().length===3 ? 0.95 : 0.8; this.tempoT = Math.max(min,this.tempoT*(this.duell ? 0.945 : 0.968)); p.stats.schlaege++; p.schw = 1; p.schD = d; const o = this._ballOrt(), xl = klemm(o.x,-2.2,2.2)+d*(s ? -1 : 1)*(WEIT+a*1.6);
+    const s = this.b.nach, a = Math.abs(ab), hart = a<=0.06, lahm = a>0.14, min = this.duell ? 0.5 : this.lebende().length===3 ? 0.86 : 0.74; this.tempoT = Math.max(min,this.tempoT*(this.duell ? 0.93 : 0.945)); p.stats.schlaege++; p.schw = 1; p.schD = d; const o = this._ballOrt(), xl = klemm(o.x,-2.2,2.2)+d*(s ? -1 : 1)*(WEIT+a*1.6);
     this._flug(p,s,this.tempoT*(hart ? 0.86 : lahm ? 1.14 : 1),hart,xl); const aus = this.b.aus; this._weiter(p,s); this.klang.ton(hart ? 980 : 760,0.06,{ art:'square', vol:0.08 }); this.klang.treffer(hart ? 0.4 : 0.05); if(hart && !aus){ p.stats.perfekt++; this.effekt.funken(o,['#ffd23f','#ffffff'],14,{ v:4, hoch:4 }); this.effekt.blitz(o,'#ffe9a0',2.4,0.16); this.jubel(0.35); }
     if(p.m.human!=null && !aus){ this.zahl({ x:o.x, y:o.y+0.7, z:o.z },hart ? 'Perfekt!' : lahm ? (ab<0 ? 'Etwas früh' : 'Etwas spät') : 'Gut',hart ? '#ffd23f' : lahm ? '#cfe0ff' : '#8dffa8'); this.ruettel(hart ? 0.3 : 0.12); } if(this.lang%10===0 && !aus){ this.jubel(1); this.banner(`${this.lang} Schläge!`,'',900,'#ffe08a'); }
   }

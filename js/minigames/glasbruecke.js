@@ -49,8 +49,8 @@ const GRAV = 22;
 const JUMP_T = 0.6;        // Flugzeit eines Sprungs
 const HOP_MAX = 3.4;       // weiter kommt man nicht (also nie zwei Reihen auf einmal)
 const rowZ = i => GAP + i*PITCH;                 // Vorderkante (kleines z) der Reihe i
-const rowsFor = n => [5,5,5,6,8,9,10,12,13][Math.max(2, Math.min(8, n))];
-const timeFor = rows => Math.round(18 + rows*4.4);
+const rowsFor = n => [5,5,5,6,7,8,8,9,10][Math.max(2, Math.min(8, n))];
+const timeFor = rows => Math.round(14 + rows*2.9);
 const SCHRECK_T = 0.55;                          // Schreck-Sekunde (G3): so lange knistert eine unbekannte Platte
 const MUEDE_WARN = 6.5, MUEDE_T = 10, KIPP_T = 1.5;   // Müdes Glas (G2): Warnung / Kippen nach … Sekunden, so lange ist die Platte dann weg
 const GEIST_SPEED = 13, GEIST_H = 2.4, GEIST_HMAX = 14, GEIST_X = 16, GEIST_AB = 1.3;   // Geist (G1): Tempo, Starthöhe, größte Höhe, seitlicher Platz, so lange nach dem Absturz

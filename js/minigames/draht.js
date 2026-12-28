@@ -15,7 +15,7 @@ export const INFO = {
   hilfe:'Kugel: folgt der Maus (oder WASD) · langsam in den Kurven!', rundenText:'Jede Runde ein größeres, engeres Labyrinth. Wer früher ankommt, bekommt mehr Punkte.', eigeneTasten:[['Maus','Kugel führen'],['WASD','geht auch'],['Pfeile','Spieler 2']],
   anleitung:[ { title:'Ruhige Hand', text:'Deine Kugel rollt dorthin, wo deine Maus ist. Schneller als Höchsttempo geht es nicht.' }, { title:'Nicht berühren', text:'Die Wände stehen unter Strom. Ein Schlag wirft dich zum letzten Ring zurück.' }, { title:'Hindernisse', text:'Laserschranken, Stachelkugeln und Dreharme: Warte auf die Lücke. Und nicht jeder Gang führt ans Ziel.' } ],
 };
-const MASS = [[6,5,2.7,6],[8,6,2.45,10],[9,7,2.25,14]], ZELLE = 4.5, RK = 0.38, VMAX = 5, REST = 25;
+const MASS = [[5,4,2.7,4],[6,4,2.5,6],[6,5,2.35,8]], ZELLE = 4.5, RK = 0.38, VMAX = 5, REST = 12;
 
 export class HotWire extends Schiene {
   constructor(o){ super(o, INFO); this.R = 18; this.kn = []; this._welt(); }
@@ -78,13 +78,13 @@ export class HotWire extends Schiene {
     if(hyp(p.pos.x-this.ziel_.x,p.pos.z-this.ziel_.z)<this.w/2*0.8){ p.ziel = ++this.fertig; if(!p.n) p.stats.sauber++; if(p.ziel===1){ p.stats.erster++; this.rest = REST; } this.effekt.konfetti({ x:p.pos.x, y:1, z:p.pos.z },40); this.klang.gut(); this.feed(`${p.ziel}. ${p.m.name}`,p.m.color); if(p.m.human!=null) this.banner(`Platz ${p.ziel}!`,p.n ? `mit ${p.n} ${p.n===1 ? 'Schlag' : 'Schlägen'}` : 'ohne einen Schlag',1800,'#ffe08a'); }
   }
   _schlag(p){ p.n++; p.stats.schlaege++; this.effekt.blitz({ x:p.pos.x, y:0.6, z:p.pos.z },'#ffe08a',4); this.effekt.funken({ x:p.pos.x, y:0.5, z:p.pos.z },['#ffd23f','#ffffff','#ff8a3a'],20,{ v:5, hoch:4 }); if(p.m.human!=null){ this.klang.ton(90,0.3,{ art:'sawtooth', vol:0.16, zu:1.6 }); this.klang.rausch(0.25,{ vol:0.2, f:5000, bis:900 }); this.ruettel(0.6); this.zahl({ x:p.pos.x, y:2, z:p.pos.z },'Bzzt!','#ffd23f'); } const q = this.kn[this.cps[p.cp]]; p.pos.x = q.x; p.pos.z = q.z; p.vel.set(0,0,0); p.los_ = 0.75; p.wi = this.cps[p.cp]+1; p.fehl = 0; }
-  regie(dt){ if(this.rest!=null) this.rest -= dt; if(this.players.every(p=>p.ziel) || this.rest!=null && this.rest<=0 || this.spiel>110) this.rundeVorbei(this.players.filter(p=>p.ziel===1)); }
+  regie(dt){ if(this.rest!=null) this.rest -= dt; if(this.players.every(p=>p.ziel) || this.rest!=null && this.rest<=0 || this.spiel>48) this.rundeVorbei(this.players.filter(p=>p.ziel===1)); }
   /** Fortschritt: welcher Wegknoten liegt am nächsten */
   _weit(p){ if(p.ziel) return 100-p.ziel; let b = 0, d = 3.4; this.kn.forEach((q,i)=>{ const e = hyp(p.pos.x-q.x,p.pos.z-q.z); if(e<d){ d = e; b = i; } }); return Math.max(this.cps[p.cp],b); }
   _rang(){ const w = new Map(this.players.map(p=>[p,this._weit(p)])); return [...this.players].sort((a,b)=>w.get(b)-w.get(a) || a.n-b.n || a.i-b.i); }
   rundenPunkte(p){ return this.players.length-1-this._rang().indexOf(p); }
   rundeText(w){ return w[0] ? [w[0].m.name,'war zuerst am Ziel'] : ['Zeit vorbei','Niemand kam an']; }
-  spannung(){ return this.rest!=null ? 1 : klemm(this.spiel/45,0,0.8); }
+  spannung(){ return this.rest!=null ? 1 : klemm(this.spiel/35,0,0.8); }
   statusText(me){ return this.rest!=null ? [`Noch ${Math.max(0,Math.ceil(this.rest))} Sekunden`,!me?.ziel] : me ? `${me.n} ${me.n===1 ? 'Schlag' : 'Schläge'} · Platz ${this._rang().indexOf(me)+1}` : 'Ruhige Hand!'; }
   _botV(p, dt){
     const q = this.kn[Math.min(p.wi,this.len)], L = this.level; let dx = q.x-p.pos.x, dz = q.z-p.pos.z; const d = hyp(dx,dz); if(d<0.45 && p.wi<this.len){ p.wi++; p.ai.o = rnd(-0.35,0.35); if(Math.random()<L.fehler*0.09) p.fehl = rnd(0.25,0.5); }
@@ -95,6 +95,7 @@ export class HotWire extends Schiene {
   // ----- Anzeige -----
   figur(p){ const g = this.kugeln[p.i], u = g.userData; g.position.set(p.pos.x,0,p.pos.z); u.k.rotation.x += p.vel.z*0.03; u.k.rotation.z -= p.vel.x*0.03; p.ring.visible = false; p.body.position.y = p.y+(p.moving ? Math.abs(Math.sin(this.t*12))*0.05 : 0); if(p.los_>0 && p.n) p.body.rotation.z = Math.sin(this.t*60)*0.2; }
   optik(dt){
+    this.uhr(this.phase==='play' && this.rest!=null ? this.rest : null,REST,true);
     this.zielS.visible = this.phase!=='end' && this.phase!=='over'; this.weltTick(dt); const me = this._me(); for(const h of this.hi){ if(h.art==='tor'){ const an = this._an(h), l = h.o.userData.l, bald = !an && Math.sin((this.t+0.35)*h.v+h.p*2)>-0.1; l.visible = an || bald && Math.sin(this.t*50)>0.3; l.scale.y = l.scale.z = an ? 1+Math.sin(this.t*40)*0.3 : 0.3; } else if(h.art==='arm'){ h.o.rotation.y = h.p*2+this.t*h.v; } else { const [x,z] = this._blockOrt(h); h.o.position.set(x,0.55,z); h.o.rotation.x += dt*3; h.o.rotation.y += dt*2; } }
     this.ringe.forEach((m,i)=>{ const an = me && me.cp>i; m.material.color.set(an ? '#5dffa0' : '#5dd8ff').multiplyScalar(2); m.scale.setScalar(1+Math.sin(this.t*3+i)*0.06); }); this.leiste?.setze(this.players,p=>p.ziel ? 1 : this._weit(p)/this.len);
     const m = me && !me.ziel && this.phase==='play' && !istTouch() ? this._maus() : null; this.linie.visible = !!m; if(m){ const dx = m.x-me.pos.x, dz = m.z-me.pos.z, d = hyp(dx,dz); this.linie.position.set((m.x+me.pos.x)/2,0.05,(m.z+me.pos.z)/2); this.linie.scale.set(0.07,1,Math.max(0.01,d)); this.linie.rotation.y = Math.atan2(dx,dz); }

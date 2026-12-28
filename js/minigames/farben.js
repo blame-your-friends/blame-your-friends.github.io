@@ -58,11 +58,11 @@ export class ColorFloor extends Basis {
   bereitgestellt(){ this._male(null); }
   _feld(x,z){ const a = Math.floor((x+HALB)/G), b = Math.floor((z+HALB)/G); return a>=0 && b>=0 && a<N && b<N ? this.f[b*N+a] : null; }
   boden(x,z){ for(const [a,b] of [[0,0],[0.3,0],[-0.3,0],[0,0.3],[0,-0.3]]){ const q = this._feld(x+a,z+b); if(q && q.da) return 0; } return -Infinity; }
-  spannung(){ return klemm(this.nr/12,0,1); }
+  spannung(){ return klemm(this.nr/8,0,1); }
   statusText(){ return this.z?.st==='weg' ? `Noch ${this.lebende().length} auf dem Boden` : `Farbe ${Math.max(1,this.nr)} · Noch ${this.lebende().length} im Spiel`; }
   _gut(q){ const z = this.z; return z ? (z.nicht ? q.c!==z.farbe : q.c===z.farbe) : true; }
   _neueFarbe(){
-    const nr = ++this.nr, l = this.lebende(), T = nr<9 ? Math.max(1.4,4.4-nr*0.38) : Math.max(0.45,1.4-(nr-8)*0.11), farbe = (Math.random()*6)|0; let art = 'normal'; if(nr>=4 && Math.random()<0.62){ const m = ['nicht','wort','tinte','merken','wechsel'].filter(x=>x!==this.alt); art = pick(nr<6 ? m.filter(x=>x!=='wechsel') : m); } this.alt = art; const nicht = art==='nicht';
+    const nr = Math.round(++this.nr*1.75), l = this.lebende(), T = nr<9 ? Math.max(1.4,4.4-nr*0.38) : Math.max(0.45,1.4-(nr-8)*0.11), farbe = (Math.random()*6)|0; let art = 'normal'; if(nr>=4 && Math.random()<0.62){ const m = ['nicht','wort','tinte','merken','wechsel'].filter(x=>x!==this.alt); art = pick(nr<6 ? m.filter(x=>x!=='wechsel') : m); } this.alt = art; const nicht = art==='nicht';
     // sichere Felder: von mehreren Verteilungen die fairste nehmen (kürzester Weg für den, der am weitesten weg steht)
     const n = nicht ? 0 : Math.max(nr>12 ? 1 : Math.ceil(l.length/3),Math.round(15-nr*1.4),nr>12 ? 1 : 2); let best = null, bw = 1e9; for(let k=0;k<7;k++){ const s = new Set(); while(s.size<n) s.add((Math.random()*N*N)|0); let m = 0; for(const p of l){ let d = 99; for(const i of s) d = Math.min(d,hyp(this.f[i].x-p.pos.x,this.f[i].z-p.pos.z)); m = Math.max(m,d); } if(m<bw){ bw = m; best = s; } }
     for(const q of this.f){ if(nicht) q.c = Math.random()<Math.min(0.9,0.45+nr*0.035) ? farbe : (farbe+1+((Math.random()*5)|0))%6; else q.c = best.has(q.i) ? farbe : (farbe+1+((Math.random()*5)|0))%6; q.neu = 0.35; }
@@ -78,7 +78,7 @@ export class ColorFloor extends Basis {
       if(z.art==='wechsel' && !z.gew && z.t>z.T*0.42){ z.gew = true; z.farbe = (z.farbe+1+((Math.random()*5)|0))%6; if(!this.f.some(q=>q.c===z.farbe)) pick(this.f).c = z.farbe; z.tinte = z.zeigt = z.farbe; z.wort = FARB[z.farbe].n; z.text = 'Gewechselt!'; this._zeig = true; this.klang.alarm(); for(const p of this.players) p.ai.r = -1; }
       if(z.t>=z.T){ z.st = 'weg'; z.t = 0; for(const q of this.f) if(!this._gut(q)){ q.da = false; q.vy = rnd(-1,1); } this.klang.knall(0.6); this.klang.rausch(0.5,{ vol:0.2, f:900, bis:120 }); this.ruettel(0.35); for(const p of this.lebende()) if(this.boden(p.pos.x,p.pos.z)>-1){ p.stats.farben++; if(!p.warGut) p.stats.knapp++; } }
       else { const r = z.T-z.t; if(r<0.35) for(const p of this.lebende()) if(!p.warGut){ const q = this._feld(p.pos.x,p.pos.z); if(r>0.3) p.warGut = !!q && this._gut(q); } }
-    } else if(z.t>1.55){ for(const q of this.f){ if(!q.da){ q.da = true; q.vy = 0; q.y = Math.min(q.y,-3); } } this.z = null; this._zeig = true; this.pause = Math.max(0.35,1.0-this.nr*0.05); }
+    } else if(z.t>1.55){ for(const q of this.f){ if(!q.da){ q.da = true; q.vy = 0; q.y = Math.min(q.y,-3); } } this.z = null; this._zeig = true; this.pause = Math.max(0.35,1.0-this.nr*0.07); }
   }
   immer(dt){ for(const q of this.f){ q.neu = Math.max(0,q.neu-dt); q.nebel = Math.max(0,q.nebel-dt); if(!q.da){ q.vy -= 22*dt; q.y = Math.max(-30,q.y+q.vy*dt); } else if(q.y<0){ q.y += (0-q.y)*Math.min(1,dt*12); if(q.y>-0.01) q.y = 0; } } }
   vorbei(){ this.z = null; this._zeig = true; for(const q of this.f) q.da = true; }

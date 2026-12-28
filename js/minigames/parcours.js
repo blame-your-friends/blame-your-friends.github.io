@@ -16,7 +16,7 @@ export const INFO = {
   anleitung:[ { title:'Renn ins Ziel', text:'Jede Runde eine andere Karte. Wer fällt, startet am letzten Tor.' }, { title:'Items', text:'Lauf durch die Würfel und setz das Item mit Linksklick ein.' }, { title:'Spuken', text:'Im Ziel wirst du zum Geist und betäubst mit Schockkugeln alle, die noch laufen.' } ],
   css:`.mg.bs .pc{position:absolute;left:50%;top:128px;transform:translateX(-50%);width:min(52vw,460px);height:8px;border-radius:9px;background:rgba(10,10,38,.6);border:1px solid rgba(255,255,255,.2)} .mg.bs .pc i{position:absolute;top:50%;width:14px;height:14px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--c);border:2px solid rgba(8,8,30,.85)} .mg.bs .pc i.ich{width:20px;height:20px;margin:-11px 0 0 -11px;border-color:#fff;z-index:2} .mg.bs .pc u{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.35)} @media(max-width:700px){.mg.bs .pc{top:178px;width:80vw}}`,
 };
-const TOR = 6, HECHT = 2.4, TEILE = 9, JUBEL = 2.6, REST = 25, TX = 1.35, FARBEN = ['#2ff0d0','#ff5fa2','#ffc93c','#8f7bff','#4fb4ff','#ff8a4a'];
+const TOR = 6, HECHT = 2.4, TEILE = 5, JUBEL = 2.6, REST = 12, TX = 1.35, FARBEN = ['#2ff0d0','#ff5fa2','#ffc93c','#8f7bff','#4fb4ff','#ff8a4a'];
 export const ITEMS = { turbo:{ n:'Turbo', f:'#4fe3ff' }, schild:{ n:'Schild', f:'#7cff9b' }, welle:{ n:'Druckwelle', f:'#ff8a4a' }, blitz:{ n:'Bremse', f:'#ffd23f' } };
 const pl = (x,z,w,d,o={})=>({ x, z, w, d, y:0, ...o });
 
@@ -186,7 +186,7 @@ export class Parcours extends Basis {
         else if(g.a==='laser'){ if(Math.abs(z-laserZ(g,t))<0.42 && p.y<0.55 && Math.abs(p.pos.x)<4.3){ p.schutz = 1; this.stoss(p,rnd(-2,2),-9,4,0.6); this._getroffen(p); this.klang.ton(1400,0.2,{ art:'sawtooth', vol:0.08, zu:0.3 }); } }
       }
     }
-    if(this.rest!=null && this.rest<=0 || this.fertig>=this.players.length || this.spiel>170) this.rundeVorbei(this._rang().filter(p=>p.ziel===1));
+    if(this.rest!=null && this.rest<=0 || this.fertig>=this.players.length || this.spiel>50) this.rundeVorbei(this._rang().filter(p=>p.ziel===1));
   }
   /** Im Ziel: kurz feiern, danach als Geist zu denen zurück, die noch laufen */
   _imZiel(p,dt){
@@ -258,7 +258,7 @@ export class Parcours extends Basis {
     this.wuerfel.forEach((w,i)=>{ const k = w.weg>0 ? (w.weg<0.4 ? 1-w.weg/0.4 : 0) : 1; w.o.visible = k>0; w.o.scale.setScalar(Math.max(0.01,k)); w.o.position.set(w.x,1.15+Math.sin(t*2.5+i)*0.14,w.z); w.o.rotation.set(0.3,t*1.5+i,0.2); });
     this.players.forEach((p,i)=>{ const b = this.blasen[i]; b.visible = p.schild>0 && (p.schild>1.2 || Math.sin(t*22)>0); if(b.visible) b.position.set(p.pos.x,p.y+1.1,p.pos.z); if(p.tempoT>0 && p.tempoK>1.2 && p.moving && Math.random()<dt*40) this.effekt.hauch({ x:p.pos.x, y:p.y+0.7, z:p.pos.z },'#4fe3ff',1,{ gross:0.8, add:1, leben:0.35 }); if(p.punkt) p.punkt.style.left = (p.ziel ? 1 : klemm(p.pos.z/this.zielZ,0,1))*100+'%'; });
     const f = this._rang()[0]; this.players.forEach(p=>p.chip.classList.toggle('vorn',this.phase==='play' && p===f)); const me = this._me();
-    if(this.phase==='play' && this.rest!=null) this.uhr(this.rest,REST); else this.uhr(null);
+    if(this.phase==='play' && this.rest!=null) this.uhr(this.rest,REST,true); else this.uhr(null);
     if(me && this.phase==='play' && !me.ziel){ this.koennen('i',me.item ? ITEMS[me.item].n : 'Kein Item',me.item ? 1 : 0,'Klick',me.item ? ITEMS[me.item].f : '#888'); this.koennen('h','Hechtsprung',1-Math.max(0,me.hcd)/HECHT,'E'); this._schnell = me.tempoT>0 && me.tempoK>1.2 ? 5 : 0; } else { this.koennen('i',null); this.koennen('h',null); }
   }
   figur(p){ if(p.hecht>0){ p.body.rotation.x = 1.25; p.body.position.y += 0.35; } }

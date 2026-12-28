@@ -8,7 +8,7 @@ import { weltBau, Sammler, kacheln } from './welt.js';
 import { mitPaaren, DF } from './duelle.js';
 
 export const INFO = {
-  id:'stapel', name:'Stapelturm', kategorie:'1 gegen 1', spieler:[2,8], ort:'Baustelle über der Stadt', akzent:'#8affc8', musik:'stapel', runden:3, abstand:24, bis:20, zeit:80,
+  id:'stapel', name:'Stapelturm', kategorie:'1 gegen 1', spieler:[2,8], ort:'Baustelle über der Stadt', akzent:'#8affc8', musik:'stapel', runden:3, abstand:24, bis:20, zeit:40,
   regeln:'Lass die Etagen genau übereinander fallen. Wer zuerst 20 Etagen hat, gewinnt.',
   handy:{ stick:false, t:[] }, springen:false, geist:null, stupsen:false, freieMaus:true, tod:-1e9, keinFall:true, flug:{ r:24, h:9, blick:2 },
   hilfe:'Leertaste oder Klick: Etage fallen lassen', rundenText:'Jede Runde ein neuer Gegner und mehr Tempo.', eigeneTasten:[['Leertaste / Linksklick','Fallen lassen'],['Enter','Spieler 2']],

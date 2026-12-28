@@ -7,7 +7,7 @@ import { weltBau, Sammler } from './welt.js';
 import { mitPaaren, DF } from './duelle.js';
 
 export const INFO = {
-  id:'sumo', name:'Kugel-Sumo', kategorie:'1 gegen 1', spieler:[2,8], ort:'Wirbelarena', akzent:'#ff9a4a', musik:'sumo', runden:3, abstand:23, bis:3, zeit:110,
+  id:'sumo', name:'Kugel-Sumo', kategorie:'1 gegen 1', spieler:[2,8], ort:'Wirbelarena', akzent:'#ff9a4a', musik:'sumo', runden:3, abstand:23, bis:3, zeit:40,
   regeln:'Ramm deinen Gegner von der Scheibe. Wer zuerst drei Treffer hat, gewinnt das Duell.',
   handy:{ stick:true, t:[['RAMMEN',0]] }, springen:false, geist:null, stupsen:false, freieMaus:true, tod:-1e9, keinFall:true, tasten:{ d:'Rammen' }, cd:2, flug:{ r:28, h:10, blick:0 },
   hilfe:'WASD: rollen · Leertaste: Rammen', rundenText:'Nach jedem Treffer zählt es 3, 2, 1. Jede Runde ein neuer Gegner. Ab Runde 2 stehen Prallpilze im Weg.', eigeneTasten:[['WASD','Rollen'],['Leertaste / Linksklick','Rammen'],['Pfeile + Enter','Spieler 2']],

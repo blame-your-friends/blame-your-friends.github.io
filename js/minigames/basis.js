@@ -29,6 +29,7 @@ import { leise, spielZeit, zeitlupe, zeitlupeAus, nxRoot, geisterLeiste, geister
 import { ActionMusik } from './actionmusik.js';
 import { createZoom, hinterKopf, geistKamera, siegerKamera } from './kamera.js';
 import { V, rnd, pick, TAU } from './kulisse.js';
+import { umrissMaterial, umranden } from './umriss.js';
 
 export const winkel = d=>Math.atan2(Math.sin(d), Math.cos(d));
 export const klemm = (x,a,b)=>x<a ? a : x>b ? b : x;
@@ -53,7 +54,7 @@ export const KARTEN = {
   kopf:   { name:'Dickköpfe', text:'Riesenköpfe! Wer rempelt, federt weg', kopf:1.75, wucht:1.2 },
   flummi: { name:'Flummischuhe', text:'Nach jedem Sprung hüpfst du noch mal', huepf:0.6 },
 };
-const WURF_V = 34, STARR = 1.0;   // Geister-Wurf: Tempo und wie lange er betäubt
+const WURF_V = 34, STARR = 0.45;   // Geister-Wurf: Tempo und wie lange er betäubt (Jan 28.12.: kurz halten)
 const FIGUR = 1.25, SCHRITT = 2.0, RADIUS = 0.5;
 
 // ---------- Töne ----------
@@ -159,6 +160,7 @@ const CSS = `
 .mg.bs .mg-status{font-weight:700;font-size:15px;padding:6px 16px;border-radius:99px;background:rgba(10,10,38,.62);border:1px solid rgba(255,255,255,.14)}
 .mg.bs .mg-status.warn{background:rgba(160,30,40,.88);border-color:#ff9a8b}
 .mg.bs .bs-uhr{position:absolute;top:18px;right:20px;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font:900 25px Unbounded,Rubik,sans-serif;font-variant-numeric:tabular-nums;background:radial-gradient(closest-side,rgba(10,10,38,.92) 80%,transparent 81%),conic-gradient(var(--a) calc(var(--p,1)*360deg),rgba(255,255,255,.14) 0)}
+.mg.bs .bs-ende{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%);pointer-events:none;text-align:center;opacity:0;color:#fff;font:900 clamp(96px,21vh,210px)/1 Unbounded,Rubik,sans-serif;font-variant-numeric:tabular-nums;-webkit-text-stroke:5px rgba(12,10,40,.55);paint-order:stroke fill;text-shadow:0 10px 46px rgba(0,0,0,.45),0 0 70px var(--c,#ffd23f)} .mg.bs .bs-ende.an{animation:bsEnde 1s cubic-bezier(.2,.9,.3,1) both} @keyframes bsEnde{0%{opacity:0;transform:translate(-50%,-50%) scale(1.9)}22%{opacity:.95;transform:translate(-50%,-50%) scale(1)}70%{opacity:.8;transform:translate(-50%,-50%) scale(.95)}100%{opacity:0;transform:translate(-50%,-50%) scale(.72)}}
 .mg.bs .bs-uhr.knapp{color:#ff8f8f;animation:bsPuls .5s infinite alternate} @keyframes bsPuls{to{transform:scale(1.12)}}
 .mg.bs .mg-banner{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-family:Unbounded,Rubik,sans-serif;font-weight:900;text-align:center;font-size:clamp(28px,6.5vw,78px);line-height:1.05;text-shadow:0 2px 0 rgba(8,8,34,.9),0 0 6px rgba(8,8,34,.9),0 0 16px rgba(8,8,34,.65),0 6px 30px rgba(0,0,0,.5);width:96vw}
 .mg.bs .mg-banner small{display:block;font-family:Rubik,sans-serif;font-weight:700;font-size:clamp(14px,2.2vw,22px);margin-top:10px;opacity:.95}
@@ -168,6 +170,7 @@ body .mg.bs .mg-banner.karte small{display:table;margin:14px auto 0;padding:11px
 .mg.bs .mg-tag{position:absolute;left:0;top:0;will-change:transform;white-space:nowrap;font-weight:700;font-size:12px;padding:2px 9px;border-radius:99px;background:rgba(10,10,38,.62);border:1px solid rgba(255,255,255,.18)}
 .mg.bs .mg-tag::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px}
 .mg.bs .mg-tag.you{border-color:#ffd23f}
+.mg.bs .mg-tag.du{font:900 15px Unbounded,Rubik,sans-serif;padding:5px 13px;color:#10122e;background:var(--c);border:2px solid #fff;box-shadow:0 0 20px var(--c),0 4px 14px rgba(0,0,0,.35);z-index:3} .mg.bs .mg-tag.du::before{display:none} .mg.bs .mg-tag.du::after{content:"";position:absolute;left:50%;top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:#fff}
 .mg.bs .bs-zahl{position:absolute;left:0;top:0;font:900 22px Unbounded,Rubik,sans-serif;color:var(--c);text-shadow:0 2px 0 rgba(8,8,30,.8),0 0 10px rgba(8,8,30,.7);animation:bsZahl .9s ease-out both}
 @keyframes bsZahl{0%{opacity:0;margin-top:14px}20%{opacity:1;margin-top:-6px}100%{opacity:0;margin-top:-54px}}
 .mg.bs .mg-help{position:absolute;left:14px;bottom:14px;font-size:12px;color:#c9cdf0;background:rgba(10,10,38,.55);padding:8px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12)}
@@ -265,7 +268,7 @@ export class Basis {
       const face = s.face ?? Math.atan2(-s.x,-s.z); body.rotation.y = face; c.setSkin(m.skin); this.buehne.add(body);
       const ring = new THREE.Mesh(this.ringGeo, new THREE.MeshBasicMaterial({ color:new THREE.Color(m.color).multiplyScalar(2), transparent:true, opacity:0.9, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 })); ring.rotation.x = -Math.PI/2; ring.position.set(s.x,y+0.04,s.z); this.buehne.add(ring);
       const el = (t,c,x)=>{ const e = document.createElement(t); if(c) e.className = c; if(x!=null) e.textContent = x; return e; };
-      const tag = el('div','mg-tag'+(m.human!=null ? ' you' : ''),m.name); tag.style.setProperty('--c', m.color); this.hud.tags.append(tag);
+      const tag = el('div','mg-tag'+(m.human!=null ? ' you' : '')+(this.I.du && m.human===0 ? ' du' : ''),this.I.du && m.human===0 && !liste.some(q=>q.m.human===1) ? 'DU' : m.name); tag.style.setProperty('--c', m.color); this.hud.tags.append(tag);
       const chip = el('div','mg-chip'+(m.human===0 ? ' ich' : '')), pkt = el('b','',punkte); chip.style.setProperty('--c', m.color); chip.append(el('i'), el('span','',m.name), pkt); this.hud.chips.append(chip); if(this.runden<2 && !this.I.zaehlt) pkt.hidden = true;
       return { i, m, c, body, ring, tag, chip, pkt, punkte, siege, vorher, plus, platz, bot:!istMensch(m), pos:V(s.x,0,s.z), vel:V(), y, vy:0, am:true, luft:0, jB:0, face, alive:true, rausT:Infinity, faellt:false, geist:null, weg:0, stun:0, armT:0, armArt:0, schutz:0, von:null, vonT:0, tempoT:0, tempoK:1, moving:false, duck:0,
         inp:{ x:0, z:0 }, druck:false, druckB:false, stats:stats || { kicks:0, ...this.statistik() }, ai:{ t:rnd(0,0.2), x:0, z:0 } };
@@ -309,9 +312,9 @@ export class Basis {
   _hudBau(){
     for(const [id,css] of [['mg-css-bs',CSS],['mg-css-bs-'+this.I.id,this.I.css]]) if(css && !document.getElementById(id)){ const s = document.createElement('style'); s.id = id; s.textContent = css; document.head.append(s); }   // jedes Spiel bringt sein eigenes CSS mit
     const I = this.I, akt = I.tasten || {}, root = document.createElement('div'); root.className = 'mg bs '+I.id; root.style.setProperty('--a', I.akzent);
-    root.innerHTML = `<div class="bs-rand"></div><div class="mg-tags"></div><div class="mg-top"><div class="mg-title"></div><div class="mg-chips"></div><div class="mg-status"></div></div><div class="bs-uhr hidden"></div><div class="bs-feed"></div><div class="mg-banner hidden"></div><div class="bs-ziel hidden"></div><div class="bs-koennen"></div><div class="bs-extra"></div><div class="mg-help"></div>`;
+    root.innerHTML = `<div class="bs-rand"></div><div class="mg-tags"></div><div class="mg-top"><div class="mg-title"></div><div class="mg-chips"></div><div class="mg-status"></div></div><div class="bs-uhr hidden"></div><div class="bs-ende"></div><div class="bs-feed"></div><div class="mg-banner hidden"></div><div class="bs-ziel hidden"></div><div class="bs-koennen"></div><div class="bs-extra"></div><div class="mg-help"></div>`;
     const q = s=>root.querySelector(s); q('.mg-title').textContent = I.name; q('.mg-help').textContent = I.hilfe || ['Laufen: WASD', akt.d && `${akt.d}: Linksklick oder F`, akt.b && `${akt.b}: Rechtsklick oder E`, I.springen && 'Springen: Leertaste', akt.duck && `${akt.duck}: Shift`, 'Zoom: Mausrad'].filter(Boolean).join(' · ');
-    document.body.append(root); this.hud = { root, tags:q('.mg-tags'), chips:q('.mg-chips'), status:q('.mg-status'), banner:q('.mg-banner'), feed:q('.bs-feed'), ziel:q('.bs-ziel'), extra:q('.bs-extra'), koennen:q('.bs-koennen'), uhr:q('.bs-uhr'), rand:q('.bs-rand') }; this._koennen = {};
+    document.body.append(root); this.hud = { root, tags:q('.mg-tags'), chips:q('.mg-chips'), status:q('.mg-status'), banner:q('.mg-banner'), feed:q('.bs-feed'), ziel:q('.bs-ziel'), extra:q('.bs-extra'), koennen:q('.bs-koennen'), uhr:q('.bs-uhr'), ende:q('.bs-ende'), rand:q('.bs-rand') }; this._koennen = {};
     if(istTouch()) this._touchBau(root, akt); this.hudBau?.(this.hud);
   }
   _touchBau(root, akt){
@@ -327,6 +330,7 @@ export class Basis {
     b.classList.remove('hidden','pop'); void b.offsetWidth; b.classList.add('pop'); clearTimeout(this._bannerT); if(ms) this._bannerT = setTimeout(()=>b.classList.add('hidden'), ms);
   }
   feed(text, farbe){ const f = this.hud?.feed; if(!f) return; const d = document.createElement('div'); d.textContent = text; d.style.setProperty('--c', farbe); f.append(d); while(f.children.length>4) f.firstChild.remove(); setTimeout(()=>d.remove(), 5000); }
+  _endzahl(n){ const e = this.hud?.ende; if(!e || n<1 || n>5) return; e.textContent = n; e.style.setProperty('--c',n<=3 ? '#ff3a4a' : '#ffd23f'); e.style.color = n<=3 ? '#ffd9dc' : '#ffffff'; e.classList.remove('an'); void e.offsetWidth; e.classList.add('an'); }
   /** Kleine Zahl, die an einer Stelle der Welt aufsteigt */
   zahl(p, text, farbe='#ffd23f'){ if(!this.hud || !this._cam) return; _w.set(p.x,p.y||0,p.z).project(this._cam); if(_w.z>1 || Math.abs(_w.x)>1 || Math.abs(_w.y)>1) return; const d = document.createElement('div'); d.className = 'bs-zahl'; d.textContent = text; d.style.setProperty('--c', farbe); d.style.left = (_w.x+1)/2*innerWidth+'px'; d.style.top = (1-_w.y)/2*innerHeight+'px'; this.hud.tags.append(d); setTimeout(()=>d.remove(), 900); }
   /** Anzeige einer Fähigkeit unten in der Mitte: p 0…1 = bereit. text null entfernt sie */
@@ -335,7 +339,8 @@ export class Basis {
     if(!e){ e = this._koennen[id] = document.createElement('div'); e.append(document.createElement('kbd'), document.createElement('span')); H.koennen.append(e); }
     if((taste = tastenName(taste)) && e.firstChild.textContent!==taste){ e.firstChild.textContent = taste; } e.firstChild.hidden = !taste || istTouch(); if(e.lastChild.textContent!==text) e.lastChild.textContent = text; e.style.setProperty('--p', klemm(p,0,1).toFixed(3)); if(farbe) e.style.setProperty('--c', farbe); e.classList.toggle('voll', p>=1);
   }
-  uhr(rest, ganz){ const u = this.hud?.uhr; if(!u) return; u.classList.toggle('hidden', rest==null); if(rest==null) return; const s = String(Math.max(0,Math.ceil(rest))); if(u.textContent!==s){ u.textContent = s; if(rest<=5.01 && rest>0 && this.phase==='play') this.klang.tick(rest<=1 ? 1.5 : 1); } u.style.setProperty('--p', klemm(rest/ganz,0,1).toFixed(3)); u.classList.toggle('knapp', rest<=5); }
+  /** Uhr oben rechts. In den letzten fünf Sekunden einer Runde zählt zusätzlich eine große Zahl herunter (gross, ab 20 s Rundenlänge von selbst) */
+  uhr(rest, ganz, gross=ganz>=20){ const u = this.hud?.uhr; if(!u) return; u.classList.toggle('hidden', rest==null); if(rest==null) return; const s = String(Math.max(0,Math.ceil(rest))); if(u.textContent!==s){ u.textContent = s; if(rest<=5.01 && rest>0 && this.phase==='play'){ this.klang.tick(rest<=1 ? 1.5 : 1); if(gross) this._endzahl(+s); } } u.style.setProperty('--p', klemm(rest/ganz,0,1).toFixed(3)); u.classList.toggle('knapp', rest<=5); }
   rand(k, farbe){ const r = this.hud?.rand; if(!r) return; r.style.opacity = klemm(k,0,1).toFixed(2); if(farbe) r.style.setProperty('--rf', farbe); }
   /** Punktzahl auf dem Schild oben ändern */
   stand(p, n){ if(p.pkt.textContent===String(n)) return; p.pkt.textContent = n; p.pkt.classList.remove('plop'); void p.pkt.offsetWidth; p.pkt.classList.add('plop'); }
@@ -382,7 +387,7 @@ export class Basis {
     if(set===1 || solo){ if(k.has('ArrowLeft')) x--; if(k.has('ArrowRight')) x++; if(k.has('ArrowUp')) z--; if(k.has('ArrowDown')) z++; sprung = sprung || k.has('Enter') || k.has('NumpadEnter'); aktion = aktion || k.has('ShiftRight') || k.has('Numpad0'); extra = extra || k.has('Slash'); if(this.I.ducken && k.has('Slash')) duck = true; }
     // Gemeinsame Kamera für zwei Spieler an einem Gerät steht bei -z und schaut nach +z: Tasten umdrehen, damit D auch im Bild rechts ist
     if(!this._third() && (!this.kamera || this.I.zweiDreh) && (this.I.vorn ?? 1)>0){ x = -x; z = -z; }
-    let ziel = null; if(set===0 && this._third()){ const f = this._camFwd(), rx = -f.z, rz = f.x, a = -z*f.x+x*rx, b = -z*f.z+x*rz; x = a; z = b; if(!istTouch()) ziel = f; }
+    let ziel = null; if(set===0 && this._third()){ const f = this._camFwd(), rx = -f.z, rz = f.x, a = -z*f.x+x*rx, b = -z*f.z+x*rz; x = a; z = b; if(!istTouch() && !this.I.figurZielt) ziel = f; }
     const l = Math.hypot(x,z); if(l>1){ x/=l; z/=l; } return { x, z, aktion, sprung, extra, duck, ziel, wurf, hoch:G.hoch };
   }
 
@@ -466,7 +471,7 @@ export class Basis {
   }
   /** Kurz starr: keine Steuerung, Sterne um den Kopf. Danach einen Moment geschützt, damit mehrere Geister niemanden festhalten */
   _betaeube(o, b){
-    if(o.starrFrei>0 || !this.stoss(o,b.dx*2.4,b.dz*2.4,0,STARR)) return; o.starr = STARR; o.starrFrei = STARR+2; o.von = b.p; o.vonT = 3; this.emotes?.bot(o,2,0.4); this.zahl({ x:o.pos.x, y:o.y+2.9, z:o.pos.z },'Betäubt','#ffd23f');
+    if(o.starrFrei>0 || !this.stoss(o,b.dx*2.4,b.dz*2.4,0,STARR)) return; o.starr = STARR; o.starrFrei = STARR+4; o.von = b.p; o.vonT = 3; this.emotes?.bot(o,2,0.4); this.zahl({ x:o.pos.x, y:o.y+2.9, z:o.pos.z },'Betäubt','#ffd23f');
     if(b.p.m.human===0){ this.banner('Treffer!', o.m.name, 800); this.klang.gut(); } if(o.m.human!=null){ this.banner('Betäubt!', `von ${b.p.m.name}`, 900, '#ffd98a'); this.ruettel(0.5); }
   }
   /** Drei Sterne kreisen um den Kopf, solange jemand betäubt ist */
@@ -492,8 +497,13 @@ export class Basis {
       const hB = p.h>-1e8 ? p.h : null; p.ring.visible = hB!=null && !p.faellt; if(hB!=null) p.ring.position.set(p.pos.x, hB+0.04, p.pos.z); p.ring.scale.setScalar(klemm(1.05-(p.y-(hB||0))*0.12,0.5,1.05));
       if(v>this.I.tempo*1.55 && p.sicht!==false && Math.random()<dt*30) this.effekt.hauch({ x:p.pos.x, y:p.y+0.7, z:p.pos.z }, p.m.color, 1, { gross:0.75, v:0.4, hoch:0.3, leben:0.35, a:0.45 });
       if(this._sk===p && p.am && !p.eigenePose){ b.position.y += Math.abs(Math.sin(t*6.5))*0.42; const J = p.J; if(J) for(const n of ['ArmL','ArmR']) if(J[n]) J[n].rotation.x = -2.75+Math.sin(t*13+(n==='ArmR' ? 1 : 0))*0.28; }
-      this.figur?.(p, dt);
+      this.figur?.(p, dt); if(this.I.du && p.m.human===0) this._umrande(p);
     }
+  }
+  /** INFO.du: leuchtender Rand um die eigene Figur. Neu anlegen, sobald (oder falls anders) der Skin geladen ist */
+  _umrande(p){
+    let n = 0; if(!p.geist) p.c.root.children.forEach(o=>{ if(o.visible && !o.isMesh) n = o.id; }); if(p.umriss?.n===n) return;
+    p.umriss?.teile.forEach(o=>o.removeFromParent()); this._umrM ||= umrissMaterial('#ffffff'); this._umrM.uniforms.uF.value.set(p.m.color).multiplyScalar(1.7); p.umriss = { n, teile:n ? umranden(p.c.root,this._umrM) : [] };
   }
   _pose(p){
     let J = p.J; if(!J || !J.LegL || !J.LegL.parent){ J = p.J = {}; p.c.root.traverse(o=>{ if(/^(LegL|LegR|ArmL|ArmR|Spine|Head)$/.test(o.name) && !J[o.name]) J[o.name] = o; }); if(!J.LegL) return; }
@@ -506,7 +516,7 @@ export class Basis {
   _hudStep(){
     const H = this.hud; if(!H || !this._cam) return; const me = this._me(), hoch = innerHeight, breit = innerWidth;
     for(const p of this.players){ if((!p.alive && !p.geist) || this.podium){ p.tag.style.opacity = 0; continue; } const w = _w.set(p.body.position.x, p.body.position.y+(p.duckV>0.5 ? 1.9 : 2.7)*(p.gross||1), p.body.position.z), d = w.distanceTo(this._cam.position); w.project(this._cam);
-      p.tag.style.transform = `translate(${((w.x+1)/2*breit).toFixed(1)}px,${((1-w.y)/2*hoch).toFixed(1)}px) translate(-50%,-100%) scale(${klemm(13/d,0.62,1).toFixed(2)})`; p.tag.style.opacity = w.z>1 || this._ego===p || (p.geist && p.m.human===0) || this.namenAus ? 0 : p.geist ? 0.6 : 1; }
+      p.tag.style.transform = `translate(${((w.x+1)/2*breit).toFixed(1)}px,${((1-w.y)/2*hoch).toFixed(1)}px) translate(-50%,-100%) scale(${klemm(13/d,this.I.du && p.m.human===0 ? 0.85 : 0.62,1).toFixed(2)})`; p.tag.style.opacity = w.z>1 || this._ego===p || (p.geist && p.m.human===0) || this.namenAus ? 0 : p.geist ? 0.6 : 1; }
     H.ziel.classList.toggle('hidden', !((me?.geist || this.I.fadenkreuz && me?.alive) && this._third() && this.phase==='play') || istTouch());
     if(this.phase==='play'){ const s = this.statusText(me), warn = Array.isArray(s) && s[1]; this.status((this.runden>1 && !warn ? `Runde ${this.runde}/${this.runden} · ` : '')+(this.karte && !warn ? this.karte.name+' · ' : '')+(Array.isArray(s) ? s[0] : s), !!warn); } else if(this.phase==='end') this.status(this.runde<this.runden ? `Runde ${this.runde} vorbei` : 'Spiel vorbei');
   }

@@ -9,7 +9,7 @@ import { weltBau, Sammler } from './welt.js';
 import { mitPaaren, DF } from './duelle.js';
 
 export const INFO = {
-  id:'duell', name:'Neon-Duell', kategorie:'1 gegen 1', spieler:[2,8], ort:'Marskolonie', akzent:'#ffd23f', musik:'duell', runden:3, abstand:22, bis:4, zeit:80,
+  id:'duell', name:'Neon-Duell', kategorie:'1 gegen 1', spieler:[2,8], ort:'Marskolonie', akzent:'#ffd23f', musik:'duell', runden:3, abstand:22, bis:4, zeit:40,
   regeln:'Warte auf den grünen Pfeil und drück ihn schneller als dein Gegner. Rot ist eine Falle!',
   handy:{ stick:false, t:[] }, springen:false, geist:null, stupsen:false, freieMaus:true, tod:-1e9, keinFall:true, flug:{ r:26, h:8, blick:2 },
   hilfe:'WASD: den grünen Pfeil drücken · Bei Rot nichts tun', rundenText:'Jede Runde ein neuer Gegner und mehr Fallen.', eigeneTasten:[['WASD','Pfeil drücken'],['Pfeile','Spieler 2']],
