@@ -162,6 +162,8 @@ export const MINISPIELE = [
     lade:()=>import('./maulwurf.js').then(m=>m.MoleHunt), ausblenden:g=>[kulisse(g)] },
   { id:'fallschirm', name:'Zielspringen', min:2, max:8,
     lade:()=>import('./fallschirm.js').then(m=>m.SkyDrop), ausblenden:g=>[kulisse(g)] },
+  { id:'schiessbude', name:'Schießbude', min:2, max:8,
+    lade:()=>import('./schiessbude.js').then(m=>m.ShootingGallery), ausblenden:g=>[kulisse(g)] },
 ];
 /** Gruppen der Spielauswahl, sortiert wie in Jans Liste. Was in keiner Teamgruppe steht, ist „Alle gegen alle“. */
 const TEAMGROESSE = {

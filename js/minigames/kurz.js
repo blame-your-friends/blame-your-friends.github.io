@@ -71,6 +71,7 @@ export const KURZ = {
   lianen:{ ziel:'Schwing dich von Liane zu Liane ins Ziel!', tipps:[['🟢','Im grünen Bogen loslassen'],['🐍','Schlangen rutschen weg'],['🐊','Ins Wasser kostet Zeit']], tasten:[['LEER','Loslassen']] },
   maulwurf:{ ziel:'Hau die Maulwürfe, bevor sie verschwinden!', tipps:[['⛑️','Mit Helm: zweimal hauen'],['💣','Finger weg von der Bombe'],['🔨','Mitspieler platt klopfen']], tasten:[LAUF,['LMB','Hammer'],SPRUNG] },
   fallschirm:{ ziel:'Durch die Ringe, dann mitten ins Ziel!', tipps:[['⭕','Ringe geben Punkte'],['🪂','Spät ziehen: Mutpunkte'],['🎯','Die Mitte bringt zehn']], tasten:[['WASD','Steuern'],['LEER','Schirm']] },
+  schiessbude:{ ziel:'Triff die Figuren vor den anderen!', tipps:[['🦆','Klein und schnell zählt mehr'],['⭐','Goldstern gibt acht'],['🐱','Katzen kosten Punkte']], tasten:[['MAUS','Zielen'],['LMB','Schießen']] },
   volleyball:{ ziel:'Der Ball darf nicht in euren Sand!', tipps:[['🟡','Lauf in den Ring'],['🤝','Höchstens drei Kontakte'],['🔥','Springen und schmettern']], tasten:[LAUF,['LMB','Schlagen'],SPRUNG] },
   voelkerball:{ ziel:'Werft alle Gegner ab!', tipps:[['🏐','Drüberlaufen: aufheben'],['🧤','Rechtzeitig klicken: fangen'],['💚','Fangen holt einen zurück'],['❤️','Zwei Leben']], tasten:[LAUF,['LMB','Werfen, fangen'],SPRUNG] },
   erobern:{ ziel:'Färbt mehr Boden als das andere Team!', tipps:[['👣','Laufen färbt'],['💣','Länger halten, weiter werfen']], tasten:[LAUF,['LMB','Bombe halten']] },
