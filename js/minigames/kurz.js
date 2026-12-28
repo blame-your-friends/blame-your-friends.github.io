@@ -73,6 +73,7 @@ export const KURZ = {
   fallschirm:{ ziel:'Durch die Ringe, dann mitten ins Ziel!', tipps:[['⭕','Ringe geben Punkte'],['🪂','Spät ziehen: Mutpunkte'],['🎯','Die Mitte bringt zehn']], tasten:[['WASD','Steuern'],['LEER','Schirm']] },
   schiessbude:{ ziel:'Triff die Figuren vor den anderen!', tipps:[['🦆','Klein und schnell zählt mehr'],['⭐','Goldstern gibt acht'],['🐱','Katzen kosten Punkte']], tasten:[['MAUS','Zielen'],['LMB','Schießen']] },
   pakete:{ ziel:'Sortier die Pakete schneller als alle!', tipps:[['🔀','Die Klappen tauschen Plätze'],['💣','Bombe? Mit S wegwerfen'],['🔥','Zehn am Stück: Bombe schicken']], tasten:[['A W D','Klappe wählen'],['S','Bombe weg']] },
+  trampolin:{ ziel:'Spring hoch und schnapp dir die Sterne!', tipps:[['⏱️','Leertaste genau beim Aufkommen'],['⭐','Oben zählen sie fünf'],['🦶','Auf Köpfe springen gibt Schwung']], tasten:[['WASD','Lenken'],['LEER','Höher']] },
   volleyball:{ ziel:'Der Ball darf nicht in euren Sand!', tipps:[['🟡','Lauf in den Ring'],['🤝','Höchstens drei Kontakte'],['🔥','Springen und schmettern']], tasten:[LAUF,['LMB','Schlagen'],SPRUNG] },
   voelkerball:{ ziel:'Werft alle Gegner ab!', tipps:[['🏐','Drüberlaufen: aufheben'],['🧤','Rechtzeitig klicken: fangen'],['💚','Fangen holt einen zurück'],['❤️','Zwei Leben']], tasten:[LAUF,['LMB','Werfen, fangen'],SPRUNG] },
   erobern:{ ziel:'Färbt mehr Boden als das andere Team!', tipps:[['👣','Laufen färbt'],['💣','Länger halten, weiter werfen']], tasten:[LAUF,['LMB','Bombe halten']] },

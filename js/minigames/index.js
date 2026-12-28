@@ -166,6 +166,8 @@ export const MINISPIELE = [
     lade:()=>import('./schiessbude.js').then(m=>m.ShootingGallery), ausblenden:g=>[kulisse(g)] },
   { id:'pakete', name:'Paketchaos', min:2, max:8,
     lade:()=>import('./pakete.js').then(m=>m.ParcelRush), ausblenden:g=>[kulisse(g)] },
+  { id:'trampolin', name:'Sternenhüpfer', min:2, max:8,
+    lade:()=>import('./trampolin.js').then(m=>m.StarBounce), ausblenden:g=>[kulisse(g)] },
 ];
 /** Gruppen der Spielauswahl, sortiert wie in Jans Liste. Was in keiner Teamgruppe steht, ist „Alle gegen alle“. */
 const TEAMGROESSE = {

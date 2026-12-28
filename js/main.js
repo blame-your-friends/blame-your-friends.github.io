@@ -833,7 +833,7 @@ function waehleMinispiel(id){
 }
 // ----- „Neu“ steht an neuen Spielen, bis man sie auf diesem Gerät einmal gespielt hat -----
 let gespielt = {}; try{ const p = JSON.parse(localStorage.getItem('skynest-pokale')||'{}'); if(p && typeof p==='object') gespielt = p; }catch(e){}
-const NEUE_SPIELE = new Set(['pakete','schiessbude','fallschirm','maulwurf','lianen','schatz','eisstock','gier','maler','klotzregen','wirbel','minigolf','kueken','schneeball','jetpack','tauchen','angeln','abfahrt','korb','schafe','voll','tuch','rohre','seeschlacht','greifer','schwerter','labyrinth','fahne','viergewinnt','volleyball','voelkerball']);
+const NEUE_SPIELE = new Set(['trampolin','pakete','schiessbude','fallschirm','maulwurf','lianen','schatz','eisstock','gier','maler','klotzregen','wirbel','minigolf','kueken','schneeball','jetpack','tauchen','angeln','abfahrt','korb','schafe','voll','tuch','rohre','seeschlacht','greifer','schwerter','labyrinth','fahne','viergewinnt','volleyball','voelkerball']);
 function merkeGespielt(id){ if(gespielt[id]) return; gespielt[id] = 1; try{ localStorage.setItem('skynest-pokale', JSON.stringify(gespielt)); }catch(e){} }
 const spielKnoepfe = ()=>$('minispielGrid').querySelectorAll('[data-spiel]');
 function zeigeNeu(){ for(const b of spielKnoepfe()) b.querySelector('.abzeichen').classList.toggle('hidden', !!gespielt[b.dataset.spiel] || !NEUE_SPIELE.has(b.dataset.spiel)); }
