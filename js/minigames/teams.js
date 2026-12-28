@@ -13,7 +13,8 @@ export const TEAM = [ { name:'Team Türkis', kurz:'Türkis', f:'#2fd8ff', d:'#0e
 const CSS = `body .mg.bs.zt .mg-banner{top:39%!important}
 .mg.bs .tm{display:flex;align-items:center;justify-content:center;gap:10px;font-family:Unbounded,Rubik,sans-serif;font-weight:900}
 .mg.bs .tm div{display:flex;align-items:center;gap:10px;padding:5px 16px;border-radius:14px;background:color-mix(in srgb,var(--c) 32%,rgba(10,10,38,.86));border:2px solid var(--c);font-size:14px} .mg.bs .tm div.wir{box-shadow:0 0 18px var(--c)} .mg.bs .tm b{font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums} .mg.bs .tm i{font-style:normal;opacity:.7;font-size:14px}
-.mg.bs .tm b.plop{animation:bsPlop .3s} @media(max-width:700px){.mg.bs .tm div{font-size:11px;padding:3px 9px} .mg.bs .tm b{font-size:19px}}`;
+.mg.bs .tm b.plop{animation:bsPlop .3s} @media (max-height:520px) and (orientation:landscape){.mg.bs.zt .mg-top{flex-flow:row wrap;justify-content:center} .mg.bs.zt .mg-title,.mg.bs.zt .mg-chips{flex-basis:100%;text-align:center} .mg.bs .tm{gap:6px} .mg.bs .tm div{font-size:11px;padding:2px 9px;gap:6px;border-radius:10px} .mg.bs .tm b{font-size:16px} .mg.bs .tm i{display:none}}
+@media(max-width:700px){.mg.bs .tm div{font-size:11px;padding:3px 9px} .mg.bs .tm b{font-size:19px}}`;
 
 export const mitTeams = B => class extends B {
   constructor(o, info){ super(o, { modus:'Zwei Teams', kopfgeld:false, ausscheiden:false, finale:false, siegerkamera:false, ...info, css:CSS+(info.css || '') }); }
@@ -47,7 +48,7 @@ export const mitTeams = B => class extends B {
 };
 /** Große Rollenkarte unten links: Was ist meine Aufgabe, welche Taste */
 export function rollenKarte(hud, titel, tasten, farbe){
-  let e = hud.root.querySelector('.rk'); if(!titel){ e?.remove(); return; } if(!e){ e = document.createElement('div'); e.className = 'rk'; e.append(document.createElement('b'),document.createElement('span')); e.style.cssText = (document.documentElement.classList.contains('hy') || matchMedia('(pointer:coarse)').matches ? 'width:max-content;max-width:88vw;text-align:center;bottom:172px;' : 'bottom:20px;')+'position:absolute;left:50%;transform:translateX(-50%);display:grid;gap:3px;justify-items:center;padding:10px 26px;border-radius:18px;background:rgba(10,10,38,.82);border:2px solid var(--c)'; e.firstChild.style.cssText = 'font:900 21px Unbounded,Rubik,sans-serif'; e.lastChild.style.cssText = 'font-size:15px;font-weight:700;opacity:.92'; hud.root.append(e); }
+  let e = hud.root.querySelector('.rk'); if(!titel){ e?.remove(); return; } if(!e){ e = document.createElement('div'); e.className = 'rk'; e.append(document.createElement('b'),document.createElement('span')); e.style.cssText = (matchMedia('(max-height:520px) and (orientation:landscape)').matches ? 'zoom:.7;bottom:14px;' : document.documentElement.classList.contains('hy') || matchMedia('(pointer:coarse)').matches ? 'width:max-content;max-width:88vw;text-align:center;bottom:172px;' : 'bottom:20px;')+'position:absolute;left:50%;transform:translateX(-50%);display:grid;gap:3px;justify-items:center;padding:10px 26px;border-radius:18px;background:rgba(10,10,38,.82);border:2px solid var(--c)'; e.firstChild.style.cssText = 'font:900 21px Unbounded,Rubik,sans-serif'; e.lastChild.style.cssText = 'font-size:15px;font-weight:700;opacity:.92'; hud.root.append(e); }
   e.style.setProperty('--c',farbe); if(e.firstChild.textContent!==titel) e.firstChild.textContent = titel; if(e.lastChild.textContent!==tasten) e.lastChild.textContent = tasten;
 }
 /** Farbiges Leibchen: ein Band in Teamfarbe um den Bauch, damit man Freund und Gegner sofort erkennt */

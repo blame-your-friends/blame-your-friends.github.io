@@ -32,7 +32,7 @@ export class DodgeBall extends mitTeams(Basis) {
   aufbau(n){ for(const b of this.B) b.o?.removeFromParent(); this.B = []; const m = n<4 ? 2 : n<7 ? 3 : 4; for(let i=0;i<m;i++) this._ball(0,(i-(m-1)/2)*2.6); this.mehr = 30; }
   _ball(x, z){ const o = new THREE.Group(), k = new THREE.Mesh(this.bG,this.bM[2]), r = new THREE.Mesh(this.bR,stoff('#ff7a4a')); k.castShadow = true; o.add(k,r); this.buehne.add(o); this.B.push({ x, y:RB, z, vx:0, vy:0, vz:0, p:null, von:null, scharf:false, o, k }); }
   teamPlatz(t, k, von){ const s = t ? 1 : -1; return { x:s*(5+k%2*3), z:(k-(von-1)/2)*Math.min(3.6,10/von), y:0, face:-s*Math.PI/2 }; }
-  teamBereit(){ for(const p of this.players){ Object.assign(p,{ ball:null, draus:false, cd:0, fang:0, fcd:0, wurf:0, leben:p.nr===0 ? 2+Math.max(0,this.groesse[1-p.team]-this.groesse[p.team]) : 2, schutz:0 }); leibchen(p); this._zeig(p); } this._feldZahl(); }
+  teamBereit(){ for(const p of this.players){ Object.assign(p,{ ball:null, draus:false, cd:0, fang:0, fcd:0, wurf:0, leben:(this.players.length>6 ? 2 : 3)+(p.nr===0 ? Math.max(0,this.groesse[1-p.team]-this.groesse[p.team]) : 0), schutz:0 }); leibchen(p); this._zeig(p); } this._feldZahl(); }
   _zeig(p){ this.stand(p,p.draus ? 'draußen' : p.leben>1 ? '♥'.repeat(p.leben) : '♥'); }
   _feldZahl(){ for(const t of [0,1]) this.teamStand(t,this.team(t).filter(p=>!p.draus).length); }
   boden(){ return 0; }

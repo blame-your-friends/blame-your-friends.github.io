@@ -1,7 +1,7 @@
 // Minispiel „Sternenhüpfer“ (alle gegen alle, 2–8 Spieler, Idee von Claude): Alle springen auf demselben Riesentrampolin. Wer genau beim Aufkommen die Leertaste drückt, fliegt jedes Mal höher.
 // Oben hängen die guten Sterne. Wer einem anderen auf den Kopf springt, holt Schwung und drückt ihn nach unten.
 import * as THREE from 'three';
-import { Basis, klemm, hyp, rundGrenze } from './basis.js';
+import { Basis, klemm, hyp, rundGrenze, istTouch } from './basis.js';
 import { rnd, TAU, neon, teil, fuege, mat4 } from './kulisse.js';
 import { weltBau, kacheln, Sammler } from './welt.js';
 
@@ -50,7 +50,7 @@ export class StarBounce extends Basis {
   }
   rundenPunkte(p){ return p.n ? this.players.filter(o=>o!==p && o.n<p.n).length : 0; }
   rundeText(w){ return [w.length===1 ? w[0].m.name : w.length ? 'Gleichstand' : 'Keine Sterne', w.length ? `${w[0].n} Punkte` : 'Alles hängt noch oben']; }
-  statusText(me){ return !me ? '' : me.kr>=KMAX ? ['Maximaler Schwung!',true] : me.kr ? `Schwung ${me.kr} von ${KMAX}` : 'Leertaste genau beim Aufkommen!'; }
+  statusText(me){ return !me ? '' : me.kr>=KMAX ? ['Maximaler Schwung!',true] : me.kr ? `Schwung ${me.kr} von ${KMAX}` : istTouch() ? 'Sprung genau beim Aufkommen!' : 'Leertaste genau beim Aufkommen!'; }
   spannung(){ return klemm(this.spiel/ZEIT,0,1); }
   _rest(p){ return (p.vy+Math.sqrt(Math.max(0,p.vy*p.vy+2*G*Math.max(0,p.y))))/G; }
   // ----- Bots -----

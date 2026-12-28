@@ -145,8 +145,8 @@ export function geistTasten(keys, set=0, zwei=false){
   if(set===1) return { hoch:(an('Enter','NumpadEnter') ? 1 : 0)-(an('ShiftRight') ? 1 : 0), aktion:an('Slash','Numpad0') };
   return { hoch:(an('Space') || !zwei && an('Enter','NumpadEnter') ? 1 : 0)-(an('ShiftLeft') || !zwei && an('ShiftRight') ? 1 : 0), aktion:an('KeyF') };
 }
-export const geistFlugText = (set=0)=>set===1 ? 'Enter hoch, Shift rechts runter' : 'Leertaste hoch, Shift runter';
-export const geistAktionText = (set=0)=>set===1 ? 'Minus-Taste' : 'Linksklick';
+export const geistFlugText = (set=0)=>set===1 ? 'Enter hoch, Shift rechts runter' : istTouch() ? 'Flieg mit dem Stick' : 'Leertaste hoch, Shift runter';
+export const geistAktionText = (set=0)=>set===1 ? 'Minus-Taste' : istTouch() ? 'Großer Knopf' : 'Linksklick';
 
 // ---------- Emotes (A1) ----------
 export const EMOTES = ['😂','👋','😱','😎'];

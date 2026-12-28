@@ -187,6 +187,8 @@ body .mg.bs .mg-banner.karte small{display:table;margin:14px auto 0;padding:11px
 .mg.bs .mg-btn.b0{right:20px;bottom:20px;width:98px;height:98px} .mg.bs .mg-btn.b1{right:128px;bottom:26px} .mg.bs .mg-btn.b2{right:36px;bottom:130px}
 @media (max-width:700px){ .mg.bs .mg-top{top:70px;width:96vw} .mg.bs .mg-chip{font-size:11px;padding:3px 8px} .mg.bs .mg-help{display:none} .mg.bs .bs-feed{top:190px} .mg.bs .bs-uhr{top:70px;right:8px;width:56px;height:56px;font-size:18px} .mg.bs .bs-koennen{bottom:240px} }
 @media (pointer:coarse),(max-width:1500px){ .mg.bs .mg-help{display:none} }
+/* Handy quer: wenig Höhe, darum alles oben in flache Zeilen */
+@media (max-height:520px) and (orientation:landscape){ .mg.bs .mg-top{top:6px;gap:4px 8px;width:calc(100vw - 160px)} .mg.bs .mg-title{font-size:16px} .mg.bs .mg-chips{flex-wrap:nowrap;gap:4px} .mg.bs .mg-chip{font-size:10px;padding:2px 6px;gap:4px;white-space:nowrap} .mg.bs .mg-chip i{width:7px;height:7px} .mg.bs .mg-chip b{min-width:15px;padding:0 3px} .mg.bs .mg-status{font-size:12px;padding:3px 11px} .mg.bs .bs-uhr{top:6px;right:12px;width:54px;height:54px;font-size:18px} .mg.bs .bs-feed{top:52px;gap:3px} .mg.bs .bs-feed div{font-size:11px;padding:3px 8px} .mg.bs .bs-feed div:nth-last-child(n+4){display:none} .mg.bs .mg-banner{font-size:34px} .mg.bs .mg-tag{font-size:10px;padding:1px 6px} .mg.bs .mg-btn.b2{right:226px;bottom:26px} .mg.bs .bs-koennen{bottom:12px} .mg.bs .bs-koennen div{min-height:32px;font-size:12px} }
 @media (prefers-reduced-motion:reduce){ .mg.bs *{animation-duration:.01s!important} .mg.bs .bs-feed div{animation:none!important} }
 `;
 const _p = V(), _w = V(), _d = V();
