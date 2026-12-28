@@ -26,16 +26,16 @@ import { glas } from './karte/umgebung.js';
 const V = (x,y,z)=>new THREE.Vector3(x,y,z);
 const $ = id=>document.getElementById(id);
 
-// Sprecher-Zeilen (ElevenLabs, Stimme „Charlie“) mit gemessener Länge in Sekunden
+// Sprecher-Zeilen: Jans eigene Stimme auf Englisch wie in den Kurzvideos, dur ist die gemessene Länge in Sekunden, text der deutsche Untertitel
 const LINES = {
-  willkommen:  { file:'01_willkommen',  dur:1.95,text:'Willkommen bei Blame Your Friends!' },
-  kuppel:      { file:'02_kuppel',      dur:7.5, text:'Hier, unter der riesigen Glaskuppel, liegt euer Spielbrett. Vier Welten, getrennt von Flüssen und verbunden durch Brücken.' },
-  western:     { file:'03_western',     dur:6.2, text:'Im Goldgräber-Canyon herrscht Wildwest-Stimmung: Staub, Kakteen und jede Menge Gold.' },
-  grusel:      { file:'04_grusel',      dur:4.6, text:'Im Gruselwald knarzen die Bäume. Und im alten Spukhaus brennt noch Licht.' },
-  lullaby:     { file:'05_lullaby',     dur:4.7, text:'Im Lullaby Valley ist alles weich und verträumt. Aber schlaft bloß nicht ein!' },
-  vulkan:      { file:'06_vulkan',      dur:3.9, text:'Und am Feuerberg brodelt der Vulkan. Hier wird es richtig heiß!' },
-  drehscheibe: { file:'07_drehscheibe', dur:4.4, text:'In der Mitte dreht sich die große Drehscheibe. Sie verbindet alle vier Welten.' },
-  start:       { file:'08_start',       dur:5.4, text:'In jeder Ecke warten zwei Startplätze. Alle Spieler auf ihre Positionen. Macht euch bereit!' },
+  willkommen:  { file:'01_willkommen',  dur:1.7, text:'Willkommen bei Blame Your Friends!' },
+  kuppel:      { file:'02_kuppel',      dur:3.35, text:'Unter dieser riesigen Glaskuppel warten vier verrückte Welten auf euch!' },
+  western:     { file:'03_western',     dur:4.05, text:'Erster Halt: der Wilde Westen! Gold, Staub und eine alte Dampflok!' },
+  grusel:      { file:'04_grusel',      dur:3.9, text:'Weiter in den Gruselwald! In dem alten Haus ist noch jemand zu Hause …' },
+  lullaby:     { file:'05_lullaby',     dur:4.3, text:'Dann das Lullaby Valley! So weich, so verträumt. Schlaft bloß nicht ein!' },
+  vulkan:      { file:'06_vulkan',      dur:3.6, text:'Und jetzt kommt der Vulkan! Vorsicht, hier wird es richtig heiß!' },
+  drehscheibe: { file:'07_drehscheibe', dur:4.5, text:'Genau in der Mitte: der Himmelskompass! Er verbindet alle vier Welten.' },
+  start:       { file:'08_start',       dur:5.1, text:'Zwei bis acht Spieler, und nur einer kann gewinnen! Und wenn du verlierst? Gib einfach deinen Freunden die Schuld!' },
 };
 
 /** Startplatz für einen Party-Platz: Spieler 1–4 je ein Gebiet, Spieler 5–8 daneben. */
@@ -148,7 +148,7 @@ export class Game {
     ev(-.4, ()=>{ this.music?.duck(0); }); ev(0, ton('anlauf'));
     ev(ZEIT.tor, ()=>{ ton('los')(); this._ruck = 1; this._titel(); });
     say(ZEIT.tor+.35, 'willkommen', null, null);
-    say(ZEIT.tor+2.5, 'kuppel', 'Die Glaskuppel', null);
+    say(ZEIT.tor+3, 'kuppel', 'Die Glaskuppel', null);
     ev(ZEIT.sturz, ton('sturz')); ev(ZEIT.rein, ()=>{ this._ruck = .8; }); ev(ZEIT.ende+1, ()=>this.music?.duck(.3));
     // 2) Rundflug: jede Welt erst ganz von oben, dann tief am Wahrzeichen vorbei
     let t = ZEIT.ende-.1;
@@ -159,7 +159,7 @@ export class Game {
       vulkan:  { von:[7,28,-13],   bis:[61,13,-28],  blick:[36,3,-37],   blick2:[35,10,-55] },
     };
     [['western',0],['lullaby',1],['grusel',2],['vulkan',3]].forEach(([id,ai])=>{
-      const A = AREAS[ai], F = flug[id], dur = Math.max(5.4, LINES[id].dur + 1.2);
+      const A = AREAS[ai], F = flug[id], dur = Math.max(4.7, LINES[id].dur + .8);
       const neige = ai%2 ? .09 : -.09;
       key(t+0.9, V(...F.von), V(...F.blick), neige, 60);
       say(t+0.7, id, A.name, null);
@@ -173,14 +173,14 @@ export class Game {
     const hubLook = V(0,3.6,0);
     key(t+0.6, V(16,9.5,-11), hubLook);
     say(t+0.4, 'drehscheibe', 'Der Himmelskompass', null);
-    key(t+6.2, V(12.5,9.5,16), hubLook);
-    t += 7.4;
+    key(t+5.4, V(12.5,9.5,16), hubLook);
+    t += 6.3;
     // 4) Übersicht – alle erscheinen an ihren Startplätzen
     key(t+1.8, V(3,80,84), V(0,0,6));
     say(t+0.4, 'start', 'Startplätze', null);
     const order2 = [...this.chars].sort((a,b)=>a.m.slot-b.m.slot);
     order2.forEach((ch,i)=>ev(t+1.6+i*0.45, ()=>this._spawn(ch)));
-    const tEnd = t + 1.6 + order2.length*0.45 + 2.2;
+    const tEnd = t + Math.max(1.6 + order2.length*0.45 + 2.2, .4 + LINES.start.dur + .7);   // nie mitten im letzten Satz enden
     key(tEnd, V(-3,76,82), V(0,0,6));
     ev(tEnd, ()=>this._endIntro());
     this.keys = keys; this.events = events.sort((a,b)=>a.t-b.t); this.evIdx = 0; this.tEnd = tEnd; this.t = -.9; this._ruck = 0; glas.da.value = 1;

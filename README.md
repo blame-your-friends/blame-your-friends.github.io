@@ -36,7 +36,7 @@ Die Seite muss über einen kleinen Webserver laufen (ES-Module gehen nicht per D
 - `js/minigames/index.js` – Liste aller Minispiele (`MINISPIELE`) und der Starter, der sie lädt und wieder aufräumt
 - `js/minigames/*.js` – die elf Minispiele, dazu `common.js` (Intro, Podest), `musik.js` (Begleitmusik), `tafel.js` (Punktestand), `neu.js`, `menu.js`, `kamera.js`
 - `bilder/minispiele/` – Vorschaubilder für die Auswahl
-- `audio/intro/` – Sprecher-Zeilen fürs Intro (ElevenLabs, Stimme „Charlie“, Modell multilingual v2)
+- `audio/intro/` – Sprecher-Zeilen fürs Intro (Jans eigene Stimme, Englisch, Untertitel deutsch)
 - `skins/` – die 16 Neustadt-Figuren als GLB, `skins/thumbs/` die Vorschaubilder für den Skins-Tab
 
 ## Multiplayer
