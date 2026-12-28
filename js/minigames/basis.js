@@ -260,6 +260,11 @@ export class Basis {
       onCount:n=>{ this._zaehl = n; if(n===0) this._los(); } }).catch(()=>{});
   }
   _los(){ this.phase = 'play'; this.phaseT = 0; const M = this.mouse; M.down = M.klick = M.rklick = false; this._titelT = setTimeout(()=>this.hud?.root.classList.add('los'), 2500); const K = this.koenig; if(K && this.I.kopfgeld!==false && this.I.ausscheiden!==false) this.feed(`Kopfgeld: +1 Punkt, wer ${K.m.name} rauswirft`, '#ffd23f'); this.los?.(); announceOne(['Los geht’s!','Und los!']); }
+  /** Was ein Spiel für jede Figur auf die Bühne stellt (p.pult, p.netzO, …), gehört zur Figur und geht mit ihr. Sonst bliebe es aus der Vorrunde als Geist stehen */
+  _mitbringsel(){
+    const eigen = new Set(); for(const v of Object.values(this)) if(v?.isObject3D) eigen.add(v); else if(Array.isArray(v)) for(const x of v) if(x?.isObject3D) eigen.add(x);
+    const weg = v=>{ if(v?.isObject3D && (v.parent===this.buehne || eigen.has(v.parent) && v.parent.parent===this.buehne) && !eigen.has(v)) v.removeFromParent(); }; for(const p of this.players) for(const v of Object.values(p)) if(Array.isArray(v)) v.forEach(weg); else weg(v);
+  }
   _aufstellen(liste){
     const n = liste.length; Object.assign(this, { spiel:0, shake:0, tafel:null, gewertet:false, finale:false, _ende:false, dreh:rnd(0,TAU) }); this.players = []; this.hud.tags.replaceChildren(); this.hud.chips.replaceChildren(); this.anzahl = n;
     this.aufbau(n);
@@ -281,6 +286,7 @@ export class Basis {
   _kroenen(){ fuehrerKrone(this); }
   _raeumen(){
     this.tafel?.remove(); this.tafel = null; this.hud?.root.classList.remove('tafel'); if(this.nx) this.nx.style.display = '';
+    this._mitbringsel();
     this.players.forEach(p=>{ p.body.removeFromParent(); p.ring.removeFromParent(); p.sterne?.removeFromParent(); p.ring.material.dispose(); p.geist?.mats.forEach(m=>m.dispose()); }); this.players = []; this.bomben.forEach(b=>b.o.removeFromParent()); this.bomben = []; this.effekt.leer(); this.aufraeumen?.();
   }
   _werten(){
