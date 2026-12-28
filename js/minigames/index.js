@@ -168,6 +168,8 @@ export const MINISPIELE = [
     lade:()=>import('./pakete.js').then(m=>m.ParcelRush), ausblenden:g=>[kulisse(g)] },
   { id:'trampolin', name:'Sternenhüpfer', min:2, max:8,
     lade:()=>import('./trampolin.js').then(m=>m.StarBounce), ausblenden:g=>[kulisse(g)] },
+  { id:'kabel', name:'Kabelsalat', min:2, max:8,
+    lade:()=>import('./kabel.js').then(m=>m.WireCutters), ausblenden:g=>[kulisse(g)] },
 ];
 /** Gruppen der Spielauswahl, sortiert wie in Jans Liste. Was in keiner Teamgruppe steht, ist „Alle gegen alle“. */
 const TEAMGROESSE = {
