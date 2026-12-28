@@ -13,7 +13,7 @@ export const INFO = {
   hilfe:'Linksklick ins Tor: Schießen oder Hechten', rundenText:'Jede Runde ein neuer Gegner.', eigeneTasten:[['Linksklick','Schießen und Hechten'],['WASD + Leertaste','Zielen und los'],['Pfeile + Enter','Spieler 2']],
   anleitung:[ { title:'Schießen', text:'Klick ins Tor, wenn der Kreis klein ist. Dann geht der Ball genau dorthin.' }, { title:'Halten', text:'Sobald der Ball fliegt, klick dorthin, wo er ankommt.' }, { title:'Sieg', text:'Jeder schießt viermal. Steht es dann gleich, geht es Schuss um Schuss weiter.' } ],
 };
-const TZ = -7, HW = 3.6, HT = 2.75, BZ = 4, BR = 0.27, SCH = 3, LAUF = 0.42, FLUG = 0.95, ZIELZEIT = 5, HT0 = 11;
+const TZ = -7, HW = 3.6, HT = 2.75, BZ = 4, BR = 0.27, SCH = 2, LAUF = 0.42, FLUG = 0.95, ZIELZEIT = 5, HT0 = 11;
 
 export class PenaltyDuel extends mitPaaren(Schiene) {
   constructor(o){ super(o, INFO); this.R = 16; this.weiterDanach = true; this._welt(); }
@@ -68,7 +68,7 @@ export class PenaltyDuel extends mitPaaren(Schiene) {
     else { q.aus = 'vorbei'; q.v = [x*1.1,2,-11]; if(A.p) A.p.stats.daneben++; this.zahl({ x:o.x, y:Math.min(y+0.6,4), z:TZ },'Vorbei!','#ffffff'); if(mein) this.klang.rausch(0.4,{ vol:0.12, f:900, bis:300 }); }
     q.pkt[A.seite].push(q.aus==='tor');
   }
-  _weiter(q){ const [a,b] = q.sch, [x,y] = q.s, ra = Math.max(0,SCH-a), rb = Math.max(0,SCH-b); if(x>y+rb && (a===b || a<=SCH && b<=SCH)) return this._zu(q,0); if(y>x+ra && (a===b || a<=SCH && b<=SCH)) return this._zu(q,1); if(a===b && a>=SCH && x!==y) return this._zu(q,x>y ? 0 : 1); q.nr++; this._stell(q); }
+  _weiter(q){ const [a,b] = q.sch, [x,y] = q.s, ra = Math.max(0,SCH-a), rb = Math.max(0,SCH-b); if(x>y+rb && (a===b || a<=SCH && b<=SCH)) return this._zu(q,0); if(y>x+ra && (a===b || a<=SCH && b<=SCH)) return this._zu(q,1); if(a===b && a>=SCH && x!==y) return this._zu(q,x>y ? 0 : 1); if(a===b && a>=SCH+2){ this.feed('Unentschieden, das Los entscheidet','#ffd23f'); return this._zu(q,rnd(0,1)<0.5 ? 0 : 1); } q.nr++; this._stell(q); }
   // ----- Figuren -----
   _roh(p){ const k = this.keys, zw = this.zweiMenschen(), h = p.m.human, an = (a,b)=>h===1 ? k.has(b) : k.has(a) || !zw && k.has(b); return { x:(an('KeyD','ArrowRight') ? 1 : 0)-(an('KeyA','ArrowLeft') ? 1 : 0), y:(an('KeyW','ArrowUp') ? 1 : 0)-(an('KeyS','ArrowDown') ? 1 : 0) }; }
   zug(p, dt){

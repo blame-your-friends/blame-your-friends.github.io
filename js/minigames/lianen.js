@@ -12,7 +12,7 @@ export const INFO = {
   hilfe:'Leertaste oder Linksklick: Loslassen', rundenText:'Wer ist zuerst drüben?', eigeneTasten:[['Leertaste / Linksklick','Loslassen'],['Enter','Spieler 2']],
   anleitung:[ { title:'Loslassen', text:'Lass im grünen Bogen los, dann fliegst du bis zur nächsten Liane. Greifen passiert von selbst.' }, { title:'Schlangen', text:'Rote Schlangen rutschen nach kurzer Zeit weg. Schnell weiter!' }, { title:'Fluss', text:'Wer ins Wasser fällt, fängt an seiner letzten Liane neu an.' } ],
 };
-const H = 11, L = 6.5, G = 16, W2 = 2*G/L, ANZ = 12, KOERPER = 1.75, AMP = 0.97, GUT = [0.5,0.69], RUTSCH = 1.9, ZIELY = 2.6, START = -0.95;
+const H = 11, L = 6.5, G = 16, W2 = 2*G/L, ANZ = 11, KOERPER = 1.75, AMP = 0.97, GUT = [0.5,0.69], RUTSCH = 1.9, ZIELY = 2.6, START = -0.95;
 const leinwandRoh = (w,h,f)=>{ const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'),w,h); return c; };
 const omega = (th, A)=>Math.sqrt(Math.max(0,W2*(Math.cos(th)-Math.cos(A))));
 const wurf = th=>{ const v = omega(th,AMP)*L*(th>GUT[0] && th<GUT[1] ? 1.42 : 1.25); return { x:Math.sin(th)*L, y:H-Math.cos(th)*L, vx:v*Math.cos(th), vy:v*Math.sin(th) }; };
@@ -90,7 +90,7 @@ export class VineSwing extends Schiene {
     p.fort = Math.max(p.fort,klemm(p.hx/this.zx,0,1));
   }
   _greif(p, j, u){ const s = this.S[j]; p.k = j; p.haengt = true; p.haelt = 0; p.th = klemm(Math.atan2(p.hx-s.x,u),-0.9,0.9); p.r = Math.max(L,Math.hypot(u,p.hx-s.x)); if(u<L) p.r = L; p.A = AMP; p.dir = 1; p.alt = p.alt && p.alt.k===j ? null : p.alt; if(p.m.human!=null) this.klang.ton(300,0.12,{ vol:0.14, zu:0.7 }); this.effekt.funken({ x:p.hx, y:p.hy, z:p.zz },['#6adc5e','#48b850'],5,{ v:2, hoch:1, hell:0.9 }); }
-  regie(dt){ for(const s of this.S) if(s.m) s.x = s.x0+Math.sin(this.spiel*1.15+s.ph)*1.05; if(this.erster) this.endT -= dt; const P = this.players; if(P.every(p=>p.ziel_) || this.erster && this.endT<=0 || this.spiel>52) this.rundeVorbei([this._reihe()[0]]); }
+  regie(dt){ for(const s of this.S) if(s.m) s.x = s.x0+Math.sin(this.spiel*1.15+s.ph)*1.05; if(this.erster) this.endT -= dt; const P = this.players; if(P.every(p=>p.ziel_) || this.erster && this.endT<=0 || this.spiel>42) this.rundeVorbei([this._reihe()[0]]); }
   _reihe(){ return [...this.players].sort((a,b)=>(a.ziel_||1e4)-(b.ziel_||1e4) || b.fort-a.fort || a.i-b.i); }
   rundenPunkte(p){ return this.players.length-1-this._reihe().indexOf(p); }
   rundeText(w){ const z = w[0]?.ziel_; return [w[0] ? w[0].m.name : 'Vorbei', z ? `ist in ${z.toFixed(1).replace('.',',')} Sekunden drüben` : 'kam am weitesten']; }
