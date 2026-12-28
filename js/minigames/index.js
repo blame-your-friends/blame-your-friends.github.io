@@ -170,10 +170,12 @@ export const MINISPIELE = [
     lade:()=>import('./trampolin.js').then(m=>m.StarBounce), ausblenden:g=>[kulisse(g)] },
   { id:'kabel', name:'Kabelsalat', min:2, max:8,
     lade:()=>import('./kabel.js').then(m=>m.WireCutters), ausblenden:g=>[kulisse(g)] },
+  { id:'elfmeter', name:'Elfmeter', min:2, max:8,
+    lade:()=>import('./elfmeter.js').then(m=>m.PenaltyDuel), ausblenden:g=>[kulisse(g)] },
 ];
 /** Gruppen der Spielauswahl, sortiert wie in Jans Liste. Was in keiner Teamgruppe steht, ist „Alle gegen alle“. */
 const TEAMGROESSE = {
-  1:['hockey','duell','sumo','stapel','panzer','viergewinnt','schwerter','seeschlacht'],
+  1:['hockey','duell','sumo','stapel','panzer','viergewinnt','schwerter','seeschlacht','elfmeter'],
   2:['rhythmus','kochen','huckepack','pilot','erobern','unterschied','volleyball','labyrinth','tuch'],
   3:['kanonen','dreibein','fussball','voelkerball','fahne','rohre'],
 };
