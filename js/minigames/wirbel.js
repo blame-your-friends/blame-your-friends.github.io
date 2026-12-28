@@ -10,7 +10,7 @@ export const INFO = {
   id:'wirbel', name:'Wirbelbalken', kategorie:'Alle gegen alle', spieler:[2,8], ort:'Turbinenplattform', akzent:'#4fb0ff', musik:'wirbel', karten:['turbo','kopf','wucht','mond'],
   regeln:'Balken fegen über die Plattform. Spring über die blauen und duck dich unter den orangen!',
   tempo:6.4, sprung:8.3, schwer:23, ducken:true, tod:-7, neigung:0.5, sicht:64, zoom:{ start:9.5, max:24 }, flug:{ r:24, h:13 }, staub:'#cfe4ff',
-  tasten:{ d:'Schubsen', D:'SCHUBS', duck:'Ducken' }, geist:{ text:'Schockkugel', cd:3.4, kreis:12, weit:15 },
+  tasten:{ d:'Schubsen', D:'SCHUBS', duck:'Ducken' }, geist:{ text:'Anfeuern', cd:1.6, kreis:12, weit:15 },
   hilfe:'WASD: Laufen · Leertaste: Springen · Shift: Ducken · Linksklick: Schubsen',
   anleitung:[ { title:'Blau: springen', text:'Der tiefe Balken kommt auf Knöchelhöhe. Leertaste kurz bevor er da ist.' }, { title:'Orange: ducken', text:'Der hohe Balken kommt auf Kopfhöhe. Shift halten, bis er vorbei ist.' }, { title:'Innen oder außen?', text:'Innen sind die Balken langsamer, aber alle drängeln sich. Außen bricht der Rand weg.' } ],
 };
@@ -72,6 +72,8 @@ export class SpinBars extends Basis {
     if(p.cd>0) return false; p.cd = CD; p.armT = 0.28; const x = Math.sin(p.face), z = Math.cos(p.face); p.vel.x += x*2.6; p.vel.z += z*2.6; this.klang.wusch(); this.effekt.hauch({ x:p.pos.x+x, y:p.y+1, z:p.pos.z+z },p.m.color,3,{ gross:0.7, add:0.6, leben:0.25 });
     for(const o of this.players){ if(o===p || !o.alive || o.faellt || Math.abs(o.y-p.y)>1.4) continue; const dx = o.pos.x-p.pos.x, dz = o.pos.z-p.pos.z, d = hyp(dx,dz)||1e-3; if(d>2.05 || (dx*x+dz*z)/d<0.3 && d>0.9) continue; if(this.stoss(o,x*8.5,z*8.5,2,0.26)){ o.von = p; o.vonT = 2.6; this.klang.treffer(0.45); this.effekt.funken({ x:o.pos.x, y:o.y+1, z:o.pos.z },[p.m.color,'#ffffff'],10); if(o.m.human!=null || p.m.human===0) this.ruettel(0.35); } }
   }
+  /** Geister feuern nur an und greifen nicht ein (Wunsch von Jan, 28.12.2026): Hier zählt allein das eigene Können */
+  geistTat(p){ p.c.cheer(); this.effekt.konfetti({ x:p.pos.x, y:p.y+2.2, z:p.pos.z },26,{ v:3.4, hoch:5 }); this.klang.ton(620,0.14,{ art:'triangle', vol:0.05, zu:1.6 }); this.jubel?.(0.25); }
   // ----- Bots -----
   bot(p, dt){
     const A = p.ai, L = this.level, d = hyp(p.pos.x,p.pos.z)||1, pa = Math.atan2(-p.pos.z,p.pos.x), v = this._tempo(); let na = null, nt = 9; for(const b of this.balken){ const w = winkel(pa-b.a)*b.dir, t = (w<-0.12 ? w+TAU : w)/(v*b.k); if(t<nt){ nt = t; na = b; } }
