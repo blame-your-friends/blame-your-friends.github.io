@@ -5,6 +5,7 @@ import { klemm, hyp, eingabe } from './basis.js';
 import { Schiene, zu } from './schiene.js';
 import { V, rnd, pick, TAU, neon, stoff, teil, fuege, mat4 } from './kulisse.js';
 import { weltBau, Sammler } from './welt.js';
+import { mische } from './netz.js';
 
 export const INFO = {
   id:'greifer', name:'Greifautomat', kategorie:'Alle gegen alle', spieler:[2,8], ort:'Spielhalle', akzent:'#ff6ad0', musik:'greifer', geist:null, stupsen:false, freieMaus:true, tod:-1e9, keinFall:true, springen:false, karten:[], flug:{ r:22, h:14, blick:2 },
@@ -36,8 +37,10 @@ export class ClawMachine extends Schiene {
   // ----- Runde -----
   statistik(){ return { beute:0, verloren:0, ramme:0, gold:0 }; }
   auszeichnungen(){ return [ { title:'Krallenprofi', stat:'beute', min:4, text:v=>`${v} Plüschtiere abgeliefert` }, { title:'Butterfinger', stat:'verloren', min:3, text:v=>`${v}× die Beute fallen lassen` }, { title:'Rempler', stat:'ramme', min:2, text:v=>`${v} Krallen leer gerammt` } ]; }
-  aufbau(n){ for(const d of this.D) d.o?.removeFromParent(); this.D = []; for(let i=0;i<9+n;i++) this._neu(pick(MISCH),0); this.nachT = 2; this.goldT = 14; }
-  platz(i, n){ const w = Math.min(2.7,(BX*2-1)/n); return { x:(i-(n-1)/2)*w, y:-0.1, z:BZ+3.4, face:Math.PI }; }
+  aufbau(n){ this._reihen(n); for(const d of this.D) d.o?.removeFromParent(); this.D = []; for(let i=0;i<9+n;i++) this._neu(pick(MISCH),0); this.nachT = 2; this.goldT = 14; }
+  /** Klappen wechseln jede Runde: außen wird man seltener gerammt, darum kommt jeder mal nach außen und mal in die Mitte */
+  _reihen(n){ if(this.klN?.length!==n || this.runde===1) this.klN = mische(Array.from({ length:n },(_,i)=>i)); const m = (n-1)/2, S = Array.from({ length:n },(_,i)=>i).sort((a,b)=>Math.abs(b-m)-Math.abs(a-m) || a-b), v = Math.max(1,Math.round(n/3))*(this.runde||1); this.klP = this.klN.map(k=>S[(k+v)%n]); }
+  platz(i, n){ const w = Math.min(2.7,(BX*2-1)/n); return { x:((this.klP?.[i]??i)-(n-1)/2)*w, y:-0.1, z:BZ+3.4, face:Math.PI }; }
   _neu(a, h){ let x = 0, z = 0; for(let v=0;v<30;v++){ x = rnd(-BX+0.8,BX-0.8); z = rnd(-BZ+0.6,BZ-2.6); if(!this.D.some(d=>hyp(d.x-x,d.z-z)<1.7)) break; } const d = { a, x, z, y:h, vy:0, vx:0, vz:0, dr:rnd(-0.7,0.7), von:null, frei:0, o:null }; this.D.push(d); return d; }
   bereitgestellt(){ for(const p of this.players){ p.ring.visible = true; Object.assign(p,{ n:0, kr:{ x:p.pos.x, z:1.5, y:OBEN, vx:0, vz:0, ph:'fahrt', t:0, zu:0, d:null, halt:0, stoss:0, sx:0, sz:0 }, ki:null }); this.stand(p,0); if(!p.kO){ const g = p.kO = new THREE.Group(), M = new THREE.MeshStandardMaterial({ vertexColors:true, roughness:0.28, metalness:0.45 }), k = new THREE.Mesh(this.kopfG,M); k.castShadow = true; g.add(k); p.zahn = [0,1,2].map(i=>{ const a = new THREE.Group(), z = new THREE.Mesh(this.zahnG,M); z.castShadow = true; a.rotation.y = i/3*TAU; a.add(z); g.add(a); return z; }); const b = new THREE.Mesh(new THREE.TorusGeometry(0.47,0.09,10,30).rotateX(Math.PI/2),neon(p.m.color,1.5)); b.position.y = 0.24; g.add(b); this.buehne.add(g); p.kab = new THREE.Mesh(this.kabG,new THREE.MeshStandardMaterial({ color:p.m.color, emissive:p.m.color, emissiveIntensity:0.5 })); this.buehne.add(p.kab); p.schat = new THREE.Mesh(new THREE.RingGeometry(0.62,0.78,36).rotateX(-Math.PI/2),neon(p.m.color,1.4,{ transparent:true, opacity:0.85, depthWrite:false })); this.buehne.add(p.schat); const kl = p.klap = new THREE.Group(); kl.add(new THREE.Mesh(new THREE.CylinderGeometry(0.92,0.92,0.12,36),new THREE.MeshStandardMaterial({ color:'#1a0f38', roughness:0.8 })),new THREE.Mesh(new THREE.TorusGeometry(0.95,0.13,12,40).rotateX(Math.PI/2),neon(p.m.color,1.5))); this.buehne.add(kl); } p.kx = p.pos.x; p.klap.position.set(p.kx,0.02,ZK-1.1); } }
   // ----- Eingabe -----
