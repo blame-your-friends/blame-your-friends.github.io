@@ -17,7 +17,7 @@ export const INFO = {
 .mg.bs .kb p{display:flex;justify-content:center;gap:8px;align-items:center;margin:0 0 17px;height:22px;font-weight:900;font-size:15px;color:#ffd23f;text-shadow:0 2px 8px #200a30} .mg.bs .kb p b{width:26px;height:8px;border-radius:5px;background:rgba(10,12,40,.7);box-shadow:0 0 0 2px rgba(255,255,255,.35)} .mg.bs .kb p b.an{background:linear-gradient(90deg,#ff9a3a,#ffd23f);box-shadow:0 0 12px #ff9a3a}`,
   anleitung:[ { title:'Werfen', text:'Halten lädt den Wurf. Lass los, wenn der Ball im grünen Bereich ist.' }, { title:'Feuer', text:'Drei Treffer hintereinander und jeder weitere Korb zählt doppelt.' }, { title:'Goldkorb', text:'Leuchtet der Korb golden, zählt jeder Treffer doppelt.' } ],
 };
-const ZEIT = 35, RP = 9.4, HK = 4.3, LADE = 0.74, W = 0.072;
+const ZEIT = 35, RP = 9.4, HK = 4.3, LADE = 0.72, W = 0.062;
 
 export class HoopShot extends Schiene {
   constructor(o){ super(o, INFO); this.R = 13; this.B = []; this.k = { x:0, y:HK, z:0, vx:0, vz:0, zx:0, zz:0, zy:HK, t:0 }; this._welt(); }
@@ -38,7 +38,7 @@ export class HoopShot extends Schiene {
   platz(i, n){ const a = i/n*TAU+Math.PI/2; return { x:Math.cos(a)*RP, y:0, z:Math.sin(a)*RP, face:Math.atan2(-Math.cos(a),-Math.sin(a)) }; }
   bereitgestellt(){ for(const p of this.players){ Object.assign(p,{ n:0, serie:0, cd:0.2, laed:false, wurfT:9, ki:null }); p.lad = null; p.gesp = false; this.stand(p,0); } }
   /** Wo auf dem Balken liegt der Treffer? Weit weg = weiter rechts */
-  zielK(p){ return klemm(0.3+(hyp(this.k.x-p.pos.x,this.k.z-p.pos.z)-5)*0.052+(this.k.y-HK)*0.035,0.2,0.88); }
+  zielK(p){ return klemm(0.3+(hyp(this.k.x-p.pos.x,this.k.z-p.pos.z)-5)*0.055+(this.k.y-HK)*0.045+Math.sin(this.spiel*(1.9+this.runde*0.25)+p.i*1.7)*0.06,0.18,0.9); }
   breit(p){ return W*(p.serie>=3 ? 0.85 : 1)*(1-0.12*(this.runde-1)); }
   // ----- Eingabe: Laden und Loslassen am eigenen Gerät -----
   _haelt(p){ const k = this.keys, zw = this.zweiMenschen(); return p.m.human===1 ? k.has('Enter') || k.has('NumpadEnter') : k.has('Space') || !zw && k.has('Enter') || !!this._mausAn; }
@@ -50,8 +50,8 @@ export class HoopShot extends Schiene {
   // ----- Ablauf -----
   zug(p, dt){ p.vel.set(0,0,0); p.moving = false; p.cd -= dt; p.wurfT += dt; p.face = Math.atan2(this.k.x-p.pos.x,this.k.z-p.pos.z); p.y = p.wurfT<0.4 ? Math.sin(p.wurfT/0.4*Math.PI)*0.75 : 0; if(p.bot && this.phase==='play') this._ki(p,dt); }
   regie(dt){
-    const k = this.k, E = this.spiel>ZEIT-10, wild = 1.5+(this.runde-1)*0.4+(E ? 0.6 : 0); k.t -= dt; if(k.t<=0){ k.t = rnd(2.6,4.6)/wild; const a = rnd(0,TAU), r = rnd(2,5.4); k.zx = Math.cos(a)*r; k.zz = Math.sin(a)*r; k.zy = HK+rnd(-0.6,1.9); }
-    const v = 1.5*wild; k.vx = zu(k.vx,klemm((k.zx-k.x)*1.2,-v,v),2,dt); k.vz = zu(k.vz,klemm((k.zz-k.z)*1.2,-v,v),2,dt); k.x += k.vx*dt; k.z += k.vz*dt; k.y = zu(k.y,k.zy,0.9,dt);
+    const k = this.k, E = this.spiel>ZEIT-10, wild = 2.2+(this.runde-1)*0.5+(E ? 0.7 : 0); k.t -= dt; if(k.t<=0){ k.t = rnd(2.6,4.6)/wild; const a = rnd(0,TAU), r = rnd(3,6); k.zx = Math.cos(a)*r; k.zz = Math.sin(a)*r; k.zy = HK+rnd(-0.9,2.6); }
+    const v = 1.5*wild; k.vx = zu(k.vx,klemm((k.zx-k.x)*1.2,-v,v),2,dt); k.vz = zu(k.vz,klemm((k.zz-k.z)*1.2,-v,v),2,dt); k.x += k.vx*dt; k.z += k.vz*dt; k.y = zu(k.y,k.zy,1.7,dt);
     this.goldT -= dt; if(this.spiel>this._gold && this.spiel<ZEIT-4){ this._gold += rnd(12,15); this.goldT = 5; this.banner('Goldkorb!','Jeder Treffer zählt doppelt',1200,'#ffd23f'); this.klang.item(); } if(E && !this._e){ this._e = true; this.banner('Endspurt!','Der Korb wird schneller',1100,'#ff9a3a'); } if(!E) this._e = false;
     if(this.spiel>=ZEIT && !this.B.some(b=>!b.tot)){ const m = Math.max(...this.players.map(p=>p.n)); this.rundeVorbei(this.players.filter(p=>p.n===m && m>0)); }
   }

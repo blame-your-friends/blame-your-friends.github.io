@@ -49,7 +49,7 @@ export const KURZ = {
   eisstock:{ ziel:'Dein Stein soll in der Mitte liegen!', tipps:[['🥌','Länger halten = weiter'],['💥','Fremde Steine wegschießen'],['🌟','Der letzte zählt doppelt']], tasten:[['MAUS','Zielen'],['LMB','Halten, loslassen']] },
   gier:{ ziel:'Greif zu, aber lass rechtzeitig los!', tipps:[['🪙','Halten sammelt Münzen'],['👄','Schnappt es zu, ist alles weg'],['😎','Als Letzter raus: +5']], tasten:[['LEER','Halten']] },
   maler:{ ziel:'Zeichne die Linie genau nach!', tipps:[['✏️','Absetzen ist erlaubt'],['🎯','Daneben gibt Abzug'],['⏱️','Die Zeit läuft']], tasten:[['LMB','Halten und malen']] },
-  korb:{ ziel:'Wirf die meisten Körbe!', tipps:[['🎯','Im grünen Bereich loslassen'],['🔥','Drei am Stück: doppelt'],['🏀','Der Korb wandert']], tasten:[['LEER','Halten, loslassen']] },
+  korb:{ ziel:'Wirf die meisten Körbe!', tipps:[['🎯','Im grünen Bereich loslassen'],['🔥','Drei am Stück: doppelt'],['🏀','Korb und grüner Bereich wandern']], tasten:[['LEER','Halten, loslassen']] },
   // ---- 1 gegen 1 ----
   hockey:{ ziel:'Schieß zuerst fünf Tore!', tipps:[['↗️','Spiel über Bande']], tasten:[['WASD','Gleiten'],['LEER','Schmettern']] },
   duell:{ ziel:'Drück den grünen Pfeil zuerst!', tipps:[['🟥','Rot ist eine Falle'],['✋','Zu früh verliert']], tasten:[['WASD','Pfeil drücken']] },
@@ -68,7 +68,7 @@ export const KURZ = {
   schafe:{ ziel:'Friss heimlich an allen fünf Trögen!', tipps:[['🐑','Merk dir am Anfang dein Schaf'],['🔔','Beim Fressen bimmelt der Trog'],['❌','Dreimal falsch geraten: raus']], tasten:[LAUF,['LMB','Entlarven']] },
   voll:{ ziel:'Bloß nicht auf die vollste Insel!', tipps:[['💥','Die vollste Insel stürzt ab'],['💰','Alle anderen teilen den Schatz'],['⏱️','Mitte heißt: Du fällst']], tasten:[LAUF] },
   schatz:{ ziel:'Such mit dem Detektor und grab Schätze aus!', tipps:[['📡','Schneller piepen: näher dran'],['🔴','Rot heißt: hier graben'],['🦀','Manchmal zwickt eine Krabbe']], tasten:[LAUF,['LMB','Graben'],['RMB','Rempeln']] },
-  lianen:{ ziel:'Schwing dich von Liane zu Liane ins Ziel!', tipps:[['🟢','Im grünen Bogen loslassen'],['🐍','Rote Schlangen rutschen weg'],['↔️','Manche Lianen wandern']], tasten:[['LEER','Loslassen']] },
+  lianen:{ ziel:'Schwing dich von Liane zu Liane ins Ziel!', tipps:[['🟢','Im grünen Bogen loslassen'],['🐍','Rote Schlangen rutschen weg'],['↔️','Lianen wandern: guten Moment abwarten']], tasten:[['LEER','Loslassen']] },
   maulwurf:{ ziel:'Hau die Maulwürfe, bevor sie verschwinden!', tipps:[['⛑️','Mit Helm: zweimal hauen'],['💣','Finger weg von der Bombe'],['🔨','Mitspieler platt klopfen']], tasten:[LAUF,['LMB','Hammer'],SPRUNG] },
   fallschirm:{ ziel:'Durch die Ringe, dann mitten ins Ziel!', tipps:[['⭕','Ringe geben Punkte'],['🪂','Spät ziehen: Mutpunkte'],['💨','Der Wind dreht, lenk dagegen']], tasten:[['WASD','Steuern'],['LEER','Schirm']] },
   schiessbude:{ ziel:'Triff die Figuren vor den anderen!', tipps:[['🦆','Klein und schnell zählt mehr'],['⭐','Goldstern gibt acht'],['🚫','Schwarze Katze: nie schießen, −3']], tasten:[['MAUS','Zielen'],['LMB','Schießen']] },
