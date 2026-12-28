@@ -212,7 +212,7 @@ const CSS = `
 .mgc-btns button:hover{filter:brightness(1.12);transform:translateY(-1px)} .mgc-btns button:active{transform:translateY(1px)}
 .mgc-btns button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .mgc-btns button.main,.mgc-btns button:only-child{background:linear-gradient(180deg,#ffdc55,#ff9a3d);color:#2a1300}
-@media (max-width:760px) and (orientation:portrait){ .mgc-pod{top:auto;bottom:10px;right:50%;transform:translateX(50%);max-height:50vh;border-radius:24px} @keyframes mgcKarte{from{opacity:0;transform:translate(50%,60px)}} .mgc-roll{padding-top:14px} .mgc-held{padding:0 64px} }
+@media (max-width:760px) and (orientation:portrait){ .mgc-pod{top:auto;bottom:10px;right:50%;transform:translateX(50%);max-height:50vh;border-radius:24px} @keyframes mgcKarte{from{opacity:0;transform:translate(50%,60px)}} .mgc-roll{padding-top:14px} .mgc-held{padding:0 14px} .mgc-held b,.mgc-held.gross b{font-size:min(5.6vh,8.6vw);white-space:normal;text-wrap:balance} }
 @media (max-height:520px) and (orientation:landscape){ .mgc-pod{width:min(44vw,360px);right:10px} .mgc-roll{padding:12px 12px 2px} .mgc-pod li,.mgc-pod li.p1{height:36px;font-size:14px} .mgc-bild,.mgc-pod li.p1 .mgc-bild{height:32px;width:32px} .mgc-btns{padding:8px 12px 12px} .mgc-btns button{min-height:44px} .mgc-held{top:8px} }
 @media (prefers-reduced-motion:reduce){ .mgc *,.mgc *::before{animation:none!important;transition:none!important} .mgc-wisch{display:none} }
 `;
