@@ -21,7 +21,7 @@ export const INFO = {
   .mg.bs .nd-k button.fix{background:var(--a);color:#04231d} .mg.bs .nd-k button.fix b{background:rgba(4,35,29,.2);color:#04231d} .mg.bs .nd-k.zu button:not(.fix){opacity:.42} .mg.bs .nd-k button.ja{opacity:1!important;background:#35d07a;color:#03240f} .mg.bs .nd-k button.nein{background:#e8465c;color:#fff} .mg.bs .nd-k button.ja b,.mg.bs .nd-k button.nein b{background:rgba(0,0,0,.18);color:inherit}
   .mg.bs.nah .mg-banner{top:26%} @media(max-width:760px){.mg.bs .nd{bottom:10px;width:calc(100vw - 16px)} .mg.bs .nd-k{grid-template-columns:repeat(3,1fr)} .mg.bs .nd-k button{min-height:56px;padding:7px 5px;gap:4px;font-size:14px} .mg.bs .nd-k button:nth-child(4){border-left:0} .mg.bs .nd-k button:nth-child(n+4){border-top:1px solid rgba(255,255,255,.1)}}`,
 };
-const BILDER = 8, KURZ = 4, ZEIT = 16, NAH = 0.15, WEIT = 4.6, FOV = 30, HOCH = 3.3;
+const BILDER = 8, KURZ = 3, ZEIT = 12, NAH = 0.15, WEIT = 4.6, FOV = 30, HOCH = 3.3;
 
 export class CloseUp extends Schiene {
   constructor(o){ super(o, INFO); this.R = 13; this.z = null; this.lager = new Map(); this._welt(); this._waehle(); }

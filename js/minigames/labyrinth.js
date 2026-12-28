@@ -1,5 +1,5 @@
 // Minispiel „Kugel-Labyrinth“ (zwei Teams, 2–8 Spieler, gedacht als 2 gegen 2, Idee von Claude): Jedes Team kippt ein Brett, einer längs, einer quer. Die Kugel muss ins Ziel, an den Löchern vorbei.
-// Nur wer sich abspricht, kommt durch. Wer allein im Team ist, kippt beide Richtungen. Wer zuerst alle drei Bretter schafft, gewinnt.
+// Nur wer sich abspricht, kommt durch. Wer allein im Team ist, kippt beide Richtungen. Wer zuerst beide Bretter schafft, gewinnt.
 import * as THREE from 'three';
 import { klemm, hyp, eingabe } from './basis.js';
 import { Schiene, zu } from './schiene.js';
@@ -11,9 +11,9 @@ import { mitTeams, leibchen, TEAM } from './teams.js';
 export const INFO = {
   id:'labyrinth', name:'Kugel-Labyrinth', kategorie:'2 gegen 2', spieler:[2,8], ort:'Riesiges Spielzimmer', akzent:'#ffb84a', musik:'labyrinth', tod:-1e9, keinFall:true, geist:null, stupsen:false, springen:false, freieMaus:true, karten:[], flug:{ r:26, h:17, blick:0 },
   regeln:'Kippt das Brett zusammen und rollt die Kugel ins Ziel.', handy:{ stick:true, t:[] },
-  hilfe:'Einer kippt mit W und S, der andere mit A und D', rundenText:'Drei Bretter pro Runde.', eigeneTasten:[['W / S','Vor und zurück kippen'],['A / D','Seitlich kippen'],['Pfeile','Spieler 2']],
+  hilfe:'Einer kippt mit W und S, der andere mit A und D', rundenText:'Zwei Bretter pro Runde.', eigeneTasten:[['W / S','Vor und zurück kippen'],['A / D','Seitlich kippen'],['Pfeile','Spieler 2']],
   css:`@media(pointer:coarse){.mg.bs .lb.lb{bottom:176px;font-size:15px;padding:8px 16px} .mg.bs .lb.lb b{display:none}} @media (max-height:520px) and (orientation:landscape){.mg.bs .lb.lb{bottom:10px;font-size:13px;padding:5px 14px}} .mg.bs .lb{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;padding:10px 24px;border-radius:18px;background:rgba(20,10,40,.8);border:2px solid var(--c);font:900 19px Unbounded,Rubik,sans-serif;color:#fff;white-space:nowrap} .mg.bs .lb b{display:inline-block;min-width:34px;padding:5px 9px;border-radius:9px;background:#fff;color:#201040;text-align:center}`,
-  anleitung:[ { title:'Geteilte Kontrolle', text:'Einer kippt vor und zurück, der andere nach links und rechts.' }, { title:'Löcher', text:'Fällt die Kugel, geht es am letzten Leuchtpunkt weiter.' }, { title:'Drei Bretter', text:'Wer zuerst alle drei schafft, gewinnt die Runde.' } ],
+  anleitung:[ { title:'Geteilte Kontrolle', text:'Einer kippt vor und zurück, der andere nach links und rechts.' }, { title:'Löcher', text:'Fällt die Kugel, geht es am letzten Leuchtpunkt weiter.' }, { title:'Zwei Bretter', text:'Wer zuerst beide schafft, gewinnt die Runde.' } ],
 };
 // # Wand, o Loch, S Start, Z Ziel, c Leuchtpunkt. 11 breit, 9 hoch
 const BRETT = [

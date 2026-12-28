@@ -152,8 +152,6 @@ export const MINISPIELE = [
     lade:()=>import('./rohre.js').then(m=>m.PipeRush), ausblenden:g=>[kulisse(g)] },
   { id:'schafe', name:'Schaf im Schafspelz', min:2, max:8,
     lade:()=>import('./schafe.js').then(m=>m.SheepSpy), ausblenden:g=>[kulisse(g)] },
-  { id:'voll', name:'Überfüllt', min:2, max:8,
-    lade:()=>import('./voll.js').then(m=>m.Overcrowd), ausblenden:g=>[kulisse(g)] },
   { id:'schatz', name:'Schatzsuche', min:2, max:8,
     lade:()=>import('./schatz.js').then(m=>m.TreasureHunt), ausblenden:g=>[kulisse(g)] },
   { id:'lianen', name:'Lianenschwung', min:2, max:8,
@@ -187,10 +185,12 @@ const TEAMGROESSE = {
 };
 export const GRUPPEN = [{ id:0, name:'Alle gegen alle' }, { id:1, name:'1 gegen 1' }, { id:2, name:'2 gegen 2' }, { id:3, name:'3 gegen 3' }];
 export const gruppeVon = id => +(Object.keys(TEAMGROESSE).find(k=>TEAMGROESSE[k].includes(id)) || 0);
-/** Pausiert: taucht nirgends auf und wird nie ausgelost, der Code bleibt aber da. Zum Zurückholen die Zeilen nach MINISPIELE verschieben. (Russisch Roulette: Jan, 25.12.2026) */
+/** Pausiert: taucht nirgends auf und wird nie ausgelost, der Code bleibt aber da. Zum Zurückholen die Zeilen nach MINISPIELE verschieben. (Russisch Roulette: Jan, 25.12.2026; Überfüllt: Jan, 28.12.2026) */
 export const PAUSIERT = [
   { id:'roulette', name:'Russisch Roulette', min:2, max:8,
     lade:()=>import('./roulette.js').then(m=>m.Roulette), ausblenden:g=>[kulisse(g)] },
+  { id:'voll', name:'Überfüllt', min:2, max:8,
+    lade:()=>import('./voll.js').then(m=>m.Overcrowd), ausblenden:g=>[kulisse(g)] },
 ];
 for(const m of [...MINISPIELE, ...PAUSIERT]) m.text = KURZ[m.id].ziel;
 export const minispiel = id => MINISPIELE.find(m=>m.id===id) || PAUSIERT.find(m=>m.id===id);
