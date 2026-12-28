@@ -176,11 +176,13 @@ export const MINISPIELE = [
     lade:()=>import('./gebot.js').then(m=>m.BlindAuction), ausblenden:g=>[kulisse(g)] },
   { id:'rutsche', name:'Riesenrutsche', min:2, max:8,
     lade:()=>import('./rutsche.js').then(m=>m.GiantSlide), ausblenden:g=>[kulisse(g)] },
+  { id:'flipper', name:'Flipperduell', min:2, max:8,
+    lade:()=>import('./flipper.js').then(m=>m.PinballDuel), ausblenden:g=>[kulisse(g)] },
 ];
 /** Gruppen der Spielauswahl, sortiert wie in Jans Liste. Was in keiner Teamgruppe steht, ist „Alle gegen alle“. */
 const TEAMGROESSE = {
   1:['hockey','duell','sumo','stapel','panzer','viergewinnt','schwerter','seeschlacht','elfmeter'],
-  2:['rhythmus','kochen','huckepack','pilot','erobern','unterschied','volleyball','labyrinth','tuch'],
+  2:['rhythmus','kochen','huckepack','pilot','erobern','unterschied','volleyball','labyrinth','tuch','flipper'],
   3:['kanonen','dreibein','fussball','voelkerball','fahne','rohre','rutsche'],
 };
 export const GRUPPEN = [{ id:0, name:'Alle gegen alle' }, { id:1, name:'1 gegen 1' }, { id:2, name:'2 gegen 2' }, { id:3, name:'3 gegen 3' }];
