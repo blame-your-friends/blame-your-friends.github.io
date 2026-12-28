@@ -718,11 +718,20 @@ addEventListener('keydown', e=>{ if((starter.pause || mgLauf?.netz && openPanel)
 // Schließt der Host sie, kommt { t:'mgmix', zu:true }. stand: [{ id, name, color, skin, vorher, plus, punkte }]
 const MIX_PUNKTE = [10,7,5,3,2,1], MIX_RUNDEN = 3;      // jedes Spiel im Mix geht über drei Runden
 let mix = null, mixLang = 5, zuletzt = [], mixRest = null;      // mixRest: abgebrochener Mix, lässt sich in der Lobby fortsetzen
-function zeigeMixRest(){ const b = $('btnMixLobby'), i = mixRest && Math.min(mixRest.ids.length, mixRest.i+(mixRest.gewertet===mixRest.i ? 2 : 1)); b.firstChild.textContent = mixRest ? 'Mix fortsetzen' : 'Party-Mix'; b.querySelector('small').textContent = mixRest ? `Weiter mit Spiel ${i} von ${mixRest.ids.length}` : '5 Minispiele am Stück'; }
+function zeigeMixRest(){ const b = $('btnMixLobby'), i = mixRest && Math.min(mixRest.ids.length, mixRest.i+(mixRest.gewertet===mixRest.i ? 2 : 1)); b.firstChild.textContent = mixRest ? 'Mix fortsetzen' : 'Party-Mix'; b.querySelector('small').textContent = mixRest ? `Weiter mit Spiel ${i} von ${mixRest.ids.length}` : mixNurAlle ? '5 Spiele, alle gegen alle' : '5 Minispiele am Stück'; }
 function setzeMixFort(){ if(!darfStarten()) return; mix = mixRest; mixRest = null; mix.fest = null; zeigeMixRest(); if(mix.gewertet===mix.i) mixWeiter(); else mixSpiel(); }
+// Schalter „Nur alle gegen alle“ (Jan, 28.12.2026): ohne Team- und Duellspiele, von Haus aus an. Es zählt der Schalter beim Host.
+let mixNurAlle = true; try{ mixNurAlle = localStorage.getItem('skynest-mix-alle')!=='0'; }catch(e){}
+const mixErlaubt = id=>!mixNurAlle || gruppeVon(id)===0;
+function setzeMixNurAlle(an){
+  mixNurAlle = an; try{ localStorage.setItem('skynest-mix-alle', an ? '1' : '0'); }catch(e){}
+  // Ein abgebrochener Mix tauscht seine noch nicht gespielten Teamspiele aus, die Punkte bleiben
+  if(an && mixRest){ const ab = mixRest.i+(mixRest.gewertet===mixRest.i ? 1 : 0), neu = zufallsSpiele(MINISPIELE.length, mixErlaubt).filter(id=>!mixRest.ids.includes(id)); mixRest.ids = mixRest.ids.map((id,i)=>i<ab || mixErlaubt(id) ? id : neu.shift()); }
+  zeigeMixRest();
+}
 /** n zufällige Spiele. Was gerade erst dran war, kommt möglichst nicht wieder */
-function zufallsSpiele(n){
-  const alle = MINISPIELE.map(m=>({ id:m.id, r:Math.random() + (zuletzt.includes(m.id) ? 1 : 0) })).sort((a,b)=>a.r-b.r).slice(0, n).map(x=>x.id);
+function zufallsSpiele(n, erlaubt=()=>true){
+  const alle = MINISPIELE.filter(m=>erlaubt(m.id)).map(m=>({ id:m.id, r:Math.random() + (zuletzt.includes(m.id) ? 1 : 0) })).sort((a,b)=>a.r-b.r).slice(0, n).map(x=>x.id);
   zuletzt = [...alle, ...zuletzt].slice(0, 12); return alle;
 }
 function darfStarten(){
@@ -730,10 +739,10 @@ function darfStarten(){
   if(menschen()>1 && !party.isHost){ toast('Nur der Host kann starten. Klick auf ein Spiel, dann sieht er deinen Wunsch!'); return false; }
   return true;
 }
-/** Was sich die Gäste gewünscht haben, kommt im Party-Mix auf jeden Fall dran */
+/** Was sich die Gäste gewünscht haben, kommt im Party-Mix auf jeden Fall dran (Teamspiele nur, wenn der Schalter aus ist) */
 const mischeListe = l=>{ for(let i=l.length-1;i>0;i--){ const j = (Math.random()*(i+1))|0; [l[i],l[j]] = [l[j],l[i]]; } return l; };
-function starteMix(n=mixLang){ if(!darfStarten()) return; mixRest = null; zeigeMixRest(); mixLang = n; const w = [...new Set(offeneWuensche().map(e=>e[1]))].slice(0, n);
-  mix = { ids:mischeListe([...w, ...zufallsSpiele(MINISPIELE.length).filter(id=>!w.includes(id))].slice(0, n)), i:0, stand:[], spiele:[], fest:null }; mixSpiel(); }
+function starteMix(n=mixLang){ if(!darfStarten()) return; mixRest = null; zeigeMixRest(); mixLang = n; const w = [...new Set(offeneWuensche().map(e=>e[1]))].filter(mixErlaubt).slice(0, n);
+  mix = { ids:mischeListe([...w, ...zufallsSpiele(MINISPIELE.length, mixErlaubt).filter(id=>!w.includes(id))].slice(0, n)), i:0, stand:[], spiele:[], fest:null }; mixSpiel(); }
 function mixSpiel(){
   const info = { i:mix.i, n:mix.ids.length, stand:mix.stand }, id = mix.ids[mix.i];
   return menschen()>1 ? starteFuerAlle(id, info) : spieleMinispiel(id, { runde:info });
@@ -797,6 +806,7 @@ function endeFinale(){
   bildstil('lobby'); mode = 'lobby'; introT = 0; music.duck(1); fade(false); $('hud').classList.remove('hidden'); applyMembers(members);
 }
 document.querySelectorAll('[data-mix]').forEach(b=>b.addEventListener('click', ()=>starteMix(+b.dataset.mix)));
+$('mixNurAlle').checked = mixNurAlle; $('mixNurAlle').addEventListener('change', e=>setzeMixNurAlle(e.target.checked)); zeigeMixRest();
 $('btnMixLobby').addEventListener('click', ()=>mixRest ? setzeMixFort() : starteMix(5));
 $('btnZufall').addEventListener('click', ()=>{ if(!darfStarten()) return; const w = offeneWuensche().map(e=>e[1]); waehleMinispiel(w.length ? w[(Math.random()*w.length)|0] : zufallsSpiele(1)[0]); });
 
@@ -861,7 +871,7 @@ function zeigeMinispiele(){
   $('minispielHinweis').textContent = andere && mode==='board' ? 'Vom Spielbrett aus spielst du nur auf deinem Gerät. Zusammen spielt ihr aus der Lobby.'
     : andere ? (partyInfo.isHost ? 'Du bist der Host: Such ein Spiel aus, dann startet es für alle in der Party.' : 'Klick auf das Spiel, das du dir wünschst. Alle sehen deinen Wunsch, der Host startet.')
     : allein ? 'Du bist allein in der Party, deshalb spielen drei Bots mit.' : 'Es spielen alle aus deiner Party mit.';
-  $('mixLeiste').classList.toggle('hidden', mode!=='lobby');
+  $('mixLeiste').classList.toggle('hidden', mode!=='lobby'); $('mixSchalter').classList.toggle('hidden', andere && !partyInfo.isHost);
   showPanel('panelMinispiele');
   grid.scrollTop = 0; blendeMinispiele();
 }

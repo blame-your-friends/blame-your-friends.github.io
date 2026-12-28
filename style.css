@@ -544,6 +544,11 @@ input[type=range]{width:140px;accent-color:var(--accent)}
 .mix-leiste.hidden{display:none}
 .mix-text{flex:1 1 220px;display:grid;gap:3px} .mix-text b{font-family:Unbounded,sans-serif;font-size:17px} .mix-text span{font-size:13px;line-height:1.35;color:#dfe5ff}
 .mix-knoepfe{display:flex;gap:6px}
+.card .mix-schalter{display:flex;align-items:center;gap:10px;flex:1 1 55%;margin:0;min-height:30px;font-weight:700;font-size:15px;color:#fff;cursor:pointer} .card .mix-schalter.hidden{display:none}
+.mix-schalter input{position:absolute;opacity:0;width:1px;height:1px}
+.mix-schalter i{flex:none;position:relative;width:48px;height:28px;border-radius:99px;background:rgba(10,8,36,.6);border:1px solid rgba(255,255,255,.35);transition:background .15s}
+.mix-schalter i::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.mix-schalter input:checked+i{background:#2fc77a} .mix-schalter input:checked+i::after{transform:translateX(20px)} .mix-schalter input:focus-visible+i{outline:3px solid #ffe27a;outline-offset:2px}
 .card .mix-leiste button{width:auto;margin:0;padding:10px 14px;font-size:14px;border-radius:13px;white-space:nowrap}
 .card .mix-leiste button.haupt{background:linear-gradient(180deg,#ffe27a,#ffb52e);color:#2a1a00;border-color:transparent}
 .mini-grid{max-height:min(530px,calc(92vh - 335px))}
