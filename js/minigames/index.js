@@ -174,12 +174,14 @@ export const MINISPIELE = [
     lade:()=>import('./elfmeter.js').then(m=>m.PenaltyDuel), ausblenden:g=>[kulisse(g)] },
   { id:'gebot', name:'Höchstgebot', min:2, max:8,
     lade:()=>import('./gebot.js').then(m=>m.BlindAuction), ausblenden:g=>[kulisse(g)] },
+  { id:'rutsche', name:'Riesenrutsche', min:2, max:8,
+    lade:()=>import('./rutsche.js').then(m=>m.GiantSlide), ausblenden:g=>[kulisse(g)] },
 ];
 /** Gruppen der Spielauswahl, sortiert wie in Jans Liste. Was in keiner Teamgruppe steht, ist „Alle gegen alle“. */
 const TEAMGROESSE = {
   1:['hockey','duell','sumo','stapel','panzer','viergewinnt','schwerter','seeschlacht','elfmeter'],
   2:['rhythmus','kochen','huckepack','pilot','erobern','unterschied','volleyball','labyrinth','tuch'],
-  3:['kanonen','dreibein','fussball','voelkerball','fahne','rohre'],
+  3:['kanonen','dreibein','fussball','voelkerball','fahne','rohre','rutsche'],
 };
 export const GRUPPEN = [{ id:0, name:'Alle gegen alle' }, { id:1, name:'1 gegen 1' }, { id:2, name:'2 gegen 2' }, { id:3, name:'3 gegen 3' }];
 export const gruppeVon = id => +(Object.keys(TEAMGROESSE).find(k=>TEAMGROESSE[k].includes(id)) || 0);

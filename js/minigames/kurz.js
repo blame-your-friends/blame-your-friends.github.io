@@ -77,6 +77,7 @@ export const KURZ = {
   kabel:{ ziel:'Schneid das richtige Kabel, bevor es knallt!', tipps:[['👀','Lies den Satz genau'],['✂️','Nur ein Schnitt pro Rätsel'],['⚡','Schnell bringt mehr']], tasten:[['LMB','Schneiden']] },
   elfmeter:{ ziel:'Schieß rein und halte die vom Gegner!', tipps:[['🎯','Kleiner Kreis: genauer Schuss'],['🧤','Im Tor zum Ring hechten'],['4️⃣','Jeder schießt viermal']], tasten:[['MAUS','Zielen'],['LMB','Schießen, Hechten']] },
   gebot:{ ziel:'Biete geheim und hol die besten Preise!', tipps:[['🔨','Das höchste Gebot gewinnt'],['🚫','Gleiche Gebote zählen nicht'],['🥈','Platz zwei: ein Punkt gratis']], tasten:[['LMB','Zahl bieten']] },
+  rutsche:{ ziel:'Lehnt euch zusammen und rutscht als Erste ins Ziel!', tipps:[['🛟','Alle lenken gemeinsam'],['🦆','Zusammen über Enten springen'],['💦','Düsen geben Schub']], tasten:[['AD','Lehnen'],['LEER','Springen']] },
   volleyball:{ ziel:'Der Ball darf nicht in euren Sand!', tipps:[['🟡','Lauf in den Ring'],['🤝','Höchstens drei Kontakte'],['🔥','Springen und schmettern']], tasten:[LAUF,['LMB','Schlagen'],SPRUNG] },
   voelkerball:{ ziel:'Werft alle Gegner ab!', tipps:[['🏐','Drüberlaufen: aufheben'],['🧤','Rechtzeitig klicken: fangen'],['💚','Fangen holt einen zurück'],['❤️','Zwei Leben']], tasten:[LAUF,['LMB','Werfen, fangen'],SPRUNG] },
   erobern:{ ziel:'Färbt mehr Boden als das andere Team!', tipps:[['👣','Laufen färbt'],['💣','Länger halten, weiter werfen']], tasten:[LAUF,['LMB','Bombe halten']] },
