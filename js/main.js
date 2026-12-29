@@ -913,7 +913,7 @@ function filtereMinispiele(){
   $('minispielLeer').classList.toggle('hidden', n>0); blendeMinispiele();
 }
 $('minispielSuche').addEventListener('input', ()=>{ filtereMinispiele(); $('minispielGrid').scrollTop = 0; });
-$('minispielSuche').addEventListener('keydown', e=>{ if(e.code!=='Escape') e.stopPropagation(); });      // sonst reagiert die Lobby auf die Buchstaben
+$('minispielSuche').addEventListener('keydown', e=>{ e.stopPropagation(); if(e.key!=='Escape') return; e.preventDefault(); if(e.target.value){ e.target.value=''; e.target.dispatchEvent(new Event('input')); } else closePanels(); });      // sonst reagiert die Lobby auf die Buchstaben
 // Unten ausblenden, solange noch Spiele folgen
 function blendeMinispiele(){ const g = $('minispielGrid'); g.classList.toggle('mehr', g.scrollTop + g.clientHeight < g.scrollHeight - 8); }
 $('minispielGrid').addEventListener('scroll', blendeMinispiele, { passive:true });
