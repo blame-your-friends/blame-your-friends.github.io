@@ -8,7 +8,7 @@ import { weltBau, Sammler, kacheln } from './welt.js';
 import { mitPaaren, DF } from './duelle.js';
 
 export const INFO = {
-  id:'stapel', name:'Stapelturm', kategorie:'1 gegen 1', spieler:[2,8], ort:'Baustelle über der Stadt', akzent:'#8affc8', musik:'stapel', runden:3, abstand:24, bis:20, zeit:40,
+  id:'stapel', name:'Stapelturm', kategorie:'1 gegen 1', spieler:[2,8], ort:'Baustelle über der Stadt', akzent:'#8affc8', musik:'stapel', runden:3, abstand:24, bis:20, zeit:180,
   regeln:'Lass die Etagen genau übereinander fallen. Wer zuerst 20 Etagen hat, gewinnt.',
   handy:{ stick:false, t:[] }, springen:false, geist:null, stupsen:false, freieMaus:true, tod:-1e9, keinFall:true, flug:{ r:24, h:9, blick:2 },
   hilfe:'Leertaste oder Klick: Etage fallen lassen', rundenText:'Jede Runde ein neuer Gegner und mehr Tempo.', eigeneTasten:[['Leertaste / Linksklick','Fallen lassen'],['Enter','Spieler 2']],
@@ -47,7 +47,7 @@ export class StackTower extends mitPaaren(Schiene) {
     this.weltTick(dt); this._dlNeu(); for(const q of this.paare) for(const a of q.d){ if(!a.g) continue; if(a.neu){ a.neu = false; for(let i=0;i<a.m.count;i++){ const l = a.L[i]; if(!l) _m.makeScale(0,0,0); else { _m.makeScale(l.w,H-0.03,l.d).setPosition(l.x,i*H+H/2,l.z); a.m.setColorAt(i,this._f(a,i)); } a.m.setMatrixAt(i,_m); } a.m.instanceMatrix.needsUpdate = a.m.instanceColor.needsUpdate = true; }
       const o = a.L[a.L.length-1], y = a.L.length*H+H/2, zeig = !q.zu && this.phase!=='end', off = this._off(a); a.c.visible = a.sch.visible = zeig; a.c.scale.set(a.w,H-0.03,a.dd); a.c.position.set(o.x+(a.ach ? 0 : off),y+(a.pause>0 ? a.pause*3 : 0),o.z+(a.ach ? off : 0)); this._f(a,a.L.length); a.c.material.color.copy(_c); a.c.material.emissive.copy(_c); a.sch.scale.set(a.ach ? a.w : WEG*2+a.w,0.02,a.ach ? WEG*2+a.dd : a.dd); a.sch.position.set(o.x,a.L.length*H+0.01,o.z); a.wackel = Math.max(0,(a.wackel||0)-dt*4); a.g.scale.y = 1-a.wackel*0.02; const h = a.p ? a.p.y : (a.ry = zu(a.ry??0.2,a.n*H+0.2,5,dt)); a.d.position.set(q.x+(a.seite ? TX+3.4 : -TX-3.4),h,0); if(a.rob) a.rob.position.y = h;
       for(let i=a.rest.length-1;i>=0;i--){ const r = a.rest[i]; if(!r.o){ r.o = new THREE.Mesh(this.bg,new THREE.MeshStandardMaterial({ color:this._f(a,r.i).clone(), roughness:0.4 })); r.o.scale.set(r.w,H-0.03,r.d); a.g.add(r.o); } r.t += dt; r.vy -= 22*dt; r.x += r.vx*dt; r.z += r.vz*dt; r.y += r.vy*dt; r.o.position.set(r.x,r.y+H/2,r.z); r.o.rotation.set(r.vz*r.t,0,-r.vx*r.t); if(r.t>2){ r.o.removeFromParent(); r.o.material.dispose(); a.rest.splice(i,1); } } }
-    this.uhr(this.phase==='play' ? INFO.zeit-this.spiel : null,INFO.zeit);
+   
   }
   _f(a, i){ return _c.setHSL((a.seite ? 0.9 : 0.5)+(a.seite ? 1 : -1)*i*0.012,0.85,0.5+0.1*(i%2)); }
   statusText(me){ return me?.q?.zu && this.phase==='play' ? 'Du schaust zu' : me?.a?.turbo>0 ? ['Turbo vom Gegner!',true] : 'Erster mit 20 Etagen'; }

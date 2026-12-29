@@ -13,7 +13,7 @@ export const INFO = {
   tasten:{ d:'Werfen', D:'WURF' }, hilfe:'Laufen: WASD · Werfen oder Fangen: Linksklick · Ausweichen: Leertaste', rundenText:'Eine Runde endet, wenn ein Team leer ist.',
   anleitung:[ { title:'Werfen', text:'Lauf über einen Ball, ziel und wirf mit Linksklick.' }, { title:'Zwei Leben', text:'Erst der zweite Treffer wirft dich raus.' }, { title:'Fangen', text:'Ohne Ball fängt der Linksklick. Dann ist der Werfer raus und einer von euch darf zurück.' }, { title:'Abgeworfen', text:'Du stehst jetzt hinter den Gegnern. Triff einen und du bist wieder drin.' } ],
 };
-const X = 11, Z = 6.6, AUS = 3.4, RB = 0.4, ZEIT = 40, WV = 20;
+const X = 11, Z = 6.6, AUS = 3.4, RB = 0.4, SCHLUSS = 60, STOPP = 180, WV = 20;
 
 export class DodgeBall extends mitTeams(Basis) {
   constructor(o){ super(o, INFO); this.R = X+3; this.B = []; this._welt(); }
@@ -29,7 +29,7 @@ export class DodgeBall extends mitTeams(Basis) {
   }
   statistik(){ return { treff:0, fang:0, zurueck:0 }; }
   auszeichnungen(){ return [ { title:'Kanonenarm', stat:'treff', min:2, text:v=>`${v} Gegner abgeworfen` }, { title:'Klebehände', stat:'fang', min:1, text:v=>`${v} Bälle gefangen` }, { title:'Stehaufmännchen', stat:'zurueck', min:1, text:v=>`${v}× zurück ins Feld gekämpft` } ]; }
-  aufbau(n){ for(const b of this.B) b.o?.removeFromParent(); this.B = []; const m = n<4 ? 2 : n<7 ? 3 : 4; for(let i=0;i<m;i++) this._ball(0,(i-(m-1)/2)*2.6); this.mehr = 14; }
+  aufbau(n){ for(const b of this.B) b.o?.removeFromParent(); this.B = []; const m = n<4 ? 2 : n<7 ? 3 : 4; for(let i=0;i<m;i++) this._ball(0,(i-(m-1)/2)*2.6); this.mehr = 14; this.ernst = false; }
   _ball(x, z){ const o = new THREE.Group(), k = new THREE.Mesh(this.bG,this.bM[2]), r = new THREE.Mesh(this.bR,stoff('#ff7a4a')); k.castShadow = true; o.add(k,r); this.buehne.add(o); this.B.push({ x, y:RB, z, vx:0, vy:0, vz:0, p:null, von:null, scharf:false, o, k }); }
   teamPlatz(t, k, von){ const s = t ? 1 : -1; return { x:s*(5+k%2*3), z:(k-(von-1)/2)*Math.min(3.6,10/von), y:0, face:-s*Math.PI/2 }; }
   teamBereit(){ for(const p of this.players){ Object.assign(p,{ ball:null, draus:false, cd:0, fang:0, fcd:0, wurf:0, leben:(this.players.length>6 ? 2 : 3)+(p.nr===0 ? Math.max(0,this.groesse[1-p.team]-this.groesse[p.team]) : 0), schutz:0 }); leibchen(p); this._zeig(p); } this._feldZahl(); }
@@ -43,9 +43,9 @@ export class DodgeBall extends mitTeams(Basis) {
   }
   _raus(p, w, wie){
     const o = { x:p.pos.x, y:p.y+1, z:p.pos.z }; this.klang.treffer(1); this.effekt.ausbruch(o,TEAM[p.team].f,0.9); this.effekt.funken(o,['#ffffff',TEAM[p.team].f],26,{ v:7, hoch:5 }); this.ruettel(p.m.human!=null ? 0.8 : 0.2); if(p.ball){ Object.assign(p.ball,{ p:null, scharf:false, vx:rnd(-2,2), vz:rnd(-2,2), vy:3 }); p.ball = null; } if(--p.leben>0){ p.schutz = 1.5; this._zeig(p); this.stoss(p,(p.team ? 1 : -1)*7,rnd(-2,2),5,0.4); return; }
-    p.draus = true; p.leben = 0; p.schutz = 0; p.fang = 0; const s = p.team ? 1 : -1; p.pos.x = -s*(X+1.8); p.pos.z = klemm(p.pos.z,-4,4); p.y = 0; p.vel.set(0,0,0); p.face = s*Math.PI/2; if(p.m.human===0){ this.camYaw = p.face; this.banner(wie==='fang' ? 'Gefangen!' : 'Abgeworfen!','Triff einen Gegner von hinten, dann darfst du zurück',1700,'#ff9a8b'); } this.effekt.blitz({ x:p.pos.x, y:1, z:p.pos.z },TEAM[p.team].f,3); this.klang.raus(); this.feed(w ? wie==='fang' ? `${w.m.name} fängt den Ball von ${p.m.name}` : `${w.m.name} trifft ${p.m.name}` : `${p.m.name} ist raus`,w ? TEAM[w.team].f : '#ffffff'); this._zeig(p); this._feldZahl(); this.jubel?.(0.8);
+    p.draus = true; p.leben = 0; p.schutz = 0; p.fang = 0; const s = p.team ? 1 : -1; p.pos.x = -s*(X+1.8); p.pos.z = klemm(p.pos.z,-4,4); p.y = 0; p.vel.set(0,0,0); p.face = s*Math.PI/2; if(p.m.human===0){ this.camYaw = p.face; this.banner(wie==='fang' ? 'Gefangen!' : 'Abgeworfen!',this.ernst ? 'Hilf deinem Team von hinten' : 'Triff einen Gegner von hinten, dann darfst du zurück',1700,'#ff9a8b'); } this.effekt.blitz({ x:p.pos.x, y:1, z:p.pos.z },TEAM[p.team].f,3); this.klang.raus(); this.feed(w ? wie==='fang' ? `${w.m.name} fängt den Ball von ${p.m.name}` : `${w.m.name} trifft ${p.m.name}` : `${p.m.name} ist raus`,w ? TEAM[w.team].f : '#ffffff'); this._zeig(p); this._feldZahl(); this.jubel?.(0.8);
   }
-  _rein(p){ if(!p.draus) return; p.draus = false; p.leben = 1; p.schutz = 1.6; p.stats.zurueck++; if(p.ball){ p.ball.p = null; p.ball = null; } const o = this.teamPlatz(p.team,p.nr,this.groesse[p.team]); p.pos.x = o.x; p.pos.z = o.z; p.y = 0; p.vel.set(0,0,0); p.face = o.face; if(p.m.human===0) this.camYaw = o.face; if(p.m.human!=null) this.banner('Wieder drin!','',900,'#7cff9b'); this.feed(`${p.m.name} ist wieder drin`,TEAM[p.team].f); this.effekt.blitz({ x:o.x, y:1, z:o.z },TEAM[p.team].f,3); this.klang.item(); this._zeig(p); this._feldZahl(); }
+  _rein(p){ if(!p.draus || this.ernst) return; p.draus = false; p.leben = 1; p.schutz = 1.6; p.stats.zurueck++; if(p.ball){ p.ball.p = null; p.ball = null; } const o = this.teamPlatz(p.team,p.nr,this.groesse[p.team]); p.pos.x = o.x; p.pos.z = o.z; p.y = 0; p.vel.set(0,0,0); p.face = o.face; if(p.m.human===0) this.camYaw = o.face; if(p.m.human!=null) this.banner('Wieder drin!','',900,'#7cff9b'); this.feed(`${p.m.name} ist wieder drin`,TEAM[p.team].f); this.effekt.blitz({ x:o.x, y:1, z:o.z },TEAM[p.team].f,3); this.klang.item(); this._zeig(p); this._feldZahl(); }
   immer(dt){
     for(const p of this.players){ p.cd -= dt; p.fang -= dt; p.fcd -= dt; p.wurf -= dt; if(p.schutz>0) p.schutz -= dt; } if(this.phase!=='play' && this.phase!=='end') return; const W = X+AUS-RB+0.1, D = this.D-RB+0.1;
     for(const b of this.B){
@@ -60,11 +60,12 @@ export class DodgeBall extends mitTeams(Basis) {
     this._feldZahl();
     for(const p of this.players) if(p.ball){ p.halt = (p.halt||0)+dt; if(p.halt>7){ const b = p.ball; p.ball = null; Object.assign(b,{ p:null, scharf:false, vx:(p.team ? -1 : 1)*(p.draus ? -9 : 9), vz:0, vy:4, t:0 }); p.cd = 1; if(p.m.human!=null) this.banner('Zu lange gehalten!','',800,'#ff9a8b'); } }
     if(this.spiel>this.mehr && this.B.length<7){ this.mehr += 8; this._ball(0,rnd(-4,4)); const b = this.B[this.B.length-1]; b.y = 9; this.banner('Noch ein Ball!','',800,'#ff7a4a'); this.klang.alarm(); }
-    const N = [0,1].map(t=>this.team(t).filter(p=>!p.draus).length); if(!N[0] || !N[1]) this.teamVorbei(N[0] ? 0 : N[1] ? 1 : null); else if(this.spiel>=ZEIT) this.teamVorbei(N[0]===N[1] ? null : N[0]>N[1] ? 0 : 1);
+    if(!this.ernst && this.spiel>=SCHLUSS){ this.ernst = true; this.banner('Jetzt zählt’s!','Wer raus ist, bleibt draußen',1900,'#ff7a4a'); this.klang.finale(); }   // ohne Uhr, aber ohne endloses Rein und Raus
+    const N = [0,1].map(t=>this.team(t).filter(p=>!p.draus).length); if(!N[0] || !N[1]) this.teamVorbei(N[0] ? 0 : N[1] ? 1 : null); else if(this.spiel>=STOPP) this.teamVorbei(N[0]===N[1] ? null : N[0]>N[1] ? 0 : 1);
   }
   rundeText(w){ const [a,b] = super.rundeText(w); return [a, this.sieg==null ? b : `noch ${this.team(this.sieg).filter(p=>!p.draus).length} im Feld`]; }
-  statusText(me){ if(!me) return 'Völkerball'; return me.draus ? ['Triff einen Gegner, um zurückzukommen',true] : me.ball ? me.halt>4.5 ? ['Wirf!',true] : 'Du hast einen Ball' : TEAM[me.team].name; }
-  spannung(){ return klemm(this.spiel/ZEIT,0,1); }
+  statusText(me){ if(!me) return 'Völkerball'; return me.draus ? [this.ernst ? 'Hilf deinem Team von hinten' : 'Triff einen Gegner, um zurückzukommen',true] : me.ball ? me.halt>4.5 ? ['Wirf!',true] : 'Du hast einen Ball' : TEAM[me.team].name; }
+  spannung(){ return klemm(this.spiel/SCHLUSS,0,1); }
   bot(p, dt){
     const E = this.level, A = p.ai, s = p.team ? 1 : -1; A.t -= dt; const G = this.players.filter(o=>o.team!==p.team && !o.draus); let zx = p.pos.x, zz = p.pos.z, ziel = null, akt = false, spr = false;
     if(A.t<=0){ A.t = rnd(0.6,1.4); A.wx = p.draus ? -s*(X+rnd(0.8,2.6)) : s*rnd(4,9.5); A.wz = rnd(-Z+0.8,Z-0.8); }
@@ -78,6 +79,6 @@ export class DodgeBall extends mitTeams(Basis) {
   optik(dt){
     this.weltTick(dt); for(const b of this.B){ b.o.position.set(b.x,b.y,b.z); if(!b.p){ b.o.rotation.x += b.vz*dt*1.8; b.o.rotation.z -= b.vx*dt*1.8; } b.k.material = b.scharf || b.p ? this.bM[(b.p||b.von).team] : this.bM[2]; if(b.scharf) this.effekt.hauch({ x:b.x, y:b.y, z:b.z },TEAM[b.von.team].f,1,{ gross:0.7, a:0.6, leben:0.28, add:0.6 }); else if(!b.p && b.y<0.6 && Math.random()<dt*2.5) this.effekt.funken({ x:b.x, y:b.y+0.3, z:b.z },'#ffffff',1,{ v:1, hoch:2 }); }
     for(const p of this.players) if(p.fang>0.38) this.effekt.welle({ x:p.pos.x, y:p.y+1, z:p.pos.z },'#7cff9b',1.2,0.25);
-    const me = this._me(); if(me && this.phase==='play'){ this.koennen('s',me.ball ? 'Werfen' : 'Fangen',me.ball ? 1 : me.draus ? 0 : 1-klemm(me.fcd/1.1,0,1),'Linksklick',me.ball ? '#ff7a4a' : '#7cff9b'); } else this.koennen('s',null); this.uhr(this.phase==='play' ? ZEIT-this.spiel : null,ZEIT);
+    const me = this._me(); if(me && this.phase==='play'){ this.koennen('s',me.ball ? 'Werfen' : 'Fangen',me.ball ? 1 : me.draus ? 0 : 1-klemm(me.fcd/1.1,0,1),'Linksklick',me.ball ? '#ff7a4a' : '#7cff9b'); } else this.koennen('s',null);
   }
 }

@@ -55,7 +55,7 @@ export const KURZ = {
   duell:{ ziel:'Drück den grünen Pfeil zuerst!', tipps:[['🟥','Rot ist eine Falle'],['✋','Zu früh verliert']], tasten:[['WASD','Pfeil drücken']] },
   sumo:{ ziel:'Ramm den Gegner von der Scheibe!', tipps:[['🏆','Drei Treffer gewinnen'],['🟥','Rote Ringe brechen weg']], tasten:[['WASD','Rollen'],['LEER','Rammen']] },
   stapel:{ ziel:'Bau zuerst 20 Etagen!', tipps:[['🎯','Genau stapeln'],['✨','3× perfekt gibt Bonus']], tasten:[['LEER','Fallen lassen']] },
-  panzer:{ ziel:'Triff den anderen Panzer fünfmal!', tipps:[['↗️','Schüsse prallen ab'],['⚠️','Auch auf dich selbst']], tasten:[['WASD','Fahren'],['MAUS','Zielen'],['LMB','Schießen']] },
+  panzer:{ ziel:'Triff den anderen Panzer dreimal!', tipps:[['↗️','Schüsse prallen ab'],['⚠️','Auch auf dich selbst']], tasten:[['WASD','Fahren'],['MAUS','Zielen'],['LMB','Schießen']] },
   viergewinnt:{ ziel:'Vier in eine Reihe!', tipps:[['↔️','Waagerecht, senkrecht, schräg'],['⏱️','Zu langsam? Es fällt zufällig']], tasten:[['LMB','Spalte wählen'],['AD','Bewegen'],['LEER','Fallen lassen']] },
   // ---- Teams ----
   schwerter:{ ziel:'Eine Taste schlägt zu, dieselbe wehrt ab!', tipps:[['⚔️','Freie Bahn? A, W oder D schlägt'],['🛡️','Pfeil leuchtet? Gleiche Taste wehrt ab'],['💫','Abgewehrt? Sofort zurückschlagen']], tasten:[['A','Links'],['W','Oben'],['D','Rechts']] },

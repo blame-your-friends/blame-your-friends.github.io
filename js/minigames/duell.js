@@ -9,7 +9,7 @@ import { weltBau, Sammler } from './welt.js';
 import { mitPaaren, DF } from './duelle.js';
 
 export const INFO = {
-  id:'duell', name:'Neon-Duell', kategorie:'1 gegen 1', spieler:[2,8], ort:'Marskolonie', akzent:'#ffd23f', musik:'duell', runden:3, abstand:22, bis:4, zeit:40,
+  id:'duell', name:'Neon-Duell', kategorie:'1 gegen 1', spieler:[2,8], ort:'Marskolonie', akzent:'#ffd23f', musik:'duell', runden:3, abstand:22, bis:4, zeit:180,
   regeln:'Warte auf den grünen Pfeil und drück ihn schneller als dein Gegner. Rot ist eine Falle!',
   handy:{ stick:false, t:[] }, springen:false, geist:null, stupsen:false, freieMaus:true, tod:-1e9, keinFall:true, flug:{ r:26, h:8, blick:2 },
   hilfe:'WASD: den grünen Pfeil drücken · Bei Rot nichts tun', rundenText:'Jede Runde ein neuer Gegner und mehr Fallen.', eigeneTasten:[['WASD','Pfeil drücken'],['Pfeile','Spieler 2']],
@@ -54,7 +54,7 @@ export class NeonDuel extends mitPaaren(Schiene) {
   optik(dt){
     this.weltTick(dt); this._dlNeu(); const mq = this._me()?.q; for(const q of this.paare){ this._male(q,q.zu ? 'n0' : q.ph==='los' ? 'g'+q.k : q.ph==='warten' ? (q.rot>0 ? 'r'+q.f : 'w0') : 'n0'); if(q.ph==='los' && q.tG===undefined){ q.tG = performance.now(); if(q===mq) this.klang.ton(1200,0.12,{ vol:0.12 }); } if(q===mq && q.rot>0 && !q.rk) this.klang.tick(0.6); q.rk = q.rot>0; const s = q.ph==='los' ? 1.18 : 1+Math.sin(this.t*2+q.i)*0.02; q.tafel.scale.setScalar(zu(q.tafel.scale.x,s,14,dt)); for(const a of q.d) if(a.rob){ const f = klemm(a.fall>0 ? Math.min((1.3-a.fall)*7,a.fall*3.5) : 0,0,1); a.rob.rotation.x = 0; a.rob.rotation.z = (a.seite ? -1 : 1)*f*1.35; a.rob.position.y = f*0.3; } }
     for(let i=this.kugeln.length-1;i>=0;i--){ const k = this.kugeln[i]; k.t += dt*4.5; k.m.position.set(k.x0+(k.x1-k.x0)*k.t,1.2,0); if(k.t>=1){ this.effekt.funken({ x:k.x1, y:1.2, z:0 },[DF[k.s],'#ffffff'],44,{ v:7, hoch:5, gross:0.26 }); this.effekt.ausbruch({ x:k.x1, y:1.1, z:0 },DF[k.s],0.8); this.klang.knall(0.45); k.m.removeFromParent(); this.kugeln.splice(i,1); } }
-    this.dz?.classList.toggle('hidden',!(this.phase==='play' && !this.zweiMenschen() && matchMedia('(pointer:coarse)').matches)); this.uhr(this.phase==='play' ? INFO.zeit-this.spiel : null,INFO.zeit);
+    this.dz?.classList.toggle('hidden',!(this.phase==='play' && !this.zweiMenschen() && matchMedia('(pointer:coarse)').matches));
   }
   statusText(me){ return me?.q?.zu && this.phase==='play' ? 'Du schaust zu' : 'Erster mit 4 Treffern'; }
   kamera(dt, cam){ const q = this._schau(), me = this._me(); if(!q) return true; const a = Math.max(1,1.5/cam.aspect), zw = this.zweiMenschen(), g = !zw || me.q===this.players.find(p=>p.m.human===1)?.q, s = !zw && me?.q===q && me.a.seite ? -1 : 1, w = g ? 1 : 2.3; this._dreh = s; const x = g ? q.x : 0; this._cx = zu(this._cx??x,x,5,dt); this._fov(cam,44); const e = this.phase==='end' && q.sieger!=null; this._e = zu(this._e||0,e ? 1 : 0,2.4,dt); const k = this._e, wx = q.d[q.sieger??0].x; cam.position.set((this._cx-s*0.8)*(1-k)+wx*k,3.6*(1-k)+2.2*k,s*(12.6*a*w*(1-k)+6*k)); cam.lookAt(this._cx*(1-k)+wx*k,2.2*(1-k)+1.4*k,0); return true; }

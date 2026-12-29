@@ -13,7 +13,7 @@ export const INFO = {
   tasten:{ d:'Hechten', D:'HECHT' }, hilfe:'Laufen: WASD · Hechten: Linksklick · Springen: Leertaste', rundenText:'Zwei Fahnen gewinnen die Runde.',
   anleitung:[ { title:'Fahne holen', text:'Lauf über die Fahne im gegnerischen Feld, dann ab nach Hause.' }, { title:'Hechten', text:'Linksklick springt nach vorn. Wer getroffen wird, verliert die Fahne.' }, { title:'Verteidigen', text:'In eurem Feld schickt ein Treffer die Gegner zurück zu ihrer Basis.' } ],
 };
-const X = 19, Z = 11, BX = 15.6, ZIEL = 2, ZEIT = 40;
+const X = 19, Z = 11, BX = 15.6, ZIEL = 2, STOPP = 180;
 
 export class FlagRush extends mitTeams(Basis) {
   constructor(o){ super(o, INFO); this.R = X; this._welt(); }
@@ -44,11 +44,11 @@ export class FlagRush extends mitTeams(Basis) {
     for(const p of this.players) if(p.am && p.padT<=0) for(const [x,z] of this.pads) if(hyp(p.pos.x-x,p.pos.z-z)<1.1){ p.padT = 3; p.tempoT = 2.4; p.tempoK = 1.45; this.effekt.welle({ x, y:0.05, z },'#ffd23f',2,0.4); if(p.m.human!=null){ this.klang.item(); this.banner('Turbo!','',500,'#ffd23f'); } }
     for(const f of this.F){ f.sperr = (f.sperr||0)-dt; if(!f.p && !f.da && (f.lt -= dt)<=0) this._heim(f); if(f.p || f.sperr>0) continue; for(const p of this.players) if(p.stun<=0 && hyp(p.pos.x-f.x,p.pos.z-f.z)<1.25 && p.y<1.7){ if(p.team===f.t){ if(!f.da){ this._heim(f); p.stats.rett++; this.feed(`${p.m.name} rettet die Fahne`,TEAM[f.t].f); this.klang.gut(); } } else if(!p.fl){ f.p = p; f.da = false; p.fl = f; p.schutz = 1.6; this.klang.item(); this.feed(`${p.m.name} hat die Fahne!`,TEAM[p.team].f); if(p.m.human!=null) this.banner('Du hast die Fahne!','Bring sie nach Hause',1200,TEAM[f.t].f); else if(this.meinTeam()===f.t && this._me()) this.banner('Eure Fahne ist weg!','',900,'#ff9a8b'); break; } } }
     for(const p of this.players) if(p.fl && hyp(p.pos.x-(p.team ? 1 : -1)*BX,p.pos.z)<2.4){ const f = p.fl; p.fl = null; this._heim(f); this.tp[p.team]++; this.teamStand(p.team,this.tp[p.team]); p.stats.fahnen++; p.c.cheer(); this.banner(`Punkt für ${TEAM[p.team].kurz}`,`${p.m.name} bringt die Fahne`,1600,TEAM[p.team].f); this.klang.finale(); this.jubel?.(1.4); this.effekt.konfetti({ x:p.pos.x, y:2.5, z:p.pos.z },90); if(this.tp[p.team]>=ZIEL){ this.teamVorbei(p.team); return; } }
-    if(this.spiel>=ZEIT) { const [a,b] = this.tp, [c,d] = this.nahT; this.teamVorbei(a!==b ? (a>b ? 0 : 1) : Math.abs(c-d)<0.5 ? null : c<d ? 0 : 1); }
+    if(this.spiel>=STOPP) { const [a,b] = this.tp, [c,d] = this.nahT; this.teamVorbei(a!==b ? (a>b ? 0 : 1) : Math.abs(c-d)<0.5 ? null : c<d ? 0 : 1); }
   }
   rundeText(w){ const [a,b] = super.rundeText(w); return [a, this.sieg==null ? b : this.tp[0]===this.tp[1] ? 'hat die Fahne am weitesten gebracht' : `gewinnt ${this.tp[this.sieg]} zu ${this.tp[1-this.sieg]}`]; }
   statusText(me){ if(!me) return 'Fahnenklau'; return me.fl ? ['Ab nach Hause!',true] : this.F[me.team].p ? ['Holt eure Fahne zurück!',true] : TEAM[me.team].name; }
-  spannung(){ return klemm(Math.max(this.spiel/ZEIT,Math.max(...(this.tp||[0]))/ZIEL),0,1); }
+  spannung(){ return klemm(Math.max(this.spiel/60,Math.max(...(this.tp||[0]))/ZIEL),0,1); }
   bot(p, dt){
     const E = this.level, A = p.ai, s = p.team ? 1 : -1, eig = this.F[p.team], fr = this.F[1-p.team], hx = s*BX; A.t -= dt; if(A.t<=0){ A.t = rnd(0.7,1.6); A.wz = rnd(-Z+2,Z-2); A.weg = pick([-1,1]); } let zx, zz, ziel = null, akt = false;
     const jaeger = this.team(p.team).filter(q=>!q.fl).reduce((a,q)=>{ const d = hyp(q.pos.x-eig.x,q.pos.z-eig.z); return !a || d<a[1] ? [q,d] : a; },null)?.[0];
@@ -59,6 +59,6 @@ export class FlagRush extends mitTeams(Basis) {
   figur(p){ if(p.hecht>0){ p.body.rotation.x = 1.15; p.body.position.y += 0.15; if(p.J?.ArmL) p.J.ArmL.rotation.x = p.J.ArmR.rotation.x = -2.9; } else if(p.fl && p.J?.ArmR) p.J.ArmR.rotation.x = -2.4; if(p.schutz>0 && p.stun<=0) p.body.visible = Math.sin(this.t*30)>-0.5; else p.body.visible = true; }
   optik(dt){
     this.weltTick(dt); const t = this.t; (this.F||[]).forEach((f,i)=>{ const o = this.fO[i]; o.position.set(f.x,f.y+(f.da ? 0 : f.p ? 0 : 0.1),f.z); o.rotation.z = f.p ? 0.2 : f.da ? 0 : 0.25; o.rotation.y = f.p ? f.p.face+Math.PI/2 : Math.sin(t*0.5)*0.3; const P = o.userData.tu.geometry.attributes.position; for(let k=0;k<P.count;k++){ const x = P.getX(k); P.setZ(k,Math.sin(x*4-t*(f.p ? 12 : 6))*0.13*x); } P.needsUpdate = true; o.userData.l.material.opacity = (f.p ? 0.32+Math.sin(t*10)*0.1 : 0.15)*klemm((o.position.distanceTo(this._cam.position)-9)/8,0,1); });
-    for(const p of this.players) if(p.fl && Math.random()<dt*14) this.effekt.funken({ x:p.pos.x, y:p.y+1.8, z:p.pos.z },TEAM[p.fl.t].f,1,{ v:1.5, hoch:1 }); const me = this._me(); if(me && this.phase==='play') this.koennen('s','Hechten',1-klemm(me.hcd/1.5,0,1),'Linksklick','#ffa04a'); else this.koennen('s',null); this.uhr(this.phase==='play' ? ZEIT-this.spiel : null,ZEIT); this.rand(me?.fl && this.phase==='play' ? 0.35 : 0,'#ffd23f');
+    for(const p of this.players) if(p.fl && Math.random()<dt*14) this.effekt.funken({ x:p.pos.x, y:p.y+1.8, z:p.pos.z },TEAM[p.fl.t].f,1,{ v:1.5, hoch:1 }); const me = this._me(); if(me && this.phase==='play') this.koennen('s','Hechten',1-klemm(me.hcd/1.5,0,1),'Linksklick','#ffa04a'); else this.koennen('s',null); this.rand(me?.fl && this.phase==='play' ? 0.35 : 0,'#ffd23f');
   }
 }

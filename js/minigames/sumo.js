@@ -7,7 +7,7 @@ import { weltBau, Sammler } from './welt.js';
 import { mitPaaren, DF } from './duelle.js';
 
 export const INFO = {
-  id:'sumo', name:'Kugel-Sumo', kategorie:'1 gegen 1', spieler:[2,8], ort:'Wirbelarena', akzent:'#ff9a4a', musik:'sumo', runden:3, abstand:23, bis:3, zeit:40,
+  id:'sumo', name:'Kugel-Sumo', kategorie:'1 gegen 1', spieler:[2,8], ort:'Wirbelarena', akzent:'#ff9a4a', musik:'sumo', runden:3, abstand:23, bis:3, zeit:180,
   regeln:'Ramm deinen Gegner von der Scheibe. Wer zuerst drei Treffer hat, gewinnt das Duell.',
   handy:{ stick:true, t:[['RAMMEN',0]] }, springen:false, geist:null, stupsen:false, freieMaus:true, tod:-1e9, keinFall:true, tasten:{ d:'Rammen' }, cd:2, flug:{ r:28, h:10, blick:0 },
   hilfe:'WASD: rollen · Leertaste: Rammen', rundenText:'Nach jedem Treffer zählt es 3, 2, 1. Jede Runde ein neuer Gegner. Ab Runde 2 stehen Prallpilze im Weg.', eigeneTasten:[['WASD','Rollen'],['Leertaste / Linksklick','Rammen'],['Pfeile + Enter','Spieler 2']],
@@ -76,7 +76,7 @@ export class BallSumo extends mitPaaren(Schiene) {
   figur(p){ p.body.scale.setScalar(0.74); }
   optik(dt){ this.weltTick(dt); this._dlNeu(); for(const q of this.paare){ this._ringe(q); for(const P of q.pilz){ const s = P.b>0 ? 1+Math.sin(P.b*25)*0.22 : 1; P.o.scale.set(s,2-s,s); P.o.visible = true; P.o.position.y = 0; } for(const a of q.d){ const dx = a.x-a.k.position.x, dz = a.z-a.k.position.z, l = hyp(dx,dz); if(l>1e-4 && l<2){ _q.setFromAxisAngle(_a.set(dz/l,0,-dx/l),l/KR); a.k.quaternion.premultiply(_q); } a.k.position.set(a.x,a.y+KR,a.z); a.k.children[0].material.opacity = a.dash>0 ? 0.55 : 0.28; if(a.rob){ a.rob.position.set(a.x,a.y+0.2,a.z); a.rob.scale.setScalar(0.72); if(hyp(a.vx,a.vz)>0.8) a.rob.rotation.y = Math.atan2(a.vx,a.vz); } } } this.wu.t.value += dt; const me = this._me(), S = this._schau();
     if(S && this.phase==='play' && !S.zu && !S.warte && S.w>0 && S.zl!==undefined){ const z = Math.ceil(S.w); if(z<S.zl && S.zl<=4 && S.w>0.05){ S.zl = z; if(z<=3 && S.s[0]+S.s[1]>0){ this.banner(String(z),'Gleich geht es weiter',850,'#ffd23f'); this.klang.tick(1); } } } else if(S && S.zl<4 && S.zl>0 && S.w<=0 && this.phase==='play' && !S.zu){ S.zl = 0; if(S.s[0]+S.s[1]>0){ this.banner('Los!','',600,'#7cff9b'); this.klang.gut(); } }
-    if(me?.a) this.koennen('s',this.phase==='play' && !me.q.zu ? 'Rammen' : null,1-Math.max(0,me.a.cd)/2,'Leertaste',DF[me.a.seite]); this.uhr(this.phase==='play' ? INFO.zeit-this.spiel : null,INFO.zeit); }
+    if(me?.a) this.koennen('s',this.phase==='play' && !me.q.zu ? 'Rammen' : null,1-Math.max(0,me.a.cd)/2,'Leertaste',DF[me.a.seite]); }
   statusText(me){ return me?.q?.zu && this.phase==='play' ? 'Du schaust zu' : 'Erster mit 3 Treffern'; }
   kamera(dt, cam){ const q = this._schau(), me = this._me(); if(!q) return true; const a = Math.max(1,cam.aspect<1 ? 1.15/cam.aspect : 1.5/cam.aspect); this._cx = zu(this._cx??q.x,q.x,5,dt); this._fov(cam,46); if(this.zweiMenschen()){ const g = me.q===this.players.find(p=>p.m.human===1)?.q, w = g ? 1 : 2.1, x = g ? this._cx : 0; cam.position.set(x+13*w*a,13*w*a,0); cam.lookAt(x,0,0); return true; }
     const s = this._s = me?.q===q && me.a.seite ? -1 : 1, e = this.phase==='end' && q.sieger!=null, w = q.d[q.sieger??0]; this._e = zu(this._e||0,e ? 1 : 0,2.4,dt); const k = this._e, A = q.d[me?.q===q ? me.a.seite : 0]; this._mz = zu(this._mz??0,klemm(A.z,-5,5)*0.25,3,dt); cam.position.set(this._cx*(1-k)+w.x*k,12*a*(1-k)+3.4*k,s*13.2*a*(1-k)+(w.z+s*7)*k+this._mz*(1-k)); cam.lookAt(this._cx*(1-k)+w.x*k,0*(1-k)+1.1*k,-s*0.3*(1-k)+w.z*k); return true; }
