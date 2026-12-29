@@ -13,11 +13,11 @@ const THEMEN = [
 ];
 const TEAMBILD = ['','⚔️','🤝','👥'];
 
-/** Alle Tabs mit ihren Spielen: [{ id, bild, name, teil, spiele:[Spiel…] }], jedes Spiel steht in genau einem */
+/** Alle Tabs mit ihren Spielen: [{ id, bild, name, spiele:[Spiel…] }], jedes Spiel steht in genau einem */
 export function auswahlTabs(){
   const frei = MINISPIELE.filter(m=>gruppeVon(m.id)===0), wo = id=>THEMEN.find(t=>t.spiele.includes(id)) || THEMEN[4], platz = (t,m)=>{ const i = t.spiele.indexOf(m.id); return i<0 ? -1 : i; };
   return [
-    ...THEMEN.map(t=>({ id:t.id, bild:t.bild, name:t.name, teil:'Alle gegen alle', spiele:frei.filter(m=>wo(m.id)===t).sort((a,b)=>platz(t,a)-platz(t,b)) })),
-    ...GRUPPEN.filter(g=>g.id>0).map(g=>({ id:'g'+g.id, bild:TEAMBILD[g.id], name:g.name, teil:'Duelle und Teams', spiele:MINISPIELE.filter(m=>gruppeVon(m.id)===g.id) })),
+    ...THEMEN.map(t=>({ id:t.id, bild:t.bild, name:t.name, spiele:frei.filter(m=>wo(m.id)===t).sort((a,b)=>platz(t,a)-platz(t,b)) })),
+    ...GRUPPEN.filter(g=>g.id>0).map(g=>({ id:'g'+g.id, bild:TEAMBILD[g.id], name:g.name, spiele:MINISPIELE.filter(m=>gruppeVon(m.id)===g.id) })),
   ].filter(t=>t.spiele.length);
 }

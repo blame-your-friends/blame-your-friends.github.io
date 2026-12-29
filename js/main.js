@@ -871,12 +871,10 @@ function zeigeNeu(){ for(const b of spielKnoepfe()) b.querySelector('.abzeichen'
 function zeigeMinispiele(){
   const grid = $('minispielGrid');
   if(!grid.children.length){
-    let teil = '';
     for(const tab of auswahlTabs()){
-      if(tab.teil!==teil){ const h = document.createElement('h3'); h.textContent = teil = tab.teil; $('minispielTabs').append(h); }
       const k = document.createElement('button'); k.type = 'button'; k.dataset.tab = tab.id; k.setAttribute('aria-pressed','false');
-      const bild = document.createElement('span'), punkt = document.createElement('i'), zahl = document.createElement('em'); bild.textContent = tab.bild; bild.setAttribute('aria-hidden','true'); punkt.className = 'wunschpunkt hidden'; zahl.textContent = tab.spiele.length;
-      k.append(bild, tab.name, punkt, zahl); k.addEventListener('click', ()=>zeigeTab(tab.id)); $('minispielTabs').append(k);
+      const bild = document.createElement('span'), punkt = document.createElement('i'); bild.textContent = tab.bild; bild.setAttribute('aria-hidden','true'); punkt.className = 'wunschpunkt hidden';
+      k.append(bild, tab.name, punkt); k.addEventListener('click', ()=>zeigeTab(tab.id)); $('minispielTabs').append(k);
       // Neue Spiele stehen in jedem Tab vorn
       [...tab.spiele].sort((a,b)=>NEUE_SPIELE.has(b.id)-NEUE_SPIELE.has(a.id)).forEach(m=>{
         const b = document.createElement('button'); b.type = 'button'; b.dataset.spiel = m.id; b.dataset.tab = tab.id;
@@ -885,7 +883,7 @@ function zeigeMinispiele(){
         const t = document.createElement('span'); t.textContent = m.text;
         const a = document.createElement('i'); a.className = 'abzeichen'; a.textContent = 'Neu';
         const w = document.createElement('div'); w.className = 'wuensche';
-        b.append(img, n, t, a, w); b.addEventListener('click', ()=>waehleMinispiel(m.id)); grid.append(b);
+        b.append(img, n, t, a, w); b.addEventListener('click', ()=>buehnenSpiel===m.id ? waehleMinispiel(m.id) : zeigeAufBuehne(m.id)); grid.append(b);
       });
     }
   }
@@ -911,7 +909,21 @@ function filtereMinispiele(){
   for(const b of spielKnoepfe()){ const da = s ? einfach(b.querySelector('b').textContent).includes(s) : b.dataset.tab===minispielTab; b.classList.toggle('hidden', !da); n += da; }
   for(const b of $('minispielTabs').querySelectorAll('button')){ const an = !s && b.dataset.tab===minispielTab; b.classList.toggle('an', an); b.setAttribute('aria-pressed', String(an)); }
   $('minispielLeer').classList.toggle('hidden', n>0); blendeMinispiele();
+  const da = [...spielKnoepfe()].filter(b=>!b.classList.contains('hidden')); $('ausBuehne').classList.toggle('leer', !n);
+  if(n) zeigeAufBuehne(da.some(b=>b.dataset.spiel===buehnenSpiel) ? buehnenSpiel : da[0].dataset.spiel);
 }
+// ----- Bühne: Das gewählte Spiel steht groß links. Maus und Tastatur wählen schon beim Drüberfahren, dann startet ein Klick;
+//       auf dem Handy wählt das erste Tippen aus, gestartet wird mit dem Knopf oder beim zweiten Tippen -----
+let buehnenSpiel = null;
+function zeigeAufBuehne(id){
+  const m = minispiel(id), B = $('ausBuehne'); buehnenSpiel = id; B.querySelector('img').src = spielbild(id); B.querySelector('b').textContent = m.name; B.querySelector('p').textContent = m.text;
+  B.querySelector('button').textContent = mode!=='lobby' || menschen()<2 ? 'Spielen' : party.isHost ? 'Für alle starten' : 'Wünschen';
+  for(const b of spielKnoepfe()) b.classList.toggle('gewaehlt', b.dataset.spiel===id);
+}
+const buehneVon = e=>{ const id = e.target.closest?.('[data-spiel]')?.dataset.spiel; if(id && id!==buehnenSpiel) zeigeAufBuehne(id); };
+$('minispielGrid').addEventListener('pointerover', e=>{ if(e.pointerType==='mouse') buehneVon(e); });
+$('minispielGrid').addEventListener('focusin', e=>{ if(e.target.matches(':focus-visible')) buehneVon(e); });
+$('ausBuehne').querySelector('button').addEventListener('click', ()=>buehnenSpiel && waehleMinispiel(buehnenSpiel));
 $('minispielSuche').addEventListener('input', ()=>{ filtereMinispiele(); $('minispielGrid').scrollTop = 0; });
 $('minispielSuche').addEventListener('keydown', e=>{ e.stopPropagation(); if(e.key!=='Escape') return; e.preventDefault(); if(e.target.value){ e.target.value=''; e.target.dispatchEvent(new Event('input')); } else closePanels(); });      // sonst reagiert die Lobby auf die Buchstaben
 // Unten ausblenden, solange noch Spiele folgen
