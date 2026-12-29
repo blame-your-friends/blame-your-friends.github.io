@@ -263,18 +263,16 @@
 
 <!-- Minispiele -->
 <div id="panelMinispiele" class="panel hidden" role="dialog" aria-label="Minispiele">
-  <div class="card breit">
-    <h2>Minispiele</h2>
-    <p id="minispielHinweis" class="hint"></p>
+  <div class="card auswahl">
+    <div class="aus-kopf"><h2>Minispiele</h2><p id="minispielHinweis" class="hint"></p><input id="minispielSuche" type="search" placeholder="Spiel suchen" aria-label="Spiel suchen" autocomplete="off" spellcheck="false"><button data-close class="aus-zu" aria-label="Schließen">✕</button></div>
     <div id="mixLeiste" class="mix-leiste">
       <div class="mix-text"><b>Party-Mix</b><span>Zufällige Spiele am Stück, wer am Ende die meisten Punkte hat, gewinnt.</span></div>
       <div class="mix-knoepfe"><button type="button" data-mix="3">3 Spiele</button><button type="button" data-mix="5" class="haupt" data-fokus>5 Spiele</button><button type="button" data-mix="8">8 Spiele</button></div>
       <label id="mixSchalter" class="mix-schalter"><input id="mixNurAlle" type="checkbox" checked><i></i>Nur alle gegen alle</label>
       <button type="button" id="btnZufall">Überrasch mich</button>
     </div>
-    <div id="minispielGruppen" class="mini-gruppen" role="group" aria-label="Zu einer Gruppe springen"></div>
-    <div id="minispielGrid" class="mini-grid"></div>
-    <button data-close>Schließen</button>
+    <div id="minispielTabs" class="aus-tabs" role="group" aria-label="Art des Spiels"></div>
+    <div class="aus-liste"><div id="minispielGrid" class="mini-grid"></div><p id="minispielLeer" class="hint hidden">Kein Spiel mit diesem Namen gefunden.</p></div>
   </div>
 </div>
 <button id="btnMinispielMenue" class="round hidden" aria-label="Pause">

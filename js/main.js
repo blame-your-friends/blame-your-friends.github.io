@@ -14,7 +14,8 @@ import { SKINS, SKIN_IDS, skinName, thumbUrl, loadSkin } from './skins.js';
 import { Music } from './music.js';
 import { Game } from './game.js';
 import { RULE_DEFS, defaultRules, cleanRules } from './rules.js';
-import { MINISPIELE, GRUPPEN, gruppeVon, minispiel, MinispielStarter } from './minigames/index.js';
+import { MINISPIELE, gruppeVon, minispiel, MinispielStarter } from './minigames/index.js';
+import { auswahlTabs } from './spielauswahl.js';
 import { spielbild } from './slotmaschine.js';
 import { coinsFor, helfer, showPodium } from './minigames/common.js';
 import { zeigeTafel } from './minigames/tafel.js';
@@ -850,6 +851,8 @@ function zeigeWuensche(){
   for(const b of spielKnoepfe()){
     const l = b.querySelector('.wuensche'); l.replaceChildren(...w.filter(e=>e[1]===b.dataset.spiel).map(([id])=>{ const m = members.find(p=>p.id===id), i = document.createElement('i'); i.textContent = m.name; i.style.setProperty('--c', m.color); return i; }));
   }
+  // Wünsche in anderen Tabs nicht übersehen
+  for(const b of $('minispielTabs').querySelectorAll('button')){ const n = w.filter(e=>[...spielKnoepfe()].some(k=>k.dataset.spiel===e[1] && k.dataset.tab===b.dataset.tab)).length, i = b.querySelector('.wunschpunkt'); i.classList.toggle('hidden', !n); i.textContent = n; i.title = n===1 ? 'Ein Wunsch' : `${n} Wünsche`; }
   $('btnZufall').textContent = w.length && party.isHost ? 'Wunsch auslosen' : 'Überrasch mich';
 }
 
@@ -867,22 +870,24 @@ const spielKnoepfe = ()=>$('minispielGrid').querySelectorAll('[data-spiel]');
 function zeigeNeu(){ for(const b of spielKnoepfe()) b.querySelector('.abzeichen').classList.toggle('hidden', !!gespielt[b.dataset.spiel] || !NEUE_SPIELE.has(b.dataset.spiel)); }
 function zeigeMinispiele(){
   const grid = $('minispielGrid');
-  if(!grid.children.length) for(const gr of GRUPPEN){
-    // In jeder Gruppe stehen neue Spiele vorn
-    const spiele = MINISPIELE.filter(m=>gruppeVon(m.id)===gr.id).sort((a,b)=>NEUE_SPIELE.has(b.id)-NEUE_SPIELE.has(a.id));
-    const h = document.createElement('h3'); h.dataset.gruppe = gr.id; h.textContent = gr.name; grid.append(h);
-    const sprung = document.createElement('button'); sprung.type = 'button'; sprung.dataset.gruppe = gr.id; sprung.textContent = gr.name;
-    const zahl = document.createElement('i'); zahl.textContent = spiele.length; sprung.append(zahl);
-    sprung.addEventListener('click', ()=>grid.scrollTo({ top:h.offsetTop - grid.offsetTop, behavior:'smooth' })); $('minispielGruppen').append(sprung);
-    spiele.forEach(m=>{
-      const b = document.createElement('button'); b.type = 'button'; b.dataset.spiel = m.id;
-      const img = document.createElement('img'); img.src = spielbild(m.id); img.alt = '';
-      const n = document.createElement('b'); n.textContent = m.name;
-      const t = document.createElement('span'); t.textContent = m.text;
-      const a = document.createElement('i'); a.className = 'abzeichen'; a.textContent = 'Neu';
-      const w = document.createElement('div'); w.className = 'wuensche';
-      b.append(img, n, t, a, w); b.addEventListener('click', ()=>waehleMinispiel(m.id)); grid.append(b);
-    });
+  if(!grid.children.length){
+    let teil = '';
+    for(const tab of auswahlTabs()){
+      if(tab.teil!==teil){ const h = document.createElement('h3'); h.textContent = teil = tab.teil; $('minispielTabs').append(h); }
+      const k = document.createElement('button'); k.type = 'button'; k.dataset.tab = tab.id; k.setAttribute('aria-pressed','false');
+      const bild = document.createElement('span'), punkt = document.createElement('i'), zahl = document.createElement('em'); bild.textContent = tab.bild; bild.setAttribute('aria-hidden','true'); punkt.className = 'wunschpunkt hidden'; zahl.textContent = tab.spiele.length;
+      k.append(bild, tab.name, punkt, zahl); k.addEventListener('click', ()=>zeigeTab(tab.id)); $('minispielTabs').append(k);
+      // Neue Spiele stehen in jedem Tab vorn
+      [...tab.spiele].sort((a,b)=>NEUE_SPIELE.has(b.id)-NEUE_SPIELE.has(a.id)).forEach(m=>{
+        const b = document.createElement('button'); b.type = 'button'; b.dataset.spiel = m.id; b.dataset.tab = tab.id;
+        const img = document.createElement('img'); img.loading = 'lazy'; img.src = spielbild(m.id); img.alt = '';
+        const n = document.createElement('b'); n.textContent = m.name;
+        const t = document.createElement('span'); t.textContent = m.text;
+        const a = document.createElement('i'); a.className = 'abzeichen'; a.textContent = 'Neu';
+        const w = document.createElement('div'); w.className = 'wuensche';
+        b.append(img, n, t, a, w); b.addEventListener('click', ()=>waehleMinispiel(m.id)); grid.append(b);
+      });
+    }
   }
   zeigeNeu(); zeigeWuensche();
   const andere = menschen()>1, allein = members.length<2;
@@ -891,14 +896,26 @@ function zeigeMinispiele(){
     : allein ? 'Du bist allein in der Party, deshalb spielen drei Bots mit.' : 'Es spielen alle aus deiner Party mit.';
   $('mixLeiste').classList.toggle('hidden', mode!=='lobby'); $('mixSchalter').classList.toggle('hidden', andere && !partyInfo.isHost);
   showPanel('panelMinispiele');
-  grid.scrollTop = 0; blendeMinispiele();
+  zeigeTab(minispielTab);
 }
-// Unten ausblenden, solange noch Spiele folgen, und oben die Gruppe hervorheben, die man gerade sieht
-function blendeMinispiele(){
-  const g = $('minispielGrid'), mehr = g.scrollTop + g.clientHeight < g.scrollHeight - 8; g.classList.toggle('mehr', mehr);
-  const h = [...g.querySelectorAll('h3')], oben = h.filter(x=>x.offsetTop - g.offsetTop <= g.scrollTop + g.clientHeight*.3).pop(), hier = mehr ? oben : h.at(-1);
-  for(const b of $('minispielGruppen').children) b.classList.toggle('an', b.dataset.gruppe===hier?.dataset.gruppe);
+// ----- Tabs und Suche: Es ist immer nur ein Tab zu sehen, die Suche geht über alle Spiele -----
+let minispielTab = 'rennen'; try{ minispielTab = localStorage.getItem('skynest-spieltab') || minispielTab; }catch(e){}
+const einfach = t=>t.toLowerCase().normalize('NFD').replace(/ß/g,'ss').replace(/[^a-z0-9]/g,'');      // Groß und klein, Umlaute und Leerzeichen sind egal
+function zeigeTab(id){
+  const tabs = [...$('minispielTabs').querySelectorAll('button')]; if(!tabs.some(b=>b.dataset.tab===id)) id = tabs[0].dataset.tab;
+  minispielTab = id; try{ localStorage.setItem('skynest-spieltab', id); }catch(e){} $('minispielSuche').value = ''; filtereMinispiele(); $('minispielGrid').scrollTop = 0;
+  tabs.find(b=>b.dataset.tab===id).scrollIntoView({ block:'nearest', inline:'center' });
 }
+function filtereMinispiele(){
+  const s = einfach($('minispielSuche').value); let n = 0;
+  for(const b of spielKnoepfe()){ const da = s ? einfach(b.querySelector('b').textContent).includes(s) : b.dataset.tab===minispielTab; b.classList.toggle('hidden', !da); n += da; }
+  for(const b of $('minispielTabs').querySelectorAll('button')){ const an = !s && b.dataset.tab===minispielTab; b.classList.toggle('an', an); b.setAttribute('aria-pressed', String(an)); }
+  $('minispielLeer').classList.toggle('hidden', n>0); blendeMinispiele();
+}
+$('minispielSuche').addEventListener('input', ()=>{ filtereMinispiele(); $('minispielGrid').scrollTop = 0; });
+$('minispielSuche').addEventListener('keydown', e=>{ if(e.code!=='Escape') e.stopPropagation(); });      // sonst reagiert die Lobby auf die Buchstaben
+// Unten ausblenden, solange noch Spiele folgen
+function blendeMinispiele(){ const g = $('minispielGrid'); g.classList.toggle('mehr', g.scrollTop + g.clientHeight < g.scrollHeight - 8); }
 $('minispielGrid').addEventListener('scroll', blendeMinispiele, { passive:true });
 addEventListener('resize', blendeMinispiele);
 $('btnMinispiele').addEventListener('click', zeigeMinispiele);

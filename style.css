@@ -313,21 +313,13 @@ input[type=range]{width:140px;accent-color:var(--accent)}
 @media (max-width:700px){ #wegwahl div{flex-direction:column} #wegwahl button{min-height:52px;padding:5px 16px 5px 10px} }
 
 /* ---------- Minispiele ---------- */
-.card.breit{width:min(860px,94vw)}
 /* Zwei Reihen sind zu sehen, die dritte schaut unten heraus; der Rest kommt beim Scrollen */
-.mini-grid{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:max-content;gap:14px;max-height:min(530px,calc(92vh - 190px));overflow-y:auto;overscroll-behavior:contain;padding:4px 12px 4px 4px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent}
-.mini-grid.mehr{-webkit-mask-image:linear-gradient(#000 calc(100% - 56px),transparent);mask-image:linear-gradient(#000 calc(100% - 56px),transparent)}
-.card .mini-grid button{display:grid;align-content:start;gap:4px;padding:8px 8px 12px;text-align:left;border-radius:18px;border:2px solid transparent;background:linear-gradient(180deg,#26306a,#18204a);transition:transform .12s,border-color .12s}
-.card .mini-grid button:hover{transform:translateY(-3px);border-color:var(--accent);background:linear-gradient(180deg,#2d3980,#1c2656)}
-.mini-grid img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:#1d2552}
-.mini-grid b{font-family:Unbounded,sans-serif;font-size:15px;padding:4px 4px 0}
-.mini-grid span{font-size:13px;font-weight:400;line-height:1.35;color:var(--dim);padding:0 4px}
 /* über den Titelbildschirmen der Minispiele (z-index 40) */
 #btnMinispielMenue{position:fixed;left:14px;top:14px;z-index:42}
 #panelMinispielMenue{z-index:45}
 #fade{z-index:46}
 #toast{z-index:47}
-@media (max-width:700px){ .tabs button{padding:8px 11px} .mini-grid{grid-template-columns:1fr 1fr} .msg-btns{flex-wrap:wrap} }
+@media (max-width:700px){ .tabs button{padding:8px 11px} .msg-btns{flex-wrap:wrap} }
 @media (max-width:700px){ body .rl-title{display:none} }   /* langer Name läge sonst unter der Ampel */
 @media (min-width:701px) and (max-width:1000px){ body .mg.tl .mg-status{top:84px} }   /* Treppenlauf: Anzeige lag über den Namen */
 @media (min-width:761px) and (max-width:1100px){ body .sr-top{width:calc(100vw - 420px)} }   /* Sniper Run: Munition lag über den Namen */
@@ -558,28 +550,48 @@ input[type=range]{width:140px;accent-color:var(--accent)}
 .mix-schalter input:checked+i{background:#2fc77a} .mix-schalter input:checked+i::after{transform:translateX(20px)} .mix-schalter input:focus-visible+i{outline:3px solid #ffe27a;outline-offset:2px}
 .card .mix-leiste button{width:auto;margin:0;padding:10px 14px;font-size:14px;border-radius:13px;white-space:nowrap}
 .card .mix-leiste button.haupt{background:linear-gradient(180deg,#ffe27a,#ffb52e);color:#2a1a00;border-color:transparent}
-.mini-grid{max-height:min(530px,calc(92vh - 335px))}
-.mini-grid h3{grid-column:1/-1;margin:14px 4px 0;font-family:Unbounded,sans-serif;font-size:18px;text-align:left}
-.mini-grid h3:first-child{margin-top:0}
-.mini-gruppen{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.card .mini-gruppen button{width:auto;margin:0;padding:9px 6px;font-size:14px;border-radius:13px;white-space:nowrap}
-.card .mini-gruppen button.an{background:var(--accent);color:#2a1a00;border-color:transparent}
-.mini-gruppen i{margin-left:7px;font-style:normal;opacity:.65}
-@media (max-width:700px){ .mini-gruppen{grid-template-columns:1fr 1fr} .mini-grid{max-height:calc(92vh - 430px);min-height:180px} #panelMinispiele .mix-text span{display:none} #panelMinispiele .mix-leiste{gap:8px} .card .mini-gruppen button{min-height:42px} }
 #fade .pt{bottom:20vh;--h:clamp(20px,calc((80vh - 130px)/var(--n) - 6px),48px)}
 body.mit-controller :is(button,select,input):focus{outline:3px solid var(--cyan);outline-offset:3px}
 .mixstart{display:grid;gap:2px;width:100%;margin-bottom:10px;padding:10px 18px;border-radius:18px;border:1px solid rgba(255,255,255,.3);font:800 17px Unbounded,Rubik,sans-serif;color:#fff;background:linear-gradient(100deg,#e2418c,#7a55f0 55%,#2f9fe8);box-shadow:0 8px 22px rgba(20,10,60,.4);cursor:pointer;transition:transform .12s,filter .12s}
 .mixstart:hover{transform:translateY(-2px);filter:brightness(1.1)} .mixstart small{font:600 12px Rubik,sans-serif}
 @media (max-height:520px){ .mixstart{padding:6px 14px;margin-bottom:6px;font-size:14px} .mixstart small{display:none} }
 /* „Neu“ in der Minispielauswahl */
-.card .mini-grid button{position:relative}
-.abzeichen{position:absolute;top:16px;right:16px;padding:4px 10px;border-radius:99px;font:800 12px Rubik,sans-serif;color:#fff;background:linear-gradient(100deg,#e2418c,#7a55f0);box-shadow:0 3px 10px rgba(0,0,0,.4)}
-/* Handy quer: Platz für die Spiele statt für Text */
-@media (max-height:520px){ #panelMinispiele .card{padding:10px 18px;gap:8px} #panelMinispiele .card h2{margin:0;font-size:18px} #minispielHinweis,.mix-text span{display:none} .mix-leiste{padding:6px 12px} .mini-gruppen{gap:6px} .card .mini-gruppen button{padding:5px;font-size:12px;min-height:34px} #panelMinispiele .mix-leiste button,#panelMinispiele .card>button{min-height:38px;padding-block:6px} .mini-grid{max-height:calc(100vh - 222px)} .mini-grid h3{font-size:14px;margin-top:6px} #panelMinispiele .card>button{padding:8px} }
+.abzeichen{position:absolute;top:10px;right:10px;padding:3px 9px;border-radius:99px;font:800 12px Rubik,sans-serif;color:#fff;background:linear-gradient(100deg,#e2418c,#7a55f0);box-shadow:0 3px 10px rgba(0,0,0,.4)}
 /* Emotes treten zurück, solange eine große Ansage steht */
 body:has(.mg-banner:not(.hidden)) .nx-bub:not(.raus){opacity:.25!important}
-.wuensche{position:absolute;left:16px;right:16px;top:16px;display:flex;flex-wrap:wrap;gap:4px;pointer-events:none;max-width:62%}
+.wuensche{position:absolute;left:10px;right:10px;top:10px;display:flex;flex-wrap:wrap;gap:4px;pointer-events:none;max-width:62%}
 .wuensche i{font:700 12px Rubik,sans-serif;padding:3px 9px;border-radius:99px;color:#fff;background:rgba(10,12,40,.88);border:2px solid var(--c);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* Handy quer: die Rollenkarte der Teamspiele rückt oben links in die Ecke, damit die Mitte frei bleibt */
 @media(max-height:480px){.mg .rk{left:12px!important;right:auto!important;margin:0!important;top:10px!important;bottom:auto!important;transform:none!important;width:auto!important;max-width:186px!important;padding:6px 12px!important;border-radius:13px!important} .mg .rk b{font-size:14px!important} .mg .rk span{font-size:11px!important;line-height:1.25}}
+
+/* Minispielauswahl: links die Tabs, rechts höchstens zwölf Spiele, am Computer ohne Scrollen (js/spielauswahl.js) */
+.card.auswahl{width:min(1320px,95vw);height:min(840px,94vh);padding:18px 20px 20px;display:grid;grid-template:auto auto minmax(0,1fr)/196px minmax(0,1fr);gap:12px 18px;box-sizing:border-box}
+.aus-kopf{grid-column:1/-1;display:flex;align-items:center;gap:16px} .card .aus-kopf h2{margin:0} .aus-kopf .hint{flex:1;min-width:0}
+.aus-kopf input{width:190px;box-sizing:border-box;min-height:42px;padding:0 14px;border-radius:13px;border:1px solid var(--line);background:rgba(8,12,34,.55);color:#fff;font:600 16px Rubik,sans-serif} .aus-kopf input::placeholder{color:var(--dim)}
+.card .aus-zu{flex:none;width:42px;min-height:42px;margin:0;padding:0;border-radius:13px;font-size:17px}
+.auswahl .mix-leiste{grid-column:1/-1;flex-wrap:nowrap;margin:0;padding:8px 14px} .auswahl .mix-text{flex:1 1 auto} .auswahl .mix-text span{font-size:12px} .card.auswahl .mix-schalter{flex:none;font-size:14px}
+.aus-tabs{grid-column:1;display:flex;flex-direction:column;gap:5px;overflow-y:auto;scrollbar-width:none}
+.aus-tabs h3{margin:8px 4px 1px;font:700 12px Rubik,sans-serif;color:var(--dim)} .aus-tabs h3:first-child{margin-top:0}
+.card .aus-tabs button{display:flex;align-items:center;gap:10px;flex:none;width:100%;margin:0;padding:0 12px;min-height:42px;border-radius:13px;border-color:transparent;font-size:15px;text-align:left;white-space:nowrap}
+.card .aus-tabs button.an{background:var(--accent);color:#2a1a00} .aus-tabs em{margin-left:auto;font-style:normal;font-size:13px;opacity:.65}
+.wunschpunkt{padding:1px 8px;border-radius:99px;background:#e2418c;color:#fff;font:800 12px/1.5 Rubik,sans-serif} .wunschpunkt.hidden{display:none}
+.aus-liste{min-height:0;position:relative} #minispielLeer{padding:20px 6px} #minispielLeer.hidden{display:none}
+.mini-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:max-content;gap:12px;max-height:100%;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;padding:4px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent}
+.mini-grid.mehr{-webkit-mask-image:linear-gradient(#000 calc(100% - 40px),transparent);mask-image:linear-gradient(#000 calc(100% - 40px),transparent)}
+.card .mini-grid button{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;margin:0;padding:0 0 9px;min-height:0;text-align:left;overflow:hidden;border-radius:16px;border:2px solid transparent;background:linear-gradient(180deg,#26306a,#18204a);transition:transform .12s,border-color .12s} .card .mini-grid button.hidden{display:none}
+.card .mini-grid button:hover,.card .mini-grid button:focus-visible{transform:translateY(-2px);border-color:var(--accent);background:linear-gradient(180deg,#2d3980,#1c2656)}
+.mini-grid img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;background:#1d2552}
+.mini-grid b{display:block;font-family:Unbounded,sans-serif;font-size:14px;line-height:1.2;padding:8px 10px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini-grid button>span{display:block;font-size:12.5px;font-weight:400;line-height:1.3;color:var(--dim);padding:0 10px}
+@media (max-height:900px){ .mini-grid img{aspect-ratio:5/2} }
+@media (max-height:750px){ .mini-grid{gap:9px 12px} .mini-grid img{aspect-ratio:8/3} }
+/* Handy und schmale Fenster: Tabs als Leiste zum Wischen */
+@media (max-width:860px),(max-height:520px){
+  .card.auswahl{height:94vh;height:94dvh;padding:12px;gap:10px;grid-template:auto auto auto minmax(0,1fr)/minmax(0,1fr)}
+  .aus-tabs{flex-direction:row;gap:6px;overflow:auto hidden} .aus-tabs h3{display:none} .card .aus-tabs button{width:auto;gap:7px;min-height:44px;font-size:14px}
+  .aus-kopf{gap:10px} .aus-kopf .hint,.auswahl .mix-text span{display:none} .card .aus-kopf h2{font-size:18px} .aus-kopf input{flex:1;min-width:0;width:auto} .card .aus-zu{width:44px;min-height:44px}
+}
+@media (max-width:860px) and (min-height:521px){ .mini-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px} .mini-grid img{aspect-ratio:2/1} .auswahl .mix-leiste{flex-wrap:wrap;gap:8px} .auswahl .mix-text{flex:1 0 100%} }
+@media (max-width:560px) and (min-height:521px){ .mini-grid{grid-template-columns:1fr 1fr} .mini-grid b{font-size:12.5px} .mini-grid button>span{font-size:12px} .auswahl .mix-leiste{padding:8px 10px} .auswahl .mix-text b{font-size:14px} .auswahl .mix-knoepfe{flex:1 0 100%} .card.auswahl .mix-knoepfe button{flex:1;padding:8px 4px;min-height:44px} .card.auswahl .mix-schalter{flex:1 0 auto;font-size:13px;gap:7px} .card.auswahl #btnZufall{padding:8px 10px;font-size:13px;min-height:44px} }
+@media (max-height:520px){ .card.auswahl{padding:8px 12px;gap:6px} .auswahl .mix-leiste{padding:4px 10px} .card.auswahl .mix-leiste button,.card .aus-tabs button{min-height:36px;padding-block:4px} .aus-kopf input,.card .aus-zu{min-height:36px} .mini-grid{gap:8px} }
