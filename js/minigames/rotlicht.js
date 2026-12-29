@@ -27,6 +27,7 @@ import { createCharacter } from '../characters.js';
 import { SKINS } from '../skins.js';
 import { showIntro, showPodium, isPodiumActive, pickAwards, getFx, announce } from './common.js';
 import { neu, leise, spielZeit, zeitlupe, zeitlupeAus, nxRoot, geisterLeiste, createEmotes, istTouch } from './neu.js';
+import { zeitText } from './gesammelt.js';
 import { createZoom, hinterKopf } from './kamera.js';
 // Ansagen laufen über announce() aus common.js: nur hinterlegte Aufnahmen (registerVoice), sonst stumm.
 
@@ -1756,7 +1757,7 @@ export class RedLightGuard {
     const fin = runners.filter(p=>p.done).sort((a,b)=>a.finishT-b.finishT);
     const fail = runners.filter(p=>!p.done).sort((a,b)=>(a.progress??999)-(b.progress??999));
     const order = this.guardWins ? [this.guard, ...fin, ...fail] : [...fin, this.guard, ...fail];
-    return order.map((p,i)=>({ id:p.m.id, name:p.m.name, color:p.m.color, place:i+1, role:p.role==='guard' ? 'Wächter' : 'Läufer' }));
+    return order.map((p,i)=>({ id:p.m.id, name:p.m.name, color:p.m.color, place:i+1, role:p.role==='guard' ? 'Wächter' : 'Läufer', gesammelt:p.role==='guard' ? `${p.st.hits} erwischt` : p.done ? zeitText(p.finishT,Math.min(...fin.map(q=>q.finishT))) : `noch ${Math.max(1,Math.round(p.progress??0))} m` }));
   }
   _showResult(){
     this._resultShown = true;

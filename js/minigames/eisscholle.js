@@ -20,6 +20,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createCharacter } from '../characters.js';
 import { showIntro, showPodium, announceOne, getFx, pickAwards, fuehrerKrone } from './common.js';
+import { sammle, rundeGesammelt, allesGesammelt, UEBER } from './gesammelt.js';
 import { zeigeTafel, TAFEL_ZEIT } from './tafel.js';
 import { mische, istMensch, eingabe, blickVon, kosmetik } from './netz.js';
 import { neu, leise, spielZeit, zeitlupe, zeitlupeAus, nxRoot, geisterLeiste, geisterLook, geistTasten, geistFlugText, geistAktionText, createEmotes, istTouch } from './neu.js';
@@ -707,7 +708,7 @@ export class IceFloe {
   }
   /** Punkte der Runde: jeder bekommt so viele, wie andere vor ihm rausgeflogen sind */
   _werten(){
-    this.gewertet = true; const folge = [...this._alive(), ...this.out.slice().reverse()], n = folge.length;
+    this.gewertet = true; sammle(this,UEBER); const folge = [...this._alive(), ...this.out.slice().reverse()], n = folge.length;
     folge.forEach((p,i)=>{ p.vorher = p.punkte; p.plus = n-1-i+(p.kopf||0); p.punkte += p.plus; p.platz = i+1; if(!i) p.siege++; p.pkt.textContent = p.punkte; });
   }
   /** Gesamtstand; bei Gleichstand zählen Rundensiege, dann die letzte Runde */
@@ -716,7 +717,7 @@ export class IceFloe {
     clearTimeout(this._bannerT); this.hud.banner.classList.add('hidden'); const zwei = this.players.some(p=>p.m.human===1);
     this.hud.root.classList.add('tafel'); if(this.nx) this.nx.style.display = 'none';
     this.tafel = zeigeTafel({ root:this.hud.root, titel:'Punktestand', runde:this.runde, runden:this.runden, farbe:'#6fd8ff',
-      zeilen:this._stand().map(p=>({ id:p.m.id, name:p.m.name, color:p.m.color, skin:p.m.skin, ich:p.m.human==null ? false : zwei ? 'P'+(p.m.human+1) : true, vorher:p.vorher, plus:p.plus, punkte:p.punkte })) });
+      zeilen:this._stand().map(p=>({ id:p.m.id, name:p.m.name, color:p.m.color, skin:p.m.skin, ich:p.m.human==null ? false : zwei ? 'P'+(p.m.human+1) : true, vorher:p.vorher, plus:p.plus, punkte:p.punkte, gesammelt:rundeGesammelt(this,p.m.id) })) });
   }
   _naechsteRunde(){
     const liste = this.players.map(p=>({ m:p.m, punkte:p.punkte, siege:p.siege, vorher:p.vorher, plus:p.plus, platz:p.platz, stats:p.stats }));
@@ -1051,7 +1052,7 @@ export class IceFloe {
     for(let i=0;i<l.length;i++) for(let j=i+1;j<l.length;j++){ const a = l[i], b = l[j]; if(Math.abs(a.y-b.y)>1.2) continue; let dx = b.pos.x-a.pos.x, dz = b.pos.z-a.pos.z, d = Math.hypot(dx,dz); const m = R_PLAYER*2; if(d<m){ if(d<1e-4){ dx = 1; dz = 0; d = 1; } dx/=d; dz/=d; const u = (m-Math.min(d,m))/2; a.pos.x -= dx*u; a.pos.z -= dz*u; b.pos.x += dx*u; b.pos.z += dz*u; const v = (a.vel.x-b.vel.x)*dx+(a.vel.z-b.vel.z)*dz; if(v>0){ const s = v*0.65; a.vel.x -= dx*s; a.vel.z -= dz*s; b.vel.x += dx*s; b.vel.z += dz*s; if(v>4){ this.sfx.hit(0); if(v>5.5){ b.von = a; b.vonT = 2.5; } } } } }
   }
   _raus(p){
-    p.alive = false; p.weg = 0; this.out.push(p); this._spritzer(p.pos.x, p.pos.z, 1.3); this.sfx.splash(); p.c.hide(); p.ring.visible = false; p.chip.classList.add('out'); this.arena.jubel = 1.6;
+    p.alive = false; p.weg = 0; this.out.push(p); p.rausT = this.spiel; this._spritzer(p.pos.x, p.pos.z, 1.3); this.sfx.splash(); p.c.hide(); p.ring.visible = false; p.chip.classList.add('out'); this.arena.jubel = 1.6;
     const k = p.vonT>0 && p.von && p.von!==p ? p.von : null;
     if(k){ k.stats.kicks++; this._feed(`${k.m.name} schubst ${p.m.name} ins Wasser`, k.m.color); if(p===this.koenig){ k.kopf = (k.kopf||0)+1; this._feed(`Kopfgeld: +1 Punkt für ${k.m.name}`, '#ffd23f'); } if(k.m.human!=null) this._banner('Platsch!', `Du hast ${p.m.name} erwischt`, 1300); this.emotes?.bot(k, 0, 0.6); }
     else this._feed(p.grund==='pingu' && p.stats.pingu ? `${p.m.name} wurde vom Pinguin abgeräumt` : `${p.m.name} ist ins Wasser gerutscht`, p.m.color);
@@ -1195,7 +1196,7 @@ export class IceFloe {
 
   // ---------- Ergebnis ----------
   /** Gesamtwertung über alle Runden, Platz 1 zuerst */
-  ranking(){ if(!this.gewertet) this._werten(); return this._stand().map((p,i)=>({ id:p.m.id, name:p.m.name, color:p.m.color, skin:p.m.skin, place:i+1, punkte:p.punkte })); }
+  ranking(){ if(!this.gewertet) this._werten(); return this._stand().map((p,i)=>({ id:p.m.id, name:p.m.name, color:p.m.color, skin:p.m.skin, place:i+1, punkte:p.punkte, gesammelt:allesGesammelt(this,p.m.id,p.punkte) })); }
   awards(){
     return pickAwards([
       { title:'Rausschmeißer', stat:'kicks', min:1, text:v=>`${v} ins Wasser geschubst` },

@@ -1,9 +1,11 @@
-// Minispiel „Abfahrt“ (alle gegen alle, 2–8 Spieler, Idee von Claude): Snowboardrennen den Berg hinunter, jede Runde eine neue Piste.
+// Minispiel „Abfahrt“ (alle gegen alle, 2–8 Spieler, Idee von Claude): Hoverboardrennen (Jans ION) den Berg hinunter, jede Runde eine neue Piste.
 // Pfeile geben Schub, Schanzen werfen in die Luft: Leertaste macht dort einen Salto. Sauber gelandet gibt es Turbo, sonst einen Sturz. Linksklick rempelt.
 import * as THREE from 'three';
 import { klemm, hyp, eingabe } from './basis.js';
 import { Schiene, zu } from './schiene.js';
 import { V, rnd, pick, TAU, neon, stoff, teil, fuege, klotz, mat4 } from './kulisse.js';
+import { modellTeil } from './modell.js';
+import ION from './ion-modell.js';
 import { weltBau, weltMit, kacheln, Sammler, rennLeiste } from './welt.js';
 
 export const INFO = {
@@ -12,6 +14,7 @@ export const INFO = {
   hilfe:'A und D: Lenken · Leertaste: Springen, in der Luft Salto · Linksklick: Rempeln', rundenText:'Jede Runde eine neue Piste.', eigeneTasten:[['A / D','Lenken'],['Leertaste','Springen, in der Luft: Salto'],['Linksklick','Rempeln'],['Pfeile + Enter','Spieler 2 (Pfeil hoch rempelt)']],
   anleitung:[ { title:'Lenken', text:'Weiche Felsen und Bäumen aus und nimm die blauen Pfeile mit.' }, { title:'Salto', text:'Drück in der Luft die Leertaste. Wer fertig gedreht landet, bekommt Turbo.' }, { title:'Rempeln', text:'Linksklick schubst, wer direkt neben dir fährt.' } ],
 };
+const ION_K = 0.4, SCHWEBE = 0.3;      // Größe des Hoverboards, Höhe über dem Schnee
 const L = 760, B = 7.2, ZEIT = 45, V0 = 23, PLATZ = [10,7,5,4,3,2,1,0];
 
 // ----- Durchscheinen: Wer im Bild vor der eigenen Figur steht oder die Kamera streift, wird als feines Punktraster gezeichnet -----
@@ -35,7 +38,7 @@ export class Downhill extends Schiene {
   _welt(){
     weltBau(this, { farben:['#6fe0ff','#ff7ad0','#ffd23f'], nebel:'#8a9ae8', dichte:0.0052, himmel:{ oben:'#1c1c6e', mitte:'#6a5ad0', glut:'#ffb0c8', unten:'#a8b8f4', glutH:4, sterne:0.8, wolken:'#ffb8e0', nordlicht:'#6affd8' }, licht:{ oben:'#eef4ff', unten:'#7a86d8', hemi:1.25, sonne:'#ffe0c8', stark:2.3, bereich:34, von:[-20,34,14], gegen1:'#6fe0ff', gegen2:'#ff7ad0' }, stadt:false, verkehr:false, kegel:false });
     { const S = new Sammler(); for(let i=0;i<26;i++){ const a = i/26*TAU, r = 210+(i*37%60), h = 70+(i*53%80); S.geo(new THREE.ConeGeometry(60+(i%4)*12,h,6),['#6a72c8','#5a62b8','#7a80d4'][i%3],mat4(Math.cos(a)*r,-60+h/2,Math.sin(a)*r,0,i,0)).geo(new THREE.ConeGeometry(21+(i%4)*4,h*0.35,6),'#f4f6ff',mat4(Math.cos(a)*r,-60+h*0.83,Math.sin(a)*r,0,i,0)); } const b = S.netz({ flatShading:true }); b.children[0].castShadow = b.children[0].receiveShadow = false; this.berge = b; this.ferne.add(b); }
-    this.brettG = fuege([ teil(klotz(0.62,0.08,2.0,0.3,0.03,6),'#ffffff'), teil(klotz(0.64,0.03,1.0,0.25,0.01,4),'#303060',mat4(0,0.075,0)) ]);
+{ const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 64; const v = g.createRadialGradient(32,32,2,32,32,32); v.addColorStop(0,'rgba(255,255,255,.9)'); v.addColorStop(0.45,'rgba(255,255,255,.35)'); v.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle = v; g.fillRect(0,0,64,64); this.scheinT = new THREE.CanvasTexture(c); this.scheinG = new THREE.PlaneGeometry(1.7,3.3).rotateX(-Math.PI/2); }
     this.sm = new THREE.MeshStandardMaterial({ vertexColors:true, roughness:0.75, metalness:0 }); this.schnee = new THREE.InstancedMesh(new THREE.SphereGeometry(0.06,6,5),new THREE.MeshBasicMaterial({ color:'#ffffff', transparent:true, opacity:0.85 }),220); this.schnee.frustumCulled = false; this._fl = Array.from({ length:220 },()=>[rnd(-22,22),rnd(-2,16),rnd(-34,8),rnd(1,3)]); this.world.add(this.schnee);
   }
   // ----- Runde -----
@@ -65,7 +68,12 @@ export class Downhill extends Schiene {
   }
   _kurs(s){ return Math.atan2(this._cx(s+1)-this._cx(s-1),2); } _nei(s){ return Math.atan2(this._hy(s-1)-this._hy(s+1),2); }
   platz(i, n){ const x = (i-(n-1)/2)*Math.min(1.9,13/n); return { x, y:this._hy(0), z:0, face:Math.PI }; }
-  bereitgestellt(){ this._ziel = 0; this.players.forEach((p,i)=>{ Object.assign(p,{ s:0, bx:p.pos.x, v:0, vx:0, hh:0, vh:0, luft:false, salto:0, dreh:0, turbo:0, sturz:0, remT:0, remC:0, remR:1, ziel_:0, kiX:p.pos.x, kiT:0, ein:0, spr:false, rem:false, fPl:0 }); p.ring.visible = false; if(!p.brett){ const m = p.brett = new THREE.Mesh(this.brettG,new THREE.MeshStandardMaterial({ vertexColors:true, color:p.m.color, roughness:0.25, metalness:0.2, emissive:p.m.color, emissiveIntensity:0.25 })); m.castShadow = true; this.buehne.add(m); } this.stand(p,'Start'); }); }
+  bereitgestellt(){ this._ziel = 0; this.players.forEach((p,i)=>{ Object.assign(p,{ s:0, bx:p.pos.x, v:0, vx:0, hh:0, vh:0, luft:false, salto:0, dreh:0, turbo:0, sturz:0, remT:0, remC:0, remR:1, ziel_:0, kiX:p.pos.x, kiT:0, ein:0, spr:false, rem:false, fPl:0 }); p.ring.visible = false; if(!p.brett){ const m = p.brett = this._ion(p.m.color); this.buehne.add(m); } this.stand(p,'Start'); }); }
+  /** Jans Hoverboard ION: Deck in Spielerfarbe, zwei drehende Turbinen, Lichtschein auf dem Schnee */
+  _ion(farbe){
+    const g = new THREE.Group(), b = new THREE.Group(); b.rotation.y = Math.PI/2; b.scale.setScalar(ION_K); g.add(b); b.add(modellTeil(ION,'rumpf',farbe,1.7)); g.rotoren = ['rotorL','rotorR'].map(n=>{ const q = modellTeil(ION,n,farbe,1.7); q.position.fromArray(ION.orte[n]); q.traverse(o=>{ o.castShadow = false; }); b.add(q); return q; });
+    const s = g.schein = new THREE.Mesh(this.scheinG,new THREE.MeshBasicMaterial({ map:this.scheinT, color:new THREE.Color('#35eaff').lerp(new THREE.Color(farbe),0.35).multiplyScalar(1.3), transparent:true, depthWrite:false, blending:THREE.AdditiveBlending })); s.position.y = -0.27; g.add(s); return g;
+  }
   // ----- Eingabe -----
   _roh(p){ const k = this.keys, h = p.m.human, T = this.touch, zwei = this.zweiMenschen(), an = (a,b)=>(k.has(a) || !zwei && k.has(b)) ? 1 : 0; return { x:h===1 ? an('ArrowRight')-an('ArrowLeft') : T.active ? klemm(T.x*1.3,-1,1) : an('KeyD','ArrowRight')-an('KeyA','ArrowLeft'), z:0 }; }
   netzLies(){ const p = this._me(); return p && this._roh(p); }
@@ -98,6 +106,7 @@ export class Downhill extends Schiene {
   }
   rundenPunkte(p){ return Math.max(0,(this.players.length>4 ? PLATZ : [5,3,1,0])[p.fPl-1] ?? 0); }
   rundeText(w){ return [w[0]?.m.name || 'Ziel',w[0]?.zeit ? `unten nach ${w[0].zeit.toFixed(1).replace('.',',')} Sekunden` : '']; }
+  nochText(p){ return `noch ${Math.max(1,Math.round(L-p.s))} m`; }
   statusText(me){ return !me ? '' : me.ziel_ ? `Platz ${me.ziel_}` : `Platz ${me.fPl||1} · noch ${Math.max(0,Math.round(L-me.s))} m`; }
   spannung(){ return klemm((this._vorn||0)/L,0,1); }
   /** Bot: bewertet elf Spuren vor sich, meidet Hindernisse und nimmt Pfeile und Schanzen gern mit */
@@ -109,12 +118,12 @@ export class Downhill extends Schiene {
   // ----- Anzeige -----
   hudBau(H){ this.leiste = rennLeiste(H); }
   figur(p){
-    const b = p.body, k = p.brett, n = -this._nei(p.s)*(p.luft ? 0.3 : 1)+(p.ramp>this.t-0.05 ? 0.35 : 0), l = klemm(p.vx*0.045,-0.6,0.6); b.scale.multiplyScalar(0.9); b.rotation.order = 'YXZ'; b.position.set(p.pos.x,p.y+0.1,p.pos.z); let d = p.salto ? -p.dreh : 0; const st = klemm(p.sturz/1.05,0,1); if(st>0) d = -st*TAU; b.rotation.set(d-n*0.5+(p.luft ? 0 : 0.12),p.face+0.75,-l*0.6); if(d){ const c = Math.cos(d), s = Math.sin(d); b.position.y += 0.9*(1-c); b.position.x -= Math.sin(p.face)*0.9*s; b.position.z -= Math.cos(p.face)*0.9*s; }
+    const b = p.body, k = p.brett, n = -this._nei(p.s)*(p.luft ? 0.3 : 1)+(p.ramp>this.t-0.05 ? 0.35 : 0), l = klemm(p.vx*0.045,-0.6,0.6); b.scale.multiplyScalar(0.9); b.rotation.order = 'YXZ'; const sw = SCHWEBE+Math.sin(this.t*4.5+p.i*1.7)*0.035; b.position.set(p.pos.x,p.y+sw+0.1,p.pos.z); let d = p.salto ? -p.dreh : 0; const st = klemm(p.sturz/1.05,0,1); if(st>0) d = -st*TAU; b.rotation.set(d-n*0.5+(p.luft ? 0 : 0.12),p.face+0.75,-l*0.6); if(d){ const c = Math.cos(d), s = Math.sin(d); b.position.y += 0.9*(1-c); b.position.x -= Math.sin(p.face)*0.9*s; b.position.z -= Math.cos(p.face)*0.9*s; }
     const J = p.J; if(J?.LegL){ J.LegL.rotation.x = 0.35; J.LegR.rotation.x = -0.35; const w = Math.sin(this.t*5+p.i)*0.15; J.ArmL.rotation.x = p.luft ? -2.2 : -0.9+w+l; J.ArmR.rotation.x = p.luft ? -2.2 : 0.7-w+l; if(p.remT>0) J.ArmL.rotation.x = J.ArmR.rotation.x = -1.6; }
-    k.visible = p.c.root.visible; k.rotation.order = 'YXZ'; k.rotation.set(d-n,p.face,-l); k.position.copy(b.position); k.position.y -= 0.02; if(d){ k.position.y = b.position.y-0.05; } p.ring.visible = false;
+    k.visible = p.c.root.visible; k.rotation.order = 'YXZ'; k.rotation.set(d-n,p.face,-l); k.position.copy(b.position); k.position.y -= 0.1; const dr = (this._dr ||= new Map()); dr.set(p,(dr.get(p)||0)+(this._fdt||0)*(9+(p.v||0)*0.9)); k.rotoren.forEach((q,i)=>{ q.rotation.y = dr.get(p)*(i ? -1 : 1); }); const ich = this._me(); k.schein.visible = !d && (!ich || p===ich || this.zweiMenschen() || p.s>ich.s-0.5); k.schein.material.opacity = klemm(1-p.hh*0.5,0,1)*(p.turbo>0 ? 1 : 0.7); p.ring.visible = false;
   }
   optik(dt){
-    this.weltTick(dt); const t = this.t, M = this._M ||= new THREE.Matrix4(), z = this.phase==='play', me = this._me() || this.players[0]; for(const p of this.players){ if(!z && !p.ziel_ || !p.v) continue; const f = p.v/30; if(!p.luft && Math.random()<dt*(14*f+Math.abs(p.vx)*3)) this.effekt.staub({ x:p.pos.x-p.vx*0.04, y:p.y+0.1, z:p.pos.z+0.8 },'#ffffff',1,2+Math.abs(p.vx)*0.1); if(p.turbo>0 && Math.random()<dt*40) this.effekt.funken({ x:p.pos.x, y:p.y+0.25, z:p.pos.z+0.9 },['#4fd8ff','#ffd23f'],1,{ v:2, hoch:2 }); }
+    this._fdt = dt; this.weltTick(dt); const t = this.t, M = this._M ||= new THREE.Matrix4(), z = this.phase==='play', me = this._me() || this.players[0]; for(const p of this.players){ if(!z && !p.ziel_ || !p.v) continue; const f = p.v/30; if(!p.luft && Math.random()<dt*(14*f+Math.abs(p.vx)*3)) this.effekt.staub({ x:p.pos.x-p.vx*0.04, y:p.y+0.1, z:p.pos.z+0.8 },'#ffffff',1,2+Math.abs(p.vx)*0.1); if(p.turbo>0 && Math.random()<dt*40) this.effekt.funken({ x:p.pos.x, y:p.y+0.25, z:p.pos.z+0.9 },['#4fd8ff','#ffd23f'],1,{ v:2, hoch:2 }); }
     const c = this._cam?.position; if(c){ weltMit(this,c.x,c.z-10); this.ferne.position.y = c.y-6; this.himmel.position.y = c.y; const s = this.L.sonne; s.position.y = s.userData.v.y+(me?.y||0); s.target.position.set(me.pos.x,me.y,me.pos.z-6); s.position.x = me.pos.x+s.userData.v.x; s.position.z = me.pos.z-6+s.userData.v.z; const l = 1+(z ? me.v||0 : 0)*0.34*(me.turbo>0 ? 1.7 : 1), b = l>3 ? 0.45 : 1; /* Flocken ziehen mit dem Tempo Streifen */ this._fl.forEach((f,i)=>{ f[1] -= f[3]*dt; if(f[1]<-4) f[1] = 14; const zz = ((f[2]-c.z)%42+42)%42; this.schnee.setMatrixAt(i,M.set(b,0,0,c.x+f[0]+Math.sin(t+i)*0.6, 0,b,l*0.3,c.y+f[1]-6, 0,0,l,c.z-zz+6, 0,0,0,1)); }); this.schnee.instanceMatrix.needsUpdate = true; }
     this.leiste?.setze(this.players,p=>klemm(p.s/L,0,1)); this.rand(me?.turbo>0 && z ? 0.35 : 0,'#4fd8ff'); if(this.koennen && z){ this.koennen('r','Rempeln',1-klemm((this._me()?.remC||0)/1.6,0,1),'Linksklick'); this.koennen('j',me.luft && me.hh>0.4 ? 'Salto' : 'Springen',1,'Leertaste',me.luft && me.hh>0.4 && !me.salto ? '#ffd23f' : undefined); }
   }
@@ -124,7 +133,7 @@ export class Downhill extends Schiene {
     const me = this._me(), zw = this.zweiMenschen(); let p = me || [...this.players].sort((a,b)=>b.s-a.s)[0]; if(!p) return true; if(this.phase==='end' && this.sieger?.[0]) p = this.sieger[0]; const a = cam.aspect<1 ? 1.35 : 1; WEG.uAn.value = 0; for(const q of this.players) q.tag.style.visibility = '';
     if(this.phase==='end'){ this._fov(cam,58); const w = this.t*0.3; cam.position.set(p.pos.x+Math.sin(w)*7,p.y+3.2,p.pos.z-Math.cos(w)*7); cam.lookAt(p.pos.x,p.y+1,p.pos.z); return true; }
     if(zw){ const o = this.players.filter(q=>q.m.human!=null), s = Math.min(...o.map(q=>q.s)), x = o.reduce((w,q)=>w+q.bx,0)/o.length, sp = o.length>1 ? Math.abs(o[0].s-o[1].s) : 0; this._fov(cam,60); this._ks = this._ks==null || Math.abs(this._ks-s)>30 ? s : zu(this._ks,s,14,dt); this._kx = zu(this._kx??x,x*0.8,6,dt); const h = 8*a+klemm(sp*0.45,0,22), q = this._ks; cam.position.set(this._cx(q-h*0.6)+this._kx,this._hy(q)+6.2*a+klemm(sp*0.25,0,12),-q+h); cam.lookAt(this._cx(q+8)+this._kx*0.85,this._hy(q+8)+1.2,-q-8); return true; }
-    // Dicht und tief genau hinter dem Brett: legt sich mit in die Kurve, wird mit dem Tempo weiter und federt bei der Landung.
+    // Dicht und tief genau hinter dem Board: legt sich mit in die Kurve, wird mit dem Tempo weiter und federt bei der Landung.
     // Wer dabei zwischen Kamera und eigener Figur fährt, wird durchscheinend (WEG), so bleibt man immer sichtbar (Jan, 29.12.2026)
     const los = this.phase==='play', neu = this._kp!==p || Math.abs(this._ks-p.s)>30, T = los && p.turbo>0 ? 1 : 0, v = klemm(p.v/V0,0,1.5), kurs = this._kurs(p.s+5)+klemm(p.vx*0.016,-0.2,0.2); this._kp = p; this._ks = p.s;
     if(neu){ this._kw = kurs; this._kh = this._kr = this._kd = this._kdv = this._kt = 0; this._kx = p.bx; } this._kw = zu(this._kw,kurs,5,dt); this._kx = zu(this._kx,p.bx,13,dt); this._kh = zu(this._kh,p.hh,7,dt); this._kr = zu(this._kr,klemm(p.vx*0.017,-0.2,0.2),6,dt); this._kt = zu(this._kt,T,T ? 6 : 2.5,dt);

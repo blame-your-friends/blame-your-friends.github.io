@@ -24,7 +24,7 @@ import { createCharacter } from '../characters.js';
 import { tastenName, vibriere } from '../controller.js';
 import { showIntro, showPodium, announceOne, getFx, pickAwards, fuehrerKrone } from './common.js';
 import { zeigeTafel, TAFEL_ZEIT } from './tafel.js';
-import { sammle, rundeGesammelt, allesGesammelt } from './gesammelt.js';
+import { sammle, merkeZeiten, rundeGesammelt, allesGesammelt } from './gesammelt.js';
 import { istMensch, eingabe, blickVon, kosmetik, netzAn } from './netz.js';
 import { leise, spielZeit, zeitlupe, zeitlupeAus, nxRoot, geisterLeiste, geisterLook, geistTasten, geistFlugText, geistAktionText, createEmotes, istTouch } from './neu.js';
 import { ActionMusik } from './actionmusik.js';
@@ -267,7 +267,7 @@ export class Basis {
     const weg = v=>{ if(v?.isObject3D && (v.parent===this.buehne || eigen.has(v.parent) && v.parent.parent===this.buehne) && !eigen.has(v)) v.removeFromParent(); }; for(const p of this.players) for(const v of Object.values(p)) if(Array.isArray(v)) v.forEach(weg); else weg(v);
   }
   _aufstellen(liste){
-    const n = liste.length; Object.assign(this, { spiel:0, shake:0, tafel:null, gewertet:false, finale:false, _ende:false, dreh:rnd(0,TAU) }); this.players = []; this.hud.tags.replaceChildren(); this.hud.chips.replaceChildren(); this.anzahl = n;
+    const n = liste.length; Object.assign(this, { _zielT:null, spiel:0, shake:0, tafel:null, gewertet:false, finale:false, _ende:false, dreh:rnd(0,TAU) }); this.players = []; this.hud.tags.replaceChildren(); this.hud.chips.replaceChildren(); this.anzahl = n;
     this.aufbau(n);
     this.players = liste.map(({ m, punkte, siege, vorher, plus, platz, stats },i)=>{
       const s = this.platz(i,n), c = createCharacter(m.color), body = new THREE.Group(); body.rotation.order = 'YXZ'; body.scale.setScalar(FIGUR); body.add(c.root); const y = s.y ?? Math.max(0, this.boden(s.x,s.z,null)); body.position.set(s.x,y,s.z);
@@ -355,7 +355,7 @@ export class Basis {
   // ----- Ablauf -----
   update(dt, camera){
     if(!this.active) return; this._cam = camera; dt = spielZeit(dt); this.t += dt; this.phaseT += dt;
-    if(this.phase==='play'){ this.spiel += dt; this.regie(dt); if(this.phase==='play' && !this.finale && this.I.finale!==false && this.players.length>2 && this.lebende().length===2){ this.finale = true; this.klang.finale(); this.banner('Finale!', this.lebende().map(p=>p.m.name).join(' gegen '), 1700); announceOne(['Finale!']); } }
+    if(this.phase==='play'){ this.spiel += dt; this.regie(dt); merkeZeiten(this); if(this.phase==='play' && !this.finale && this.I.finale!==false && this.players.length>2 && this.lebende().length===2){ this.finale = true; this.klang.finale(); this.banner('Finale!', this.lebende().map(p=>p.m.name).join(' gegen '), 1700); announceOne(['Finale!']); } }
     else if(this.phase==='bereit') this._bereit();
     else if(this.phase==='end' && !this._result){
       if(!this.gewertet) this._werten(); const s = this.phaseT-(this.I.nachlauf ?? 2.6);
@@ -558,7 +558,7 @@ export class Basis {
   _fov(cam, f){ if(cam.aspect<1) f += 12; if(Math.abs(cam.fov-f)>0.01){ cam.fov += (f-cam.fov)*0.2; if(Math.abs(cam.fov-f)<0.2) cam.fov = f; cam.updateProjectionMatrix(); } }
 
   // ----- Ergebnis -----
-  ranking(){ if(!this.gewertet) this._werten(); return this._stand().map((p,i)=>({ id:p.m.id, name:p.m.name, color:p.m.color, skin:p.m.skin, place:i+1, punkte:p.punkte, gesammelt:allesGesammelt(this,p.m.id) })); }
+  ranking(){ if(!this.gewertet) this._werten(); return this._stand().map((p,i)=>({ id:p.m.id, name:p.m.name, color:p.m.color, skin:p.m.skin, place:i+1, punkte:p.punkte, gesammelt:allesGesammelt(this,p.m.id,p.punkte) })); }
   _ergebnis(){
     this._result = true; const r = this.ranking(); this.onFinish?.(r); clearTimeout(this._bannerT); this.hud?.root.classList.add('podium'); if(this.nx) this.nx.style.display = 'none'; this.zoom.zeigen(null); this.geistBar?.weg(); this.players.forEach(p=>{ if(p.geist) p.c.hide(); }); try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(e){}
     const aw = pickAwards(this.auszeichnungen(), this.players.map(p=>{ const s = { ...p.stats }; for(const k in s) s[k] = Math.round(s[k]*10)/10; return { id:p.m.id, name:p.m.name, color:p.m.color, ...s }; })).slice(0,4);

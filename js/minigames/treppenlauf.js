@@ -17,6 +17,7 @@ import { createCharacter } from '../characters.js';
 import { mische, istMensch, eingabe, kosmetik, sobald } from './netz.js';
 import { showIntro, showPodium, announceOne, getFx, pickAwards, fuehrerKrone } from './common.js';
 import { siegerKamera } from './kamera.js';
+import { sammle, rundeGesammelt, allesGesammelt, UEBER } from './gesammelt.js';
 import { zeigeTafel, TAFEL_ZEIT } from './tafel.js';
 import { leise, spielZeit, zeitlupe, zeitlupeAus, nxRoot, geisterLeiste, createEmotes, istTouch } from './neu.js';
 import { ActionMusik } from './actionmusik.js';
@@ -285,11 +286,11 @@ export class StairRun {
     this.dosen.forEach(d=>d.g.removeFromParent()); this.dosen = [];
     this.fx.forEach(f=>{ f.obj.removeFromParent(); f.dispose?.(); }); this.fx = [];
   }
-  _werten(){ this.gewertet = true; const folge = [...this._alive(), ...this.out.slice().reverse()], n = folge.length; folge.forEach((p,i)=>{ p.vorher = p.punkte; p.plus = n-1-i; p.punkte += p.plus; p.platz = i+1; if(!i) p.siege++; p.pkt.textContent = p.punkte; }); }
+  _werten(){ this.gewertet = true; sammle(this,UEBER); const folge = [...this._alive(), ...this.out.slice().reverse()], n = folge.length; folge.forEach((p,i)=>{ p.vorher = p.punkte; p.plus = n-1-i; p.punkte += p.plus; p.platz = i+1; if(!i) p.siege++; p.pkt.textContent = p.punkte; }); }
   _stand(){ return [...this.players].sort((a,b)=>b.punkte-a.punkte || b.siege-a.siege || a.platz-b.platz); }
   _zeigeStand(){
     clearTimeout(this._bannerT); this.hud.banner.classList.add('hidden'); const zwei = this._zwei(); this.hud.root.classList.add('tafel'); if(this.nx) this.nx.style.display = 'none';
-    this.tafel = zeigeTafel({ root:this.hud.root, titel:'Punktestand', runde:this.runde, runden:this.runden, farbe:'#ff9a6b', zeilen:this._stand().map(p=>({ id:p.m.id, name:p.m.name, color:p.m.color, skin:p.m.skin, ich:p.m.human==null ? false : zwei ? 'P'+(p.m.human+1) : true, vorher:p.vorher, plus:p.plus, punkte:p.punkte })) });
+    this.tafel = zeigeTafel({ root:this.hud.root, titel:'Punktestand', runde:this.runde, runden:this.runden, farbe:'#ff9a6b', zeilen:this._stand().map(p=>({ id:p.m.id, name:p.m.name, color:p.m.color, skin:p.m.skin, ich:p.m.human==null ? false : zwei ? 'P'+(p.m.human+1) : true, vorher:p.vorher, plus:p.plus, punkte:p.punkte, gesammelt:rundeGesammelt(this,p.m.id) })) });
   }
   _naechsteRunde(){
     const liste = this.players.map(p=>({ m:p.m, punkte:p.punkte, siege:p.siege, vorher:p.vorher, plus:p.plus, platz:p.platz, stats:p.stats }));
@@ -494,7 +495,7 @@ export class StairRun {
   }
   _rempeln(p, q, dx, ds){ q.stun = Math.max(q.stun,0.32); q.inv = 0.7; q.vx = dx*6.5; q.vs = ds>0.2 ? 1 : -3.2; p.dash = 0; p.vs = Math.min(p.vs,3); p.stats.rempler++; this.sfx.treffer(); this._funken(q,p.m.color,8); if(q.m.human!=null) this.shake = Math.max(this.shake,0.45); }
   _raus(p){
-    p.alive = false; this.out.push(p); p.chip.classList.add('out'); p.ring.visible = false; if(p.mk) p.mk.visible = false; p.c.run?.(false); const cam = this._cam, w = this._w.set(p.x, p.gy+1, -p.s).project(cam);
+    p.alive = false; this.out.push(p); p.rausT = this.spiel; p.chip.classList.add('out'); p.ring.visible = false; if(p.mk) p.mk.visible = false; p.c.run?.(false); const cam = this._cam, w = this._w.set(p.x, p.gy+1, -p.s).project(cam);
     const mensch = p.m.human!=null, tief = rnd(-0.08,0.08), n = this.players.length-this.out.length+1; p.ko = { t:0, von:p.body.position.clone(), nx:klemm(w.x*0.9,-0.72,0.72), ny:mensch ? -0.12 : -0.3+tief, d:mensch ? 6.2 : 9.5, sp:(Math.random()<0.5 ? -1 : 1), mensch, klatsch:false };
     this.sfx.tone(700,0.45,{ type:'sine', vol:0.1, slide:0.4 }); this._feed(`${p.m.name} fliegt aus dem Bild (Platz ${n})`, p.m.color);
     if(this._alive().length<=1 && this.phase==='play'){
@@ -590,7 +591,7 @@ export class StairRun {
   }
 
   // ---------- Ergebnis ----------
-  ranking(){ if(!this.gewertet) this._werten(); return this._stand().map((p,i)=>({ id:p.m.id, name:p.m.name, color:p.m.color, skin:p.m.skin, place:i+1, punkte:p.punkte })); }
+  ranking(){ if(!this.gewertet) this._werten(); return this._stand().map((p,i)=>({ id:p.m.id, name:p.m.name, color:p.m.color, skin:p.m.skin, place:i+1, punkte:p.punkte, gesammelt:allesGesammelt(this,p.m.id,p.punkte) })); }
   awards(){ return pickAwards([
       { title:'Hürdenläufer', stat:'sprung', min:2, text:v=>`${v}× über Hindernisse gesprungen` },
       { title:'Magnet', stat:'treffer', min:2, text:v=>`${v}× von Sachen getroffen` },

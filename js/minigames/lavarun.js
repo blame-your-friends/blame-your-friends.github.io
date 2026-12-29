@@ -19,6 +19,7 @@ import * as THREE from 'three';
 import { buildCity } from '../city.js';
 import { createCharacter } from '../characters.js';
 import { showIntro, showPodium, announceOne, getFx, pickAwards, fuehrerKrone } from './common.js';
+import { sammle, rundeGesammelt, allesGesammelt, UEBER } from './gesammelt.js';
 import { zeigeTafel, TAFEL_ZEIT } from './tafel.js';
 import { leise, spielZeit, zeitlupe, zeitlupeAus, nxRoot, geisterLeiste, geisterLook, geistTasten, geistFlugText, geistAktionText, createEmotes, istTouch } from './neu.js';
 import { mische, istMensch, eingabe, kosmetik, blickVon } from './netz.js';
@@ -506,7 +507,7 @@ export class LavaRun {
   }
   /** Punkte der Runde: jeder bekommt so viele, wie andere vor ihm rausgeflogen sind */
   _werten(){
-    this.gewertet = true; const folge = [...this._alive(), ...this.out.slice().reverse()], n = folge.length;
+    this.gewertet = true; sammle(this,UEBER); const folge = [...this._alive(), ...this.out.slice().reverse()], n = folge.length;
     folge.forEach((p,i)=>{ p.vorher = p.punkte; p.plus = n-1-i; p.punkte += p.plus; p.platz = i+1; if(!i) p.siege++; p.pkt.textContent = p.punkte; });
   }
   /** Gesamtstand; bei Gleichstand zählen Rundensiege, dann die letzte Runde */
@@ -515,7 +516,7 @@ export class LavaRun {
     clearTimeout(this._bannerT); this.hud.banner.classList.add('hidden'); const zwei = this.players.some(p=>p.m.human===1);
     this.hud.root.classList.add('tafel'); if(this.nx) this.nx.style.display = 'none';
     this.tafel = zeigeTafel({ root:this.hud.root, titel:'Punktestand', runde:this.runde, runden:this.runden, farbe:'#ff9a4a',
-      zeilen:this._stand().map(p=>({ id:p.m.id, name:p.m.name, color:p.m.color, skin:p.m.skin, ich:p.m.human==null ? false : zwei ? 'P'+(p.m.human+1) : true, vorher:p.vorher, plus:p.plus, punkte:p.punkte })) });
+      zeilen:this._stand().map(p=>({ id:p.m.id, name:p.m.name, color:p.m.color, skin:p.m.skin, ich:p.m.human==null ? false : zwei ? 'P'+(p.m.human+1) : true, vorher:p.vorher, plus:p.plus, punkte:p.punkte, gesammelt:rundeGesammelt(this,p.m.id) })) });
   }
   _naechsteRunde(){
     const liste = this.players.map(p=>({ m:p.m, punkte:p.punkte, siege:p.siege, vorher:p.vorher, plus:p.plus, platz:p.platz, stats:p.stats }));
@@ -838,7 +839,7 @@ export class LavaRun {
   /** Der Sieger der Runde darf am Ende nicht mehr in die Lava fallen */
   _retten(p){ const c = this.platten.filter(q=>q.zustand<2 && !q.sinkt && q.y>this.lava+0.5).sort((a,b)=>Math.hypot(a.x-p.pos.x,a.z-p.pos.z,(a.y-p.y))-Math.hypot(b.x-p.pos.x,b.z-p.pos.z,(b.y-p.y)))[0]; if(!c){ p.y = this.lava+0.1; p.vy = 6; return; } c.zustand = 0; p.pos.set(c.x,0,c.z); p.y = c.y; p.vel.set(0,0,0); p.vy = 0; p.boden = true; p.auf = c; this._strahl(c.x,c.y,c.z,p.m.color,0.8,12,1.2); }
   _raus(p){
-    p.alive = false; p.weg = 0; this.out.push(p); this._tropfen(p.pos.x,this.lava,p.pos.z,26,1.8); this._dampf(p.pos.x,this.lava,p.pos.z,1.2); this._welle(p.pos.x,this.lava+0.15,p.pos.z,'#ffb03a',3); this.sfx.zisch(); p.c.hide(); p.ring.visible = false; p.splitter.forEach(k=>k.visible = false); p.chip.classList.add('out'); p.punkt.remove();
+    p.alive = false; p.weg = 0; this.out.push(p); p.rausT = this.spiel; this._tropfen(p.pos.x,this.lava,p.pos.z,26,1.8); this._dampf(p.pos.x,this.lava,p.pos.z,1.2); this._welle(p.pos.x,this.lava+0.15,p.pos.z,'#ffb03a',3); this.sfx.zisch(); p.c.hide(); p.ring.visible = false; p.splitter.forEach(k=>k.visible = false); p.chip.classList.add('out'); p.punkt.remove();
     const g = p.vonT>0 ? (p.von ? 'geist' : 'bombe') : null, rest = this._alive();
     this._feed(g==='geist' ? `👻 ${p.von.m.name} wirft ${p.m.name} in die Lava` : g==='bombe' ? `${p.m.name} wurde vom Brocken erwischt` : pick([`${p.m.name} ist in die Lava gefallen`,`${p.m.name} war zu langsam`,`${p.m.name} nimmt ein heißes Bad`]), p.m.color);
     if(p.m.human!=null){ this._banner('Autsch, heiß!', `Du bist raus · ${Math.max(0,Math.round(p.stats.hoehe))} m geschafft`, 1600); this.shake = 0.8; } else this.emotes?.menge(0, p, 0.12);
@@ -956,7 +957,7 @@ export class LavaRun {
 
   // ---------- Ergebnis ----------
   /** Gesamtwertung über alle Runden, Platz 1 zuerst */
-  ranking(){ if(!this.gewertet) this._werten(); return this._stand().map((p,i)=>({ id:p.m.id, name:p.m.name, color:p.m.color, skin:p.m.skin, place:i+1, punkte:p.punkte })); }
+  ranking(){ if(!this.gewertet) this._werten(); return this._stand().map((p,i)=>({ id:p.m.id, name:p.m.name, color:p.m.color, skin:p.m.skin, place:i+1, punkte:p.punkte, gesammelt:allesGesammelt(this,p.m.id,p.punkte) })); }
   awards(){
     return pickAwards([
       { title:'Gipfelstürmer', stat:'hoehe', min:10, text:v=>`${v} m hoch gekommen` },

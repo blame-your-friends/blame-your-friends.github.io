@@ -147,6 +147,7 @@ export class Parcours extends Basis {
   _rang(){ return [...this.players].sort((a,b)=>(a.ziel||99)-(b.ziel||99) || b.pos.z-a.pos.z || a.i-b.i); }
   rundenPunkte(p){ const r = this._rang().indexOf(p); return this.players.length-1-r+(p.ziel ? 1 : 0); }
   rundeText(){ const e = this._rang()[0]; return [e.ziel ? e.m.name : 'Zeit um!', e.ziel ? 'war zuerst im Ziel' : 'Keiner im Ziel']; }
+  nochText(p){ return `noch ${Math.max(1,Math.round(this.zielZ-p.pos.z))} m`; }
   statusText(me){ if(me?.ziel) return this.rest!=null ? `Platz ${me.ziel} · Noch ${Math.max(0,Math.ceil(this.rest))} Sekunden` : `Platz ${me.ziel}`; const r = me ? `Platz ${this._rang().indexOf(me)+1}` : `${this.fertig} im Ziel`; if(this.rest!=null) return [`${r} · Noch ${Math.max(0,Math.ceil(this.rest))} Sekunden!`,true]; const s = me && this._bei(me.pos.z); return this.spiel<4 ? `Karte: ${this.map.name}` : s ? `${r} · ${s.name}` : r; }
   spannung(){ return this.rest!=null ? 1 : klemm(Math.max(...this.players.map(p=>p.pos.z))/this.zielZ,0,1)*0.7; }
   _bei(z){ for(const s of this.plan) if(z>=s.z0 && z<s.z0+s.len) return s; return null; }

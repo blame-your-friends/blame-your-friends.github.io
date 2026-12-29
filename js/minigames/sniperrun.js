@@ -22,6 +22,7 @@ import { createCharacter } from '../characters.js';
 import { showIntro, showPodium, isPodiumActive, pickAwards, getFx, announce } from './common.js';
 import { istMensch, eingabe, befehl, netzAn, nurAnzeige, kosmetik, sobald } from './netz.js';
 import { leise, spielZeit, zeitlupe, zeitlupeAus, nxRoot, geisterLeiste, geisterLook, geistTasten, geistFlugText, geistAktionText, createEmotes, istTouch } from './neu.js';
+import { zeitText } from './gesammelt.js';
 import { createZoom, hinterKopf } from './kamera.js';
 import { ActionMusik } from './actionmusik.js';
 import { ladeModelle, modell, instanzen } from './sniper-modelle.js';
@@ -719,7 +720,7 @@ export class SniperRun {
   }
   ranking(){
     const l = this._runners(), fin = l.filter(p=>p.done).sort((a,b)=>a.finishT-b.finishT), rest = l.filter(p=>!p.done).sort((a,b)=>(a.rest??999)-(b.rest??999));
-    return (this.guardWins ? [this.guard,...fin,...rest] : [...fin,this.guard,...rest]).map((p,i)=>({ id:p.m.id, name:p.m.name, color:p.m.color, place:i+1, role:p.role==='guard' ? 'Schütze' : 'Läufer' }));
+    return (this.guardWins ? [this.guard,...fin,...rest] : [...fin,this.guard,...rest]).map((p,i)=>({ id:p.m.id, name:p.m.name, color:p.m.color, place:i+1, role:p.role==='guard' ? 'Schütze' : 'Läufer', gesammelt:p.role==='guard' ? `${p.st.hits} erwischt` : p.done ? zeitText(p.finishT,Math.min(...fin.map(q=>q.finishT))) : `noch ${Math.max(1,Math.round(p.rest??0))} m` }));
   }
   _ergebnis(){
     this._fertig = true; let r = this.ranking(); if(this.serie && !(r = this.serie(r))) return; this.onFinish?.(r); if(!this.active) return; if(this.nx) this.nx.style.display = 'none'; clearTimeout(this._bannerT); this.hud.root.style.display = 'none'; if(this.ego) this.ego.g.visible = false; document.body.style.cursor = ''; try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(e){} this.zoom.zeigen(null);

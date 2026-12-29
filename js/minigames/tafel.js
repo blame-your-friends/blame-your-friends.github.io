@@ -74,7 +74,7 @@ function tafel({ root, titel, runde, runden, farbe='#59d8ff', zeilen, weniger=fa
   const wrap = el('div', 'pt'); wrap.style.setProperty('--f', farbe); wrap.style.setProperty('--n', n); wrap.setAttribute('role', 'status');
   const karte = el('div', 'pt-karte'), kopf = el('div', 'pt-kopf'), rd = el('div', 'pt-runden'); rd.setAttribute('aria-label', `Runde ${runde} von ${runden}`);
   for(let i=1;i<=runden;i++) rd.append(el('i', i<runde ? 'fertig' : i===runde ? 'jetzt' : ''));
-  const text = el('b', '', titel); text.append(el('small', '', `Nach Runde ${runde} von ${runden}${weniger ? ' · weniger ist besser' : ''}${zeilen.some(z=>z.gesammelt) ? ' · klein: diese Runde gesammelt' : ''}`)); kopf.append(text, rd); const liste = el('div', 'pt-liste'); karte.append(kopf, liste); wrap.append(karte);
+  const text = el('b', '', titel); text.append(el('small', '', `Nach Runde ${runde} von ${runden}${weniger ? ' · weniger ist besser' : ''}${zeilen.some(z=>z.gesammelt) ? ' · klein: diese Runde' : ''}`)); kopf.append(text, rd); const liste = el('div', 'pt-liste'); karte.append(kopf, liste); wrap.append(karte);
   const R = zeilen.map(z=>{
     const e = el('div', 'pt-zeile' + (z.ich ? ' ich' : '')), inn = el('div', 'pt-innen'); e.style.setProperty('--c', z.color); e.style.setProperty('--i', alt.indexOf(z)); e.style.setProperty('--p', alt.indexOf(z));
     const platz = el('div', 'pt-platz', alt===neu ? '' : alt.indexOf(z)+1), bild = el('div', 'pt-bild', z.name[0]?.toUpperCase());

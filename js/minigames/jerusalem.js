@@ -1378,6 +1378,7 @@ export class MusicalSeats {
       this._banner('Keiner sitzt?', 'Nochmal!', 1800);
       return;
     }
+    if(losers.length===1 && this._knapp?.p===losers[0]) losers[0].knappT = this._knapp.t;
     losers.forEach(p=>this._eliminate(p, 'kein Platz'));
     losers.forEach(p=>this.emotes?.menge(0, p, 0.15));
     // Goldener Platz: Belohnung fürs nächste Mal
@@ -1407,7 +1408,7 @@ export class MusicalSeats {
 
   _eliminate(p, why){
     if(!p.alive) return;
-    p.alive = false; p.outT = 0; p.why = why;
+    p.alive = false; p.outT = 0; p.why = why; p.rausR = this.round;
     if(p.seat && p.seat.owner===p) p.seat.owner = null;
     p.seat = null; p.target = null;
     this.out.push(p);
@@ -1928,7 +1929,7 @@ export class MusicalSeats {
   ranking(){
     const alive = this._alive();
     const order = [...alive, ...this.out.slice().reverse()];
-    return order.map((p,i)=>({ id:p.m.id, name:p.m.name, color:p.m.color, place:i+1 }));
+    return order.map((p,i)=>({ id:p.m.id, name:p.m.name, color:p.m.color, place:i+1, gesammelt:p.alive ? 'letzter Platz erobert' : `Runde ${p.rausR}${p.knappT!=null ? ` · ${p.knappT.toFixed(2).replace('.',',')} s zu spät` : p.why==='zu früh' ? ' · zu früh' : ''}` }));
   }
   _showResult(){
     this._resultShown = true;

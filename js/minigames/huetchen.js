@@ -574,7 +574,7 @@ export class ShellGame {
   _zeigeTafel(){
     this._zu('tafel'); this.camYaw = 0; const zwei = this._zwei();
     this.hud.tafel = zeigeTafel({ root:this.nx, titel:'Punktestand', runde:this.runde+1, runden:this.R.length, farbe:this.r.css,
-      zeilen:this.ranking().map(e=>{ const p = this.players.find(q=>q.m.id===e.id); return { id:e.id, name:e.name, color:e.color, skin:p.m.skin, ich:p.m.human!=null && (zwei ? 'P'+(p.m.human+1) : true), vorher:p.punkte-(p.gewinn||0), plus:p.gewinn||0, punkte:p.punkte }; }) });
+      zeilen:this.ranking().map(e=>{ const p = this.players.find(q=>q.m.id===e.id); return { id:e.id, name:e.name, color:e.color, skin:p.m.skin, ich:p.m.human!=null && (zwei ? 'P'+(p.m.human+1) : true), vorher:p.punkte-(p.gewinn||0), plus:p.gewinn||0, punkte:p.punkte, gesammelt:p.gewinn ? `richtig nach ${p.seitT.toFixed(2).replace('.',',')} s` : p.feld<0 ? 'auf keinem Feld' : 'daneben' }; }) });
     this.hud.banner.classList.add('hidden');
   }
   _ende(){
@@ -582,7 +582,7 @@ export class ShellGame {
   }
   ranking(){
     // Gleichstand: öfter richtig, dann wer schneller auf dem richtigen Feld stand
-    return [...this.players].sort((a,b)=>b.punkte-a.punkte || b.st.richtig-a.st.richtig || a.zeit-b.zeit).map((p,i)=>({ id:p.m.id, name:p.m.name, color:p.m.color, place:i+1, punkte:p.punkte }));
+    return [...this.players].sort((a,b)=>b.punkte-a.punkte || b.st.richtig-a.st.richtig || a.zeit-b.zeit).map((p,i)=>({ id:p.m.id, name:p.m.name, color:p.m.color, place:i+1, punkte:p.punkte, gesammelt:`${p.st.richtig} von ${this.R.length} richtig${p.st.richtig ? ` · ${p.zeit.toFixed(2).replace('.',',')} s` : ''}` }));
   }
   _showResult(){
     this._resultShown = true; const r = this.ranking(); this.onFinish?.(r); this.nx.style.display = 'none'; this.hud.root.style.display = 'none'; this.zoom.zeigen(null);

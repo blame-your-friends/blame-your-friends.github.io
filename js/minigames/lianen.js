@@ -95,6 +95,7 @@ export class VineSwing extends Schiene {
   _reihe(){ return [...this.players].sort((a,b)=>(a.ziel_||1e4)-(b.ziel_||1e4) || b.fort-a.fort || a.i-b.i); }
   rundenPunkte(p){ return this.players.length-1-this._reihe().indexOf(p); }
   rundeText(w){ const z = w[0]?.ziel_; return [w[0] ? w[0].m.name : 'Vorbei', z ? `ist in ${z.toFixed(1).replace('.',',')} Sekunden drüben` : 'kam am weitesten']; }
+  nochText(p){ return `bis Liane ${p.k+1} von ${ANZ}`; }
   statusText(me){ if(!me || me.haengt==null) return ''; if(me.ziel_) return 'Geschafft!'; if(me.nass>0) return ['Platsch! Gleich geht es weiter',true]; const s = this.S[me.k]; if(me.haengt && s.a && me.haelt>1) return ['Schlange! Schnell weiter!',true]; return `Liane ${me.k+1} von ${ANZ}`; }
   spannung(){ return this.erster ? 1 : klemm(this.spiel/45,0,1); }
   /** Bot: lässt um den besten Punkt herum los, mal früh, mal spät, und zögert manchmal einen ganzen Schwung lang */

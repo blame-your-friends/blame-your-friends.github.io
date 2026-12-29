@@ -85,6 +85,7 @@ export class HotWire extends Schiene {
   rundenPunkte(p){ return this.players.length-1-this._rang().indexOf(p); }
   rundeText(w){ return w[0] ? [w[0].m.name,'war zuerst am Ziel'] : ['Zeit vorbei','Niemand kam an']; }
   spannung(){ return this.rest!=null ? 1 : klemm(this.spiel/35,0,0.8); }
+  nochText(p){ return `${Math.min(99,Math.round(this._weit(p)/this.len*100))} % geschafft`; }
   statusText(me){ return this.rest!=null ? [`Noch ${Math.max(0,Math.ceil(this.rest))} Sekunden`,!me?.ziel] : me ? `${me.n} ${me.n===1 ? 'Schlag' : 'Schläge'} · Platz ${this._rang().indexOf(me)+1}` : 'Ruhige Hand!'; }
   _botV(p, dt){
     const q = this.kn[Math.min(p.wi,this.len)], L = this.level; let dx = q.x-p.pos.x, dz = q.z-p.pos.z; const d = hyp(dx,dz); if(d<0.45 && p.wi<this.len){ p.wi++; p.ai.o = rnd(-0.35,0.35); if(Math.random()<L.fehler*0.09) p.fehl = rnd(0.25,0.5); }

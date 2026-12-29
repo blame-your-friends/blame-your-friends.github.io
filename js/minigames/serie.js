@@ -14,11 +14,11 @@ export function serie(spiel, opts, runden, neuStart = f=>f()){
     if(spiel.guard) jaeger.push(spiel.guard.m.id);      // Wächter und Schütze wechseln jede Runde
     const l = r.map(e=>stand.get(e.id)).sort((a,b)=>b.punkte-a.punkte || b.siege-a.siege || a.platz-b.platz);
     const wer = id=>spiel.players.find(p=>p.m.id===id).m;
-    const tafel = zeigeTafel({ root:spiel.nx, titel:'Punktestand', runde, runden, farbe:opts.farbe || '#ffc233', zeilen:l.map(z=>({ id:z.e.id, name:z.e.name, color:z.e.color, skin:wer(z.e.id).skin, ich:wer(z.e.id).human===0, vorher:z.vorher, plus:z.plus, punkte:z.punkte })) });
+    const tafel = zeigeTafel({ root:spiel.nx, titel:'Punktestand', runde, runden, farbe:opts.farbe || '#ffc233', zeilen:l.map(z=>({ id:z.e.id, name:z.e.name, color:z.e.color, skin:wer(z.e.id).skin, ich:wer(z.e.id).human===0, vorher:z.vorher, plus:z.plus, punkte:z.punkte, gesammelt:z.e.gesammelt })) });
     setTimeout(()=>{
       tafel.remove(); if(spiel.serie!==ich || !spiel.active) return;
       if(runde<runden){ runde++; helfer.schnell = { runde, runden }; neuStart(()=>spiel.start({ ...opts, nichtJaeger:jaeger })); return; }
-      gesamt = l.map((z,i)=>({ id:z.e.id, name:z.e.name, color:z.e.color, skin:wer(z.e.id).skin, place:i+1, punkte:z.punkte })); ich.fertig = true;
+      gesamt = l.map((z,i)=>({ id:z.e.id, name:z.e.name, color:z.e.color, skin:wer(z.e.id).skin, place:i+1, punkte:z.punkte, gesammelt:`${z.punkte} ${z.punkte===1 ? 'Punkt' : 'Punkte'}` })); ich.fertig = true;
       (spiel._showResult || spiel._ergebnis).call(spiel);
     }, (TAFEL_ZEIT+0.5)*1000);
     return null;

@@ -50,6 +50,7 @@ export class ThreeLegged extends mitTeams(Schiene) {
   regie(dt){ [0,1].forEach(t=>this.teamStand(t,this.g[t].ziel ? 'ZIEL' : Math.min(this.lang,Math.floor(this.g[t].z))+' m')); if(this.rest!=null){ this.rest -= dt; if(this.rest<=0) this.teamVorbei(this.g[0].ziel===1 ? 0 : 1); } else if(this.spiel>100) this.teamVorbei(this.g[0].z===this.g[1].z ? null : this.g[0].z>this.g[1].z ? 0 : 1); }
   rundeText(w){ const [a,b] = super.rundeText(w); return [a, this.sieg==null ? b : 'ist als Erstes im Ziel']; }
   spannung(){ return klemm(Math.max(this.g[0].z,this.g[1].z)/this.lang,0,1); }
+  nochText(p){ return `noch ${Math.max(1,Math.round(this.lang-this.g[p.team].z))} m`; }
   statusText(me){ if(!me) return 'Im Gleichschritt!'; const G = this.g[me.team], o = this.team(me.team).filter(p=>!p.gedr && p!==me); return G.stolper>0 ? ['Gestolpert!',true] : me.gedr && o.length ? `Warten auf ${o.map(p=>p.m.name).join(', ')}` : `Drück ${NAME[this.folge[G.s]]}!`; }
   figur(p){ const G = this.g[p.team]; if(G.stolper>0.2 && this.phase==='play'){ p.body.rotation.x = 1.25*Math.min(1,(1-G.stolper)*8,G.stolper*4); p.body.position.y += 0.15; } else { p.body.rotation.z += Math.sin(G.zz*1.3)*0.1; if(p.gedr) p.body.position.y += 0.18; } }
   optik(dt){

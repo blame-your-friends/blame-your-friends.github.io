@@ -103,6 +103,7 @@ export class BlindPilot extends mitTeams(Schiene) {
   regie(dt){ [0,1].forEach(t=>this.teamStand(t,this.g[t].ziel ? 'ZIEL' : `${this.g[t].i}/${this.zahlW}`)); if(this.rest!=null){ this.rest -= dt; if(this.rest<=0) this.teamVorbei(this.g[0].ziel===1 ? 0 : 1); } else if(this.spiel>110) this.teamVorbei(this.g[0].z>this.g[1].z ? 0 : 1); }
   rundeText(w){ const [a,b] = super.rundeText(w); return [a, this.sieg==null ? b : 'landet zuerst']; }
   spannung(){ return klemm(Math.max(this.g[0].z,this.g[1].z)/this.lang,0,1); }
+  nochText(p){ return `noch ${Math.max(1,Math.round(this.lang-this.g[p.team].z))} m`; }
   statusText(me){ return me ? `Wand ${Math.min(this.zahlW,this.g[me.team].i+1)} von ${this.zahlW}` : 'Blindflug'; }
   _blind(){ const me = this._me(); return this.phase==='play' && me && me.pilot && !me.solo && !this.zweiMenschen() && !this.g[me.team].ziel; }
   figur(p){ const G = this.g[p.team], b = p.body, J = p.J; b.visible = !(this._blind() && p.team!==this._me().team); p.ring.visible = false; b.scale.setScalar(0.62); b.position.y = G.y+(p.sitz ? 0.12 : 0.3); b.position.x = TX[p.team]+G.x+(p.sitz===0 ? 0 : (p.sitz%2 ? 1 : -1)*1.15); if(p.sitz>2) b.position.z -= 0.9; b.rotation.z = -G.vx*0.05; if(J?.LegL){ J.LegL.rotation.x = J.LegR.rotation.x = -1.4; if(J.ArmL) J.ArmL.rotation.x = J.ArmR.rotation.x = p.sitz ? -0.5 : -1.3; } }

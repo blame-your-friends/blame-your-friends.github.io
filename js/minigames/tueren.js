@@ -144,6 +144,7 @@ export class DoorChaos extends Schiene {
   _rangVon(p){ return p.ankunft || 1+this.players.filter(o=>o.ankunft || o!==p && !o.ankunft && (this.weit(o)>this.weit(p)+1e-6)).length; }
   _werten(){ super._werten(); for(const p of this.players){ p.pkt.hidden = false; p.pkt.textContent = '#'+this._rangVon(p); } }
   rundeText(w){ return [w[0].m.name, 'ist zuerst durch alle Türen!']; }
+  nochText(p){ return `bis Raum ${p.r+1} von 4`; }
   statusText(me){ const p = me || this.zeigt?.[0]; if(this.frist>0) return [`Noch ${Math.ceil(this.frist)} Sekunden für die anderen`,this.frist<5]; return p.st==='ziel' ? 'Geschafft!' : `Raum ${p.r+1} von 4 · ${TUEREN[p.r]} Türen, eine ist richtig`; }
   spannung(){ return klemm(Math.max(0,...this.players.map(p=>this.weit(p)))/4,0,1); }
   regie(dt){

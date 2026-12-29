@@ -122,6 +122,7 @@ export class Parkour extends Basis {
   rundenPunkte(p){ return this.players.length-1-this._rang().indexOf(p); }
   rundeText(w){ return w[0] ? [w[0].m.name,'war zuerst im Ziel'] : ['Zeit vorbei','Niemand war im Ziel']; }
   spannung(){ return this.rest!=null ? 1 : klemm(Math.max(...this.players.map(p=>p.pos.z))/this.zielZ,0,1)*0.8; }
+  nochText(p){ return `noch ${Math.max(1,Math.round(this.zielZ-p.pos.z))} m`; }
   statusText(me){ const r = me ? `Platz ${this._rang().indexOf(me)+1} von ${this.players.length}` : `${this.fertig} im Ziel`; return this.rest!=null ? [`${r} · Noch ${Math.max(0,Math.ceil(this.rest))} Sekunden`,!me?.ziel] : r; }
 
   // ----- Bots: laufen von Wegpunkt zu Wegpunkt, springen an Kanten, zweiter Sprung nach Bedarf -----

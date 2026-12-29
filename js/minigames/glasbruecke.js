@@ -21,6 +21,7 @@ import * as THREE from 'three';
 import { istMensch, netzAn, eingabe, befehl, kosmetik } from './netz.js';
 import { createCharacter } from '../characters.js';
 import { neu, spielZeit, zeitlupe, zeitlupeAus, nxRoot, geisterLeiste, createEmotes, istTouch, geisterLook, geistTasten, geistFlugText, geistAktionText } from './neu.js';
+import { zeitText } from './gesammelt.js';
 import { createZoom, hinterKopf } from './kamera.js';
 import { Begleitmusik } from './musik.js';
 import { showIntro, showPodium, isPodiumActive, pickAwards, getFx, announce } from './common.js';
@@ -1421,7 +1422,8 @@ export class GlassBridge {
   ranking(){
     const fin = this.places.slice();
     const rest = this.players.filter(p=>!p.done).sort((a,b)=> (b.maxRow - a.maxRow) || ((b.alive?1e9:b.outAt) - (a.alive?1e9:a.outAt)));
-    return [...fin, ...rest].map((p,i)=>({ id:p.m.id, name:p.m.name, color:p.m.color, place:i+1 }));
+    const t0 = this._goAt ?? 0, beste = Math.min(...fin.map(p=>p.st.finishT));
+    return [...fin, ...rest].map((p,i)=>({ id:p.m.id, name:p.m.name, color:p.m.color, place:i+1, gesammelt:p.done ? zeitText(p.st.finishT-t0,beste-t0) : `bis Reihe ${Math.max(0,p.maxRow+1)}` }));
   }
   _showResult(){
     this._resultShown = true;

@@ -26,6 +26,7 @@ import { createCharacter } from '../characters.js';
 import { showIntro, showPodium, isPodiumActive, pickAwards, getFx, sounds, announce, fuehrerKrone } from './common.js';
 import { neu, spielZeit, zeitlupe, zeitlupeAus, nxRoot, createEmotes, geisterLeiste, geisterLook, geistTasten, geistFlugText, geistAktionText, istTouch } from './neu.js';
 import { createZoom } from './kamera.js';
+import { sammle, rundeGesammelt, allesGesammelt, UEBER } from './gesammelt.js';
 import { zeigeTafel, TAFEL_ZEIT } from './tafel.js';
 import { baueMotorrad, motorradBereit } from './motorrad.js';
 // Ansagen laufen über announce() aus common.js: nur hinterlegte Aufnahmen (registerVoice), sonst stumm.
@@ -866,7 +867,7 @@ export class BikeLine {
   _tabelle(){
     const zwei = this.players.some(q=>q.m.human===1);
     return zeigeTafel({ root:this.nx, titel:'Punktestand', runde:this.runde, runden:this.runden, farbe:'#4ef2ff',
-      zeilen:this.players.slice().sort((a,b)=>b.punkte-a.punkte).map(p=>({ id:p.m.id, name:p.m.name, color:p.m.color, skin:p.m.skin, ich:p.m.human!=null && (zwei ? 'P'+(p.m.human+1) : true), vorher:p.punkte-p.plus, plus:p.plus, punkte:p.punkte })) });
+      zeilen:this.players.slice().sort((a,b)=>b.punkte-a.punkte).map(p=>({ id:p.m.id, name:p.m.name, color:p.m.color, skin:p.m.skin, ich:p.m.human!=null && (zwei ? 'P'+(p.m.human+1) : true), vorher:p.punkte-p.plus, plus:p.plus, punkte:p.punkte, gesammelt:rundeGesammelt(this,p.m.id) })) });
   }
   _zwischen(){
     if(this.phase==='pause'){
@@ -890,7 +891,7 @@ export class BikeLine {
     this.players.forEach((p,i)=>{
       const a = i/n*Math.PI*2 + Math.PI/2 + dreh;
       p.pos.set(Math.cos(a)*rs, 0, Math.sin(a)*rs); p.h = Math.atan2(-Math.cos(a), -Math.sin(a)) - (Math.PI/2 - START_IN)*rum;
-      Object.assign(p, { alive:true, steer:0, speed:SPEED, energy:0.6, boosting:false, near:false, show:0, showing:true, outT:-99, outS:-99, lean:0, geist:0, schnitt:0, stoer:0 });
+      Object.assign(p, { rausT:Infinity, alive:true, steer:0, speed:SPEED, energy:0.6, boosting:false, near:false, show:0, showing:true, outT:-99, outS:-99, lean:0, geist:0, schnitt:0, stoer:0 });
       p.ai.t = Math.random()*0.2; p.ai.steer = 0; p.ai.boost = false; p.ai.hand = -p.ai.hand;
       trailNeu(p.trail); p.bike.group.visible = true; p.bike.group.scale.setScalar(0.001);
       p.chip.classList.remove('out'); this._beam(p.pos, p.m.color);
@@ -1305,7 +1306,7 @@ export class BikeLine {
   }
   _eliminate(p, by, why){
     if(!p.alive) return;
-    p.alive = false; p.outT = this.t; p.outS = this.simT||0; p.boosting = false; p.stoer = 0;
+    p.alive = false; p.outT = this.t; p.outS = this.simT||0; p.rausT = this.raceT; p.boosting = false; p.stoer = 0;
     this.out.push(p);
     if(by && by!==p){ by.st.cuts++; by.schnitt = (by.schnitt||0) + (why==='trail' ? 1 : 0); }
     this.emotes?.menge(0, p, 0.1); if(by && by!==p && why==='trail') this.emotes?.bot(by, 3, 0.6, 0.1);
@@ -1331,7 +1332,7 @@ export class BikeLine {
     const weiter = this.runde < this.runden;
     this.phase = weiter ? 'pause' : 'end'; this.phaseT = 0;
     this.audio.stop();
-    this.audio.level = 0;
+    this.audio.level = 0; this.spiel = this.raceT; sammle(this,UEBER);
     const w0 = this._alive()[0]; let w = w0;
     zeitlupe(0.9, 0.25);
     if(this.runden>1){
@@ -1515,7 +1516,7 @@ export class BikeLine {
     const alive = this._alive();
     const order = [...alive, ...this.out.slice().reverse()];
     if(this.runden>1) order.sort((a,b)=>b.punkte-a.punkte || b.siege-a.siege);   // Gleichstand: wer in der letzten Runde weiter kam
-    return order.map((p,i)=>({ id:p.m.id, name:p.m.name, color:p.m.color, place:i+1, punkte:this.runden>1 ? p.punkte : undefined }));
+    return order.map((p,i)=>({ id:p.m.id, name:p.m.name, color:p.m.color, place:i+1, punkte:this.runden>1 ? p.punkte : undefined, gesammelt:allesGesammelt(this,p.m.id) }));
   }
   _showResult(){
     this._resultShown = true;

@@ -718,7 +718,7 @@ export class HotPotato {
     this.active = true; this.t = 0;
     this.phase = 'intro'; this.phaseT = 0; this._lastCount = -1; this._resultShown = false;
     this.out = []; this.holder = null; this.ball = null; this.fuse = 0; this.fuseMax = 1; this.nextBeep = 0;
-    this.passes = 0; this.throws = 0; this.hits = 0;
+    this.spielT = 0; this.passes = 0; this.throws = 0; this.hits = 0;
     // Sonderrunde
     const ids = varianten().map(([id])=>id);
     this.variant = variant==='random' ? (Math.random()<VARIANT_CHANCE ? ids[(Math.random()*ids.length)|0] : null) : (ids.includes(variant) ? variant : null);
@@ -865,6 +865,7 @@ export class HotPotato {
     this.arena.update(this.t, dt);
     this.musik.laufen(this.phase==='play', this.finaleOn ? 1 : this.holder ? this._mood()*0.17 : 0);   // schneller, je heißer die Kartoffel
 
+    if(this.phase==='play' || this.phase==='pause') this.spielT += dt;
     if(this.phase==='intro'){
       // Spieler werden hineinteleportiert; der Titelbildschirm (common.js) startet das Spiel nach dem Countdown
     } else if(this.phase==='play'){
@@ -981,7 +982,7 @@ export class HotPotato {
     const p = this.holder; if(!p) return;
     const at = this.ball ? this.ball.pos.clone() : p.pos.clone();   // geworfene Kartoffel explodiert dort, wo sie liegt – raus ist trotzdem der Werfer
     this.holder = null; this.ball = null;
-    p.alive = false; p.outT = 0; p.vy = 9; p.y = Math.max(p.y, 0.1);
+    p.alive = false; p.rausT = this.spielT; p.outT = 0; p.vy = 9; p.y = Math.max(p.y, 0.1);
     this.out.push(p);
     this.potato.group.visible = false;
     this.sfx.boom(); this.shake = getFx().shake ? 0.9 : 0;
@@ -1018,7 +1019,7 @@ export class HotPotato {
   ranking(){
     const alive = this._alive();
     const order = [...alive, ...this.out.slice().reverse()];
-    return order.map((p,i)=>({ id:p.m.id, name:p.m.name, color:p.m.color, skin:p.m.skin, place:i+1 }));
+    return order.map((p,i)=>({ id:p.m.id, name:p.m.name, color:p.m.color, skin:p.m.skin, place:i+1, gesammelt:p.alive ? 'überlebt' : `raus nach ${p.rausT.toFixed(1).replace('.',',')} s` }));
   }
 
   /** Lustige Auszeichnungen aus den Statistiken dieser Runde */

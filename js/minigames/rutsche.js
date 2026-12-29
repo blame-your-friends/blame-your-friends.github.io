@@ -78,6 +78,7 @@ export class GiantSlide extends mitTeams(Schiene) {
     for(const e of this.enten) if(e.fl) e.fl += dt; if(this._sg!=null && this.spiel>this._sT){ const t = this._sg; this._sg = null; this.teamVorbei(t); } else if(this.spiel>=ZEIT){ this._sg = null; this.teamVorbei(A.s===C.s ? null : A.s>C.s ? 0 : 1); }
   }
   rundeText(w){ const [a,b] = super.rundeText(w); return [a, this.sieg==null ? b : `${Math.max(1,Math.round(Math.abs(this.B[0].s-this.B[1].s)))} m Vorsprung`]; }
+  nochText(p){ return `noch ${Math.max(1,Math.round(L-this.B[p.team].s))} m`; }
   statusText(me){ const b = me && this.B?.[me.team]; if(!b) return ''; return `Noch ${Math.max(0,Math.round(L-b.s))} m · ${b.s>=this.B[1-me.team].s ? 'Ihr führt' : 'Ihr liegt zurück'}`; }
   spannung(){ return this.B ? klemm(Math.max(this.B[0].s,this.B[1].s)/L,0,1) : 0; }
   /** Bots: suchen gemeinsam eine Spur mit Düsen und ohne Enten und lehnen gegen die Fliehkraft */

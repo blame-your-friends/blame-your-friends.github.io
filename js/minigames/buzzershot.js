@@ -529,7 +529,7 @@ export class BuzzerShot {
     this._stand = zeigeTafel({ root:this.nx, titel:'Abweichung gesamt', runde:this.runde, runden:this.runden, farbe:'#ff5a6e', weniger:true, format:v=>fmt(v, 2), einheit:'s',
       zeilen:[...this.players].sort((a,b)=>a.summe-b.summe).map(p=>({ id:p.m.id, name:p.m.name, color:p.m.color, skin:p.m.skin, ich:p.m.human!=null && (zwei ? 'P'+(p.m.human+1) : true), vorher:p.summe-p.strafe, plus:p.strafe, punkte:p.summe })) });
   }
-  ranking(){ return [...this.players].sort((a,b)=>a.summe-b.summe).map((p,i)=>({ id:p.m.id, name:p.m.name, color:p.m.color, place:i+1, abweichung:+p.summe.toFixed(3) })); }
+  ranking(){ return [...this.players].sort((a,b)=>a.summe-b.summe).map((p,i)=>({ id:p.m.id, name:p.m.name, color:p.m.color, place:i+1, abweichung:+p.summe.toFixed(3), gesammelt:`${fmt(p.summe,2)} s daneben` })); }
   _showResult(){
     this._setPhase('ende'); const r = this.ranking(); this.onFinish?.(r);
     this.nx.style.display = 'none'; this.hud.root.style.display = 'none';
