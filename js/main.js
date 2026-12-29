@@ -14,6 +14,7 @@ import { SKINS, SKIN_IDS, skinName, thumbUrl, loadSkin } from './skins.js';
 import { Music } from './music.js';
 import { Game } from './game.js';
 import { RULE_DEFS, defaultRules, cleanRules } from './rules.js';
+import { auswahlArten } from './auswahl-varianten.js';
 import { MINISPIELE, gruppeVon, minispiel, MinispielStarter } from './minigames/index.js';
 import { auswahlTabs } from './spielauswahl.js';
 import { spielbild } from './slotmaschine.js';
@@ -876,7 +877,7 @@ function zeigeMinispiele(){
       if(tab.teil!==teil){ const h = document.createElement('h3'); h.textContent = teil = tab.teil; $('minispielTabs').append(h); }
       const k = document.createElement('button'); k.type = 'button'; k.dataset.tab = tab.id; k.setAttribute('aria-pressed','false');
       const bild = document.createElement('span'), punkt = document.createElement('i'), zahl = document.createElement('em'); bild.textContent = tab.bild; bild.setAttribute('aria-hidden','true'); punkt.className = 'wunschpunkt hidden'; zahl.textContent = tab.spiele.length;
-      k.append(bild, tab.name, punkt, zahl); k.addEventListener('click', ()=>zeigeTab(tab.id)); $('minispielTabs').append(k);
+      k.append(bild, tab.name, punkt, zahl); k.addEventListener('click', ()=>{ zeigeTab(tab.id); arten.tab(); }); $('minispielTabs').append(k);
       // Neue Spiele stehen in jedem Tab vorn
       [...tab.spiele].sort((a,b)=>NEUE_SPIELE.has(b.id)-NEUE_SPIELE.has(a.id)).forEach(m=>{
         const b = document.createElement('button'); b.type = 'button'; b.dataset.spiel = m.id; b.dataset.tab = tab.id;
@@ -885,11 +886,12 @@ function zeigeMinispiele(){
         const t = document.createElement('span'); t.textContent = m.text;
         const a = document.createElement('i'); a.className = 'abzeichen'; a.textContent = 'Neu';
         const w = document.createElement('div'); w.className = 'wuensche';
-        b.append(img, n, t, a, w); b.addEventListener('click', ()=>waehleMinispiel(m.id)); grid.append(b);
+        b.append(img, n, t, a, w); b.addEventListener('click', ()=>{ if(!arten.nurWaehlen(m.id)) waehleMinispiel(m.id); }); grid.append(b);
       });
     }
   }
-  zeigeNeu(); zeigeWuensche();
+  if(!$('minispielTabs').querySelector('.held')) arten.baue();
+  arten.oeffne(); zeigeNeu(); zeigeWuensche();
   const andere = menschen()>1, allein = members.length<2;
   $('minispielHinweis').textContent = andere && mode==='board' ? 'Vom Spielbrett aus spielst du nur auf deinem Gerät. Zusammen spielt ihr aus der Lobby.'
     : andere ? (partyInfo.isHost ? 'Du bist der Host: Such ein Spiel aus, dann startet es für alle in der Party.' : 'Klick auf das Spiel, das du dir wünschst. Alle sehen deinen Wunsch, der Host startet.')
@@ -898,6 +900,7 @@ function zeigeMinispiele(){
   showPanel('panelMinispiele');
   zeigeTab(minispielTab);
 }
+const arten = auswahlArten({ spielbild, waehle:id=>waehleMinispiel(id), zeigeTab:id=>zeigeTab(id), knopfText:()=>mode!=='lobby' || menschen()<2 ? 'Spielen' : party.isHost ? 'Für alle starten' : 'Wünschen' });
 // ----- Tabs und Suche: Es ist immer nur ein Tab zu sehen, die Suche geht über alle Spiele -----
 let minispielTab = 'rennen'; try{ minispielTab = localStorage.getItem('skynest-spieltab') || minispielTab; }catch(e){}
 const einfach = t=>t.toLowerCase().normalize('NFD').replace(/ß/g,'ss').replace(/[^a-z0-9]/g,'');      // Groß und klein, Umlaute und Leerzeichen sind egal
@@ -910,7 +913,7 @@ function filtereMinispiele(){
   const s = einfach($('minispielSuche').value); let n = 0;
   for(const b of spielKnoepfe()){ const da = s ? einfach(b.querySelector('b').textContent).includes(s) : b.dataset.tab===minispielTab; b.classList.toggle('hidden', !da); n += da; }
   for(const b of $('minispielTabs').querySelectorAll('button')){ const an = !s && b.dataset.tab===minispielTab; b.classList.toggle('an', an); b.setAttribute('aria-pressed', String(an)); }
-  $('minispielLeer').classList.toggle('hidden', n>0); blendeMinispiele();
+  $('minispielLeer').classList.toggle('hidden', n>0); blendeMinispiele(); arten.stand();
 }
 $('minispielSuche').addEventListener('input', ()=>{ filtereMinispiele(); $('minispielGrid').scrollTop = 0; });
 $('minispielSuche').addEventListener('keydown', e=>{ e.stopPropagation(); if(e.key!=='Escape') return; e.preventDefault(); if(e.target.value){ e.target.value=''; e.target.dispatchEvent(new Event('input')); } else closePanels(); });      // sonst reagiert die Lobby auf die Buchstaben

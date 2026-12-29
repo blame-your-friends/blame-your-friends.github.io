@@ -595,3 +595,43 @@ body:has(.mg-banner:not(.hidden)) .nx-bub:not(.raus){opacity:.25!important}
 @media (max-width:860px) and (min-height:521px){ .mini-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px} .mini-grid img{aspect-ratio:2/1} .auswahl .mix-leiste{flex-wrap:wrap;gap:8px} .auswahl .mix-text{flex:1 0 100%} }
 @media (max-width:560px) and (min-height:521px){ .mini-grid{grid-template-columns:1fr 1fr} .mini-grid b{font-size:12.5px} .mini-grid button>span{font-size:12px} .auswahl .mix-leiste{padding:8px 10px} .auswahl .mix-text b{font-size:14px} .auswahl .mix-knoepfe{flex:1 0 100%} .card.auswahl .mix-knoepfe button{flex:1;padding:8px 4px;min-height:44px} .card.auswahl .mix-schalter{flex:1 0 auto;font-size:13px;gap:7px} .card.auswahl #btnZufall{padding:8px 10px;font-size:13px;min-height:44px} }
 @media (max-height:520px){ .card.auswahl{padding:8px 12px;gap:6px} .auswahl .mix-leiste{padding:4px 10px} .card.auswahl .mix-leiste button,.card .aus-tabs button{min-height:36px;padding-block:4px} .aus-kopf input,.card .aus-zu{min-height:36px} .mini-grid{gap:8px} }
+/* ---------- Nur zum Aussuchen (js/auswahl-varianten.js): Fassungen A, B und C ---------- */
+.aus-art{display:flex;align-items:center;gap:4px;padding:3px 4px 3px 12px;border-radius:13px;background:rgba(8,12,34,.55);font:600 13px Rubik,sans-serif;color:var(--dim)} .aus-art span{margin-right:4px}
+.card .aus-art button{width:34px;min-height:36px;margin:0;padding:0;border-radius:10px;border-color:transparent;background:none;font-size:15px} .card .aus-art button.an{background:var(--accent);color:#2a1a00}
+.held,.aus-tabs small,.aus-pfad,.aus-buehne{display:none}
+/* B: Themenkarten, dann nur die Spiele des Themas */
+.card.auswahl.art-b{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)} .art-b:not(.themen) .aus-tabs,.art-b:not(.themen) .mix-leiste,.themen .aus-liste{display:none}
+.themen .aus-tabs{display:grid;grid-template:auto minmax(0,1fr) minmax(0,1fr) auto minmax(0,1fr)/repeat(3,minmax(0,1fr));gap:10px 12px;padding:3px;overflow:visible} .themen .aus-tabs h3{grid-column:1/-1;margin:0 4px;font-size:14px}
+.card.themen .aus-tabs button{position:relative;display:grid;grid-template-columns:auto auto auto 1fr;align-content:end;justify-items:start;gap:2px 9px;height:100%;min-height:0;padding:12px 16px;border-radius:18px;border:2px solid transparent;overflow:hidden;background:#18204a;color:#fff;font:800 20px/1.15 Unbounded,sans-serif;text-shadow:0 2px 8px rgba(5,8,30,.8);transition:transform .14s,border-color .14s}
+.card.themen .aus-tabs button:hover,.card.themen .aus-tabs button:focus-visible{transform:translateY(-3px);border-color:var(--accent)}
+.themen .held{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .3s} .themen button:hover .held{transform:scale(1.05)}
+.themen .aus-tabs button::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,13,42,.06) 12%,rgba(9,13,42,.9) 88%)} .themen .aus-tabs button>:not(.held){z-index:1}
+.themen .aus-tabs em{position:absolute;right:12px;top:10px;margin:0;padding:3px 11px;border-radius:99px;background:rgba(9,13,42,.72);opacity:1;font:700 13px/1.5 Rubik,sans-serif;text-shadow:none} .themen .aus-tabs em::after{content:" Spiele"} .themen .wunschpunkt{position:absolute;left:12px;top:10px;text-shadow:none} .themen .wunschpunkt::before{content:"♥ "}
+.themen .aus-tabs small{grid-column:1/-1;display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 13px/1.35 Rubik,sans-serif;color:#d5dcff}
+.art-b:not(.themen) .aus-pfad{display:flex;align-items:center;gap:16px} .card .aus-zurueck{display:flex;align-items:center;gap:9px;width:auto;margin:0;padding:0 16px;min-height:44px;border-radius:13px;font-size:15px} .aus-thema{font:800 21px Unbounded,sans-serif}
+.art-b .mini-grid b{font-size:15px} .art-b .mini-grid button>span{font-size:13px}
+/* C: großes Bild links, kleine Liste rechts */
+.card.auswahl.art-c{grid-template:auto auto auto minmax(0,1fr)/minmax(0,1.12fr) minmax(0,1fr);gap:12px 16px}
+.art-c .aus-tabs{grid-column:1/-1;flex-direction:row;gap:6px;overflow:auto hidden} .art-c .aus-tabs h3{display:none} .card.art-c .aus-tabs button{flex:1 0 auto;width:auto;justify-content:center;gap:7px;padding:0 9px;font-size:14px} .art-c .aus-tabs em{display:none}
+.art-c .aus-buehne{display:block;position:relative;min-height:0;border-radius:20px;overflow:hidden;background:#141b45;box-shadow:inset 0 0 0 1px var(--line)} .art-c .aus-buehne.leer{visibility:hidden}
+.aus-buehne img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.aus-buehne>div{position:absolute;inset:auto 0 0;display:flex;align-items:flex-end;gap:16px;padding:70px 20px 18px;background:linear-gradient(180deg,transparent,rgba(9,13,42,.93) 62%)} .aus-buehne>div>div{flex:1;min-width:0}
+.aus-buehne b{display:block;font:800 26px/1.15 Unbounded,sans-serif} .aus-buehne p{margin:5px 0 0;font-size:15px;line-height:1.35;color:#d5dcff}
+.card .aus-buehne button{flex:none;width:auto;margin:0;padding:0 26px;min-height:52px;border-radius:15px;font-size:17px}
+.art-c .mini-grid,.art-c .mini-grid.mehr{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:8px;height:100%} .art-c .mini-grid{grid-template-rows:repeat(6,minmax(0,1fr))}
+.card.art-c .mini-grid button{flex-direction:row;align-items:center;gap:0;padding:0;min-height:52px;border-radius:13px} .card.art-c .mini-grid button:hover,.card.art-c .mini-grid button:focus-visible{transform:none} .card.art-c .mini-grid button.gewaehlt{border-color:var(--accent);background:linear-gradient(180deg,#35439a,#232f6c)}
+.art-c .mini-grid img{flex:none;width:38%;height:100%;aspect-ratio:auto} .art-c .mini-grid b{flex:1;min-width:0;padding:0 10px;font-size:13px;line-height:1.25;white-space:normal;overflow-wrap:break-word;hyphens:auto} .art-c .mini-grid button>span{display:none} .art-c .abzeichen{right:auto;left:5px;top:5px;font-size:10px;padding:1px 7px}
+@media (max-width:860px),(max-height:520px){
+  .aus-art span{display:none} .aus-art{padding:2px} .card .aus-art button{width:32px}
+  .card.auswahl.art-b{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)} .themen .aus-tabs h3{display:none}
+  .themen .aus-tabs{grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:8px} .card.themen .aus-tabs button{padding:8px 10px;font-size:14px;gap:2px 6px;border-radius:14px} .themen .aus-tabs em{right:7px;top:7px;padding:1px 8px;font-size:11px}
+  .aus-thema{font-size:17px} .art-b .mini-grid b{font-size:13px}
+}
+@media (max-height:520px){ .themen .aus-tabs small{display:none} .card.auswahl.art-c{grid-template:auto auto auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr);gap:6px 10px} .aus-buehne>div{padding:30px 12px 10px} .aus-buehne b{font-size:17px} .aus-buehne p{font-size:12px} .card .aus-buehne button{min-height:40px;padding:0 16px;font-size:14px} .art-c .mini-grid{grid-template-rows:none;grid-auto-rows:52px} }
+@media (max-width:860px) and (min-height:521px){ .card.auswahl.art-c{grid-template:auto auto auto minmax(0,.62fr) minmax(0,1fr)/minmax(0,1fr)} }
+@media (max-width:560px) and (min-height:521px){ .aus-kopf h2{display:none} .themen .aus-tabs{grid-template:repeat(5,minmax(0,1fr))/1fr 1fr} .themen .aus-tabs button:last-child{grid-column:1/-1} .aus-buehne>div{padding:34px 12px 12px;gap:10px} .aus-buehne b{font-size:18px} .aus-buehne p{font-size:13px} .card .aus-buehne button{min-height:46px;padding:0 18px;font-size:15px} .art-c .mini-grid b{font-size:12px;padding:0 7px} }
+.card.themen .aus-tabs button{isolation:isolate} .themen .held,.themen .aus-tabs button::after{z-index:-1} .themen .held{z-index:-2}
+.card .aus-buehne button.haupt{background:linear-gradient(180deg,#ffe06a,#ffb52e);color:#2a1a00;border-color:transparent;font-weight:800}
+.card.art-c .mini-grid button{min-height:0}
+@media (max-height:750px) and (min-height:521px) and (min-width:861px){ .art-b .mini-grid img{aspect-ratio:3/1} }
+@media (max-height:520px){ .art-c .mini-grid,.art-c .mini-grid.mehr{grid-template-rows:none;grid-auto-rows:50px} }
