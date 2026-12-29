@@ -14,6 +14,18 @@ export const INFO = {
 };
 const L = 760, B = 7.2, ZEIT = 45, V0 = 23, PLATZ = [10,7,5,4,3,2,1,0];
 
+// ----- Durchscheinen: Wer im Bild vor der eigenen Figur steht oder die Kamera streift, wird als feines Punktraster gezeichnet -----
+const _k = new THREE.Vector3(), WEG = { uAn:{ value:0 }, uT:{ value:5 }, uM:{ value:new THREE.Vector2() }, uR:{ value:new THREE.Vector2(1,1) } }, STOFFE = new WeakMap();
+function durchscheinend(m){
+  if(m.userData.weg) return m; let n = STOFFE.get(m); if(n) return n; n = m.clone(); n.userData.weg = true; const alt = m.onBeforeCompile, key = m.customProgramCacheKey();
+  n.onBeforeCompile = (s,r)=>{ alt.call(m,s,r); Object.assign(s.uniforms,WEG);
+    s.vertexShader = 'varying vec3 vWeg;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvWeg = gl_Position.xyw;');
+    s.fragmentShader = `varying vec3 vWeg; uniform float uAn, uT; uniform vec2 uM, uR;
+      float raster(vec2 p){ vec2 a = mod(floor(p),2.), b = mod(floor(p*.5),2.); return (4.*mod(2.*a.x+3.*a.y,4.)+mod(2.*b.x+3.*b.y,4.)+.5)/16.; }\n`+s.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+      if(uAn>.5){ float w = max(smoothstep(uT-.6,uT-1.3,vWeg.z)*mix(.7,.9,smoothstep(2.,1.1,length((vWeg.xy/vWeg.z-uM)/uR))),smoothstep(uT-1.2,uT-2.3,vWeg.z)); if(${m.side===THREE.BackSide ? 'w>.15' : 'raster(gl_FragCoord.xy)<w'}) discard; }`); };
+  n.customProgramCacheKey = ()=>key+'|weg'+m.side; STOFFE.set(m,n); return n;
+}
+
 export class Downhill extends Schiene {
   constructor(o){ super(o, INFO); this.R = 14; this.K = [1,2,3,0.5,0.4]; this.felsen = []; this.pfeile = []; this.schanzen = []; this._welt(); }
   mitte(){ return { x:0, y:this._hy(10)+1, z:-12, r:12 }; }
@@ -103,14 +115,25 @@ export class Downhill extends Schiene {
   }
   optik(dt){
     this.weltTick(dt); const t = this.t, M = this._M ||= new THREE.Matrix4(), z = this.phase==='play', me = this._me() || this.players[0]; for(const p of this.players){ if(!z && !p.ziel_ || !p.v) continue; const f = p.v/30; if(!p.luft && Math.random()<dt*(14*f+Math.abs(p.vx)*3)) this.effekt.staub({ x:p.pos.x-p.vx*0.04, y:p.y+0.1, z:p.pos.z+0.8 },'#ffffff',1,2+Math.abs(p.vx)*0.1); if(p.turbo>0 && Math.random()<dt*40) this.effekt.funken({ x:p.pos.x, y:p.y+0.25, z:p.pos.z+0.9 },['#4fd8ff','#ffd23f'],1,{ v:2, hoch:2 }); }
-    const c = this._cam?.position; if(c){ weltMit(this,c.x,c.z-10); this.ferne.position.y = c.y-6; this.himmel.position.y = c.y; const s = this.L.sonne; s.position.y = s.userData.v.y+(me?.y||0); s.target.position.set(me.pos.x,me.y,me.pos.z-6); s.position.x = me.pos.x+s.userData.v.x; s.position.z = me.pos.z-6+s.userData.v.z; this._fl.forEach((f,i)=>{ f[1] -= f[3]*dt; if(f[1]<-4) f[1] = 14; const zz = ((f[2]-c.z)%42+42)%42; this.schnee.setMatrixAt(i,M.makeTranslation(c.x+f[0]+Math.sin(t+i)*0.6,c.y+f[1]-6,c.z-zz+6)); }); this.schnee.instanceMatrix.needsUpdate = true; }
+    const c = this._cam?.position; if(c){ weltMit(this,c.x,c.z-10); this.ferne.position.y = c.y-6; this.himmel.position.y = c.y; const s = this.L.sonne; s.position.y = s.userData.v.y+(me?.y||0); s.target.position.set(me.pos.x,me.y,me.pos.z-6); s.position.x = me.pos.x+s.userData.v.x; s.position.z = me.pos.z-6+s.userData.v.z; const l = 1+(z ? me.v||0 : 0)*0.34*(me.turbo>0 ? 1.7 : 1), b = l>3 ? 0.45 : 1; /* Flocken ziehen mit dem Tempo Streifen */ this._fl.forEach((f,i)=>{ f[1] -= f[3]*dt; if(f[1]<-4) f[1] = 14; const zz = ((f[2]-c.z)%42+42)%42; this.schnee.setMatrixAt(i,M.set(b,0,0,c.x+f[0]+Math.sin(t+i)*0.6, 0,b,l*0.3,c.y+f[1]-6, 0,0,l,c.z-zz+6, 0,0,0,1)); }); this.schnee.instanceMatrix.needsUpdate = true; }
     this.leiste?.setze(this.players,p=>klemm(p.s/L,0,1)); this.rand(me?.turbo>0 && z ? 0.35 : 0,'#4fd8ff'); if(this.koennen && z){ this.koennen('r','Rempeln',1-klemm((this._me()?.remC||0)/1.6,0,1),'Linksklick'); this.koennen('j',me.luft && me.hh>0.4 ? 'Salto' : 'Springen',1,'Leertaste',me.luft && me.hh>0.4 && !me.salto ? '#ffd23f' : undefined); }
   }
   /** Bäume zwischen Kamera und eigener Figur machen kurz Platz, damit man sich immer sieht */
   _freieSicht(s, x, h){ const O = this._bO; if(!O) return; let neu = false; this._bH.forEach((b,i)=>{ const weg = b.s<s+1.1 && b.s>s-h-2.5 && Math.abs(b.x-x)<2.3 ? 0 : 1; if(weg===b.z) return; b.z = weg; O.setMatrixAt(this._bN+i,weg ? b.m : (this._bNull ||= new THREE.Matrix4().makeScale(0,0,0))); neu = true; }); if(neu) O.instanceMatrix.needsUpdate = true; }
   kamera(dt, cam){
-    const me = this._me(), zw = this.zweiMenschen(); let p = me || [...this.players].sort((a,b)=>b.s-a.s)[0]; if(!p) return true; if(this.phase==='end' && this.sieger?.[0]) p = this.sieger[0]; const a = cam.aspect<1 ? 1.35 : 1, o = zw ? this.players.filter(q=>q.m.human!=null) : [p], s = Math.min(...o.map(q=>q.s)), x = o.reduce((w,q)=>w+q.bx,0)/o.length, sp = o.length>1 ? Math.abs(o[0].s-o[1].s) : 0; this._fov(cam,this.phase==='play' && p.turbo>0 ? 68 : 58);
-    if(this.phase==='end'){ const w = this.t*0.3; cam.position.set(p.pos.x+Math.sin(w)*7,p.y+3.2,p.pos.z-Math.cos(w)*7); cam.lookAt(p.pos.x,p.y+1,p.pos.z); return true; }
-    this._ks = this._ks==null || Math.abs(this._ks-s)>30 ? s : zu(this._ks,s,14,dt); this._kx = zu(this._kx??x,x*(zw ? 0.8 : 1),zw ? 6 : 10,dt); this._kh = zu(this._kh||0,p.hh*0.6,5,dt); if(!zw) this._freieSicht(p.s,p.bx,8); /* Kamera hoch und mittig hinter der eigenen Figur, sonst verdecken die anderen sie (Jan, 29.12.2026) */ const h = (zw ? 8.4 : 7.4)*a+klemm(sp*0.45,0,22), q = this._ks, k = this._hy(q); cam.position.set(this._cx(q-h*0.6)+this._kx,k+(zw ? 8.6 : 8.0)*a+klemm(sp*0.25,0,12)+this._kh,-q+h); cam.lookAt(this._cx(q+7)+this._kx*(zw ? 0.85 : 0.97),this._hy(q+7)+0.8+this._kh*0.6,-q-7); return true;
+    const me = this._me(), zw = this.zweiMenschen(); let p = me || [...this.players].sort((a,b)=>b.s-a.s)[0]; if(!p) return true; if(this.phase==='end' && this.sieger?.[0]) p = this.sieger[0]; const a = cam.aspect<1 ? 1.35 : 1; WEG.uAn.value = 0; for(const q of this.players) q.tag.style.visibility = '';
+    if(this.phase==='end'){ this._fov(cam,58); const w = this.t*0.3; cam.position.set(p.pos.x+Math.sin(w)*7,p.y+3.2,p.pos.z-Math.cos(w)*7); cam.lookAt(p.pos.x,p.y+1,p.pos.z); return true; }
+    if(zw){ const o = this.players.filter(q=>q.m.human!=null), s = Math.min(...o.map(q=>q.s)), x = o.reduce((w,q)=>w+q.bx,0)/o.length, sp = o.length>1 ? Math.abs(o[0].s-o[1].s) : 0; this._fov(cam,60); this._ks = this._ks==null || Math.abs(this._ks-s)>30 ? s : zu(this._ks,s,14,dt); this._kx = zu(this._kx??x,x*0.8,6,dt); const h = 8*a+klemm(sp*0.45,0,22), q = this._ks; cam.position.set(this._cx(q-h*0.6)+this._kx,this._hy(q)+6.2*a+klemm(sp*0.25,0,12),-q+h); cam.lookAt(this._cx(q+8)+this._kx*0.85,this._hy(q+8)+1.2,-q-8); return true; }
+    // Dicht und tief genau hinter dem Brett: legt sich mit in die Kurve, wird mit dem Tempo weiter und federt bei der Landung.
+    // Wer dabei zwischen Kamera und eigener Figur fährt, wird durchscheinend (WEG), so bleibt man immer sichtbar (Jan, 29.12.2026)
+    const los = this.phase==='play', neu = this._kp!==p || Math.abs(this._ks-p.s)>30, T = los && p.turbo>0 ? 1 : 0, v = klemm(p.v/V0,0,1.5), kurs = this._kurs(p.s+5)+klemm(p.vx*0.016,-0.2,0.2); this._kp = p; this._ks = p.s;
+    if(neu){ this._kw = kurs; this._kh = this._kr = this._kd = this._kdv = this._kt = 0; this._kx = p.bx; } this._kw = zu(this._kw,kurs,5,dt); this._kx = zu(this._kx,p.bx,13,dt); this._kh = zu(this._kh,p.hh,7,dt); this._kr = zu(this._kr,klemm(p.vx*0.017,-0.2,0.2),6,dt); this._kt = zu(this._kt,T,T ? 6 : 2.5,dt);
+    if(this._kl && !p.luft && p.sturz<=0) this._kdv -= 4.2; this._kl = p.luft; const sch = Math.min(dt,0.05); this._kdv += (-150*this._kd-13*this._kdv)*sch; this._kd += this._kdv*sch;
+    const h = (4.7+this._kt*0.7+this._kh*0.35)*a, w = this._kw, X = this._cx(p.s)+this._kx, zit = this._kt*0.02, y0 = this._hy(p.s-h)+2.9*a+this._kh*0.72+this._kd; this._fov(cam,64+v*8+this._kt*12); this._freieSicht(p.s,p.bx,h);
+    cam.position.set(X-Math.sin(w)*h+Math.sin(this.t*47)*zit,y0+Math.sin(this.t*61)*zit,-p.s+Math.cos(w)*h); cam.lookAt(X+Math.sin(w)*9,this._hy(p.s+9)+0.7+this._kh*0.8,-p.s-Math.cos(w)*9); cam.rotateZ(-this._kr);
+    if(me){ this._durchsichtig(); cam.updateMatrixWorld(); const k = _k.set(p.body.position.x,p.body.position.y+0.85,p.body.position.z).applyMatrix4(cam.matrixWorldInverse), f = 1/Math.tan(cam.fov*Math.PI/360), t = -k.z; if(t>0.5){ WEG.uAn.value = 1; WEG.uT.value = t; WEG.uM.value.set(k.x*f/cam.aspect/t,k.y*f/t); WEG.uR.value.set(1.35*f/cam.aspect/t,1.6*f/t); } for(const q of this.players) if(q!==me && q.s<p.s-0.5) q.tag.style.visibility = 'hidden'; }
+    return true;
   }
+  /** Gibt den anderen Fahrern die durchscheinenden Stoffe (Figuren laden nach, darum wird immer wieder nachgesehen) */
+  _durchsichtig(){ if((this._dsT||0)>this.t && this._dsT-this.t<2) return; this._dsT = this.t+0.5; for(const p of this.players) if(p!==this._me()) for(const w of [p.body,p.brett]) w?.traverse(o=>{ if(o.isMesh && !Array.isArray(o.material) && !o.material.isShaderMaterial) o.material = durchscheinend(o.material); }); }
 }
