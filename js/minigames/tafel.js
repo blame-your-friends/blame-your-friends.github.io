@@ -1,7 +1,7 @@
 // Gemeinsame Punkteanzeige zwischen den Runden.
 // Ablauf: alter Stand → die Punkte fliegen als Funken aus der Kugel über der Karte in die Balken, jeder Treffer zählt hoch →
 // alle Plätze sortieren sich um, Überholer springen nach vorn → die Krone fällt auf den Führenden.
-// const t = zeigeTafel({ root, titel, runde, runden, farbe, zeilen:[{ id, name, color, skin, ich, vorher, plus, punkte }], weniger:false, format, einheit }); t.remove();
+// const t = zeigeTafel({ root, titel, runde, runden, farbe, zeilen:[{ id, name, color, skin, ich, vorher, plus, punkte, gesammelt }], weniger:false, format, einheit }); t.remove();
 
 import { nurAnzeige } from './netz.js';
 import { sounds } from './common.js';
@@ -32,6 +32,7 @@ const CSS = `
 .pt-name{display:flex;align-items:center;gap:7px;min-width:0;font-weight:700;font-size:clamp(14px,2.3vh,17px);text-shadow:0 1px 4px rgba(6,8,30,.6)}
 .pt-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pt-name small{flex:none;padding:2px 7px;border-radius:7px;background:#fff;color:#141a40;font-weight:800;font-size:11px;text-shadow:none}
+.pt-name i{flex:none;font-style:normal;padding:2px 8px;border-radius:8px;background:rgba(10,14,42,.5);color:#dfe6ff;font-weight:600;font-size:clamp(11px,1.8vh,13px);white-space:nowrap;text-shadow:none;font-variant-numeric:tabular-nums}
 .pt-name u{flex:none;text-decoration:none;font-size:12px;font-weight:800;opacity:0;transition:opacity .3s} .pt-name u.an{opacity:1} .pt-name u.hoch{color:#8dffab} .pt-name u.runter{color:#ff9fb0}
 .pt-plus{padding:3px 9px;border-radius:9px;background:rgba(10,14,42,.55);color:#8dffab;font-weight:800;font-size:clamp(12px,2vh,15px);white-space:nowrap;font-variant-numeric:tabular-nums;opacity:0;scale:.5;transition:opacity .2s,scale .3s cubic-bezier(.2,1.8,.4,1)}
 .pt-plus.an{opacity:1;scale:1} .pt-plus.leer{color:rgba(226,233,255,.72)}
@@ -52,7 +53,7 @@ const CSS = `
 @keyframes ptGlanz{to{transform:translateX(110%)}} @keyframes ptKrone{from{opacity:0;translate:-50% -190%;rotate:24deg}}
 @keyframes ptSprung{0%{transform:none}35%,65%{transform:scale(1.045);box-shadow:0 14px 34px rgba(4,6,26,.75),0 0 30px color-mix(in srgb,var(--c) 70%,transparent)}100%{transform:none}} @keyframes ptSinkt{40%{transform:scale(.965);opacity:.6}}
 @keyframes ptAuf{from{opacity:0}} @keyframes ptKarte{from{opacity:0;transform:translateY(26px) scale(.94)}} @keyframes ptRein{from{opacity:0;transform:translateX(-22px)}}
-@media (max-width:520px){ .pt-krone{left:calc(44px + var(--h)*.5)} .pt-innen{grid-template-columns:28px var(--h) minmax(0,1fr) auto minmax(38px,auto);padding-right:10px} .pt-plus{padding:3px 6px} }
+@media (max-width:520px){ .pt-name{flex-wrap:wrap;gap:0 6px;align-content:center} .pt-name i{padding:0 5px;font-size:10px} .pt-krone{left:calc(44px + var(--h)*.5)} .pt-innen{grid-template-columns:28px var(--h) minmax(0,1fr) auto minmax(38px,auto);padding-right:10px} .pt-plus{padding:3px 6px} }
 @media (prefers-reduced-motion:reduce){ .pt,.pt *{animation:none!important;transition:none!important} }
 `;
 const el = (tag, cls, text)=>{ const e = document.createElement(tag); if(cls) e.className = cls; if(text!=null) e.textContent = text; return e; };
@@ -73,12 +74,12 @@ function tafel({ root, titel, runde, runden, farbe='#59d8ff', zeilen, weniger=fa
   const wrap = el('div', 'pt'); wrap.style.setProperty('--f', farbe); wrap.style.setProperty('--n', n); wrap.setAttribute('role', 'status');
   const karte = el('div', 'pt-karte'), kopf = el('div', 'pt-kopf'), rd = el('div', 'pt-runden'); rd.setAttribute('aria-label', `Runde ${runde} von ${runden}`);
   for(let i=1;i<=runden;i++) rd.append(el('i', i<runde ? 'fertig' : i===runde ? 'jetzt' : ''));
-  const text = el('b', '', titel); text.append(el('small', '', `Nach Runde ${runde} von ${runden}${weniger ? ' · weniger ist besser' : ''}`)); kopf.append(text, rd); const liste = el('div', 'pt-liste'); karte.append(kopf, liste); wrap.append(karte);
+  const text = el('b', '', titel); text.append(el('small', '', `Nach Runde ${runde} von ${runden}${weniger ? ' · weniger ist besser' : ''}${zeilen.some(z=>z.gesammelt) ? ' · klein: diese Runde gesammelt' : ''}`)); kopf.append(text, rd); const liste = el('div', 'pt-liste'); karte.append(kopf, liste); wrap.append(karte);
   const R = zeilen.map(z=>{
     const e = el('div', 'pt-zeile' + (z.ich ? ' ich' : '')), inn = el('div', 'pt-innen'); e.style.setProperty('--c', z.color); e.style.setProperty('--i', alt.indexOf(z)); e.style.setProperty('--p', alt.indexOf(z));
     const platz = el('div', 'pt-platz', alt===neu ? '' : alt.indexOf(z)+1), bild = el('div', 'pt-bild', z.name[0]?.toUpperCase());
     if(z.skin){ const im = new Image(); im.alt = ''; im.onload = ()=>bild.replaceChildren(im); im.src = `skins/thumbs/${z.skin}.webp`; }
-    const name = el('div', 'pt-name'), pfeil = el('u'); name.append(el('span', '', z.name)); if(z.ich) name.append(el('small', '', z.ich===true ? 'Du' : z.ich)); name.append(pfeil);
+    const name = el('div', 'pt-name'), pfeil = el('u'); name.append(el('span', '', z.name)); if(z.ich) name.append(el('small', '', z.ich===true ? 'Du' : z.ich)); if(z.gesammelt) name.append(el('i', '', z.gesammelt)); name.append(pfeil);
     const plus = el('div', 'pt-plus' + (z.plus && !weniger ? '' : ' leer'), (z.plus>=0 ? '+' : '') + format(z.plus)), pkt = el('div', 'pt-punkte'), zahl = el('span', '', format(z.vorher)); pkt.append(zahl); if(einheit) pkt.append(el('small', '', einheit));
     inn.append(platz, bild, name, plus, pkt); e.append(inn); liste.append(e); inn.style.setProperty('--b', z.vorher ? anteil(z.vorher) : 0);
     return { z, e, inn, platz, pfeil, plus, zahl };

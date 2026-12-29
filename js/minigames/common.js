@@ -186,6 +186,7 @@ const CSS = `
 .mgc-pod li.p1 .mgc-bild{height:44px;border-radius:13px}
 .mgc-bild img{width:112%;height:112%;object-fit:contain}
 .mgc-pod li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mgc-pod li span small{display:block;font-size:11.5px;font-weight:600;line-height:1.15;color:#cdd6fb}
 .mgc-pod li em{font-style:normal;font-weight:800;color:#ffd94f;display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
 .mgc-pod li em::before{content:"";width:1.45em;height:1.45em;background:url("${SPARK_BILD}") center/contain no-repeat}
 .mgc-aw{display:grid;gap:5px;margin:0 0 12px}
@@ -575,12 +576,13 @@ function podium(opts){
     skip.remove(); card = el('div', 'mgc-pod'); r.append(card);
     const roll = el('div', 'mgc-roll'); card.append(roll); roll.append(el('h2', null, opts.mix ? `Endstand nach ${opts.mix.spiele.length} Spielen` : 'Ergebnis'));
     const ich = new Set((letztesIntro.humans||[]).map(h=>h.name)), ol = el('ol'); roll.append(ol);
+    const nameMit = (name, klein)=>{ const s = el('span', null, name); if(klein) s.append(el('small', null, klein)); return s; };      // klein: was im Spiel gesammelt wurde (gesammelt.js)
     ranking.forEach((e,i)=>{
       if(team && (!i || i===oben.length)){ const k = el('li', 'kopf' + (i ? ' aus' : ''), i ? 'Verloren' : 'Gewonnen'); k.style.setProperty('--i', i); ol.append(k); }
       const li = el('li', `p${team ? (e.place===1 ? 1 : 9) : e.place}${ich.has(kurz(e)) ? ' ich' : ''}`); li.style.setProperty('--c', e.color); li.style.setProperty('--i', i);
       const bild = el('div', 'mgc-bild', (kurz(e)[0]||'').toUpperCase());
       if(e.skin){ const im = new Image(); im.alt = ''; im.onload = ()=>bild.replaceChildren(im); im.src = `skins/thumbs/${e.skin}.webp`; }
-      li.append(el('b', null, team ? (e.place===1 ? '★' : '–') : e.place), bild, el('span', null, e.name + (e.wurf && !team ? ` 🎲 ${e.wurf}` : '')), opts.mix ? el('em', 'pkt', `${e.punkte} Punkte`) : el('em', null, '+'+coinsFor(e.place))); ol.append(li); sounds.coin(i);
+      li.append(el('b', null, team ? (e.place===1 ? '★' : '–') : e.place), bild, nameMit( e.name + (e.wurf && !team ? ` 🎲 ${e.wurf}` : ''), e.gesammelt), opts.mix ? el('em', 'pkt', `${e.punkte} Punkte`) : el('em', null, '+'+coinsFor(e.place))); ol.append(li); sounds.coin(i);
     });
     if(opts.mix){
       const s = el('div', 'mgc-spiele'); s.style.setProperty('--n', Math.min(5, opts.mix.spiele.length));

@@ -42,8 +42,6 @@ export const RUNDEN = [
   { titel:'Runde 4', text:'4 Becher, noch schneller', becher:4, zuege:17, dauer:0.25, wahl:6, punkte:4, doppelt:0.15, kreis:0,    farbe:[1.9,0.35,1.1], css:'#ff6fc0' },
   { titel:'Finale',  text:'5 Becher, Höchsttempo',  becher:5, zuege:26, dauer:0.17, wahl:6, punkte:5, doppelt:0.3,  kreis:0.22, farbe:[2.0,0.2,0.38], css:'#ff5a7a' },
 ];
-/** Im Party-Mix sind es drei Runden */
-const KURZ = [RUNDEN[0], { ...RUNDEN[2], titel:'Runde 2' }, RUNDEN[4]];
 /** tempo: Faktor auf die Mischdauer, treffer: wie oft ein Bot die Kugel je Runde verfolgen kann */
 const LEVEL = {
   easy:   { tempo:1.25, treffer:[0.70,0.48,0.32,0.26,0.20], denk:[0.6,1.6] },
@@ -428,8 +426,8 @@ export class ShellGame {
   menue(t, dt){ this.arena.update(t, dt); this.tisch.ruhe(t); this.tisch.update(t, dt); this.felder.update(t, dt); }
 
   // ---------- Start / Ende ----------
-  start({ players, difficulty='normal', runden, onFinish, onAgain, onExit, seed=(Math.random()*4294967296)>>>0, verlauf }){
-    this.R = runden===3 ? KURZ : RUNDEN;
+  start({ players, difficulty='normal', onFinish, onAgain, onExit, seed=(Math.random()*4294967296)>>>0, verlauf }){
+    this.R = RUNDEN;      // immer alle fünf Runden, auch im Party-Mix (Jan, 29.12.2026)
     if(netzAn()) verlauf = [];      // der eigene Verlauf wäre auf jedem Gerät ein anderer
     if(!Array.isArray(verlauf)) try{ verlauf = JSON.parse(localStorage.getItem('skynest-huetchen-verlauf')); }catch(e){}
     this.verlauf = (Array.isArray(verlauf) ? verlauf : []).filter(x=>Number.isInteger(x) && x>=0 && x<5);

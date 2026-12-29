@@ -1,5 +1,5 @@
 // Minispiel „Kugel-Labyrinth“ (zwei Teams, 2–8 Spieler, gedacht als 2 gegen 2, Idee von Claude): Jedes Team kippt ein Brett, einer längs, einer quer. Die Kugel muss ins Ziel, an den Löchern vorbei.
-// Nur wer sich abspricht, kommt durch. Wer allein im Team ist, kippt beide Richtungen. Wer zuerst beide Bretter schafft, gewinnt.
+// Nur wer sich abspricht, kommt durch. Wer allein im Team ist, kippt beide Richtungen. Wer zuerst alle drei Bretter schafft, gewinnt.
 import * as THREE from 'three';
 import { klemm, hyp, eingabe } from './basis.js';
 import { Schiene, zu } from './schiene.js';
@@ -11,9 +11,9 @@ import { mitTeams, leibchen, TEAM } from './teams.js';
 export const INFO = {
   id:'labyrinth', name:'Kugel-Labyrinth', kategorie:'2 gegen 2', spieler:[2,8], ort:'Riesiges Spielzimmer', akzent:'#ffb84a', musik:'labyrinth', tod:-1e9, keinFall:true, geist:null, stupsen:false, springen:false, freieMaus:true, karten:[], flug:{ r:26, h:17, blick:0 },
   regeln:'Kippt das Brett zusammen und rollt die Kugel ins Ziel.', handy:{ stick:true, t:[] },
-  hilfe:'Einer kippt mit W und S, der andere mit A und D', rundenText:'Zwei Bretter pro Runde.', eigeneTasten:[['W / S','Vor und zurück kippen'],['A / D','Seitlich kippen'],['Pfeile','Spieler 2']],
+  hilfe:'Einer kippt mit W und S, der andere mit A und D', rundenText:'Drei Bretter pro Runde.', eigeneTasten:[['W / S','Vor und zurück kippen'],['A / D','Seitlich kippen'],['Pfeile','Spieler 2']],
   css:`@media(pointer:coarse){.mg.bs .lb.lb{bottom:176px;font-size:15px;padding:8px 16px} .mg.bs .lb.lb b{display:none}} @media (max-height:520px) and (orientation:landscape){.mg.bs .lb.lb{bottom:10px;font-size:13px;padding:5px 14px}} .mg.bs .lb{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;padding:10px 24px;border-radius:18px;background:rgba(20,10,40,.8);border:2px solid var(--c);font:900 19px Unbounded,Rubik,sans-serif;color:#fff;white-space:nowrap} .mg.bs .lb b{display:inline-block;min-width:34px;padding:5px 9px;border-radius:9px;background:#fff;color:#201040;text-align:center}`,
-  anleitung:[ { title:'Geteilte Kontrolle', text:'Einer kippt vor und zurück, der andere nach links und rechts.' }, { title:'Löcher', text:'Fällt die Kugel, geht es am letzten Leuchtpunkt weiter.' }, { title:'Zwei Bretter', text:'Wer zuerst beide schafft, gewinnt die Runde.' } ],
+  anleitung:[ { title:'Geteilte Kontrolle', text:'Einer kippt vor und zurück, der andere nach links und rechts.' }, { title:'Löcher', text:'Fällt die Kugel, geht es am letzten Leuchtpunkt weiter.' }, { title:'Drei Bretter', text:'Wer zuerst alle drei schafft, gewinnt die Runde.' } ],
 };
 // # Wand, o Loch, S Start, Z Ziel, c Leuchtpunkt. 11 breit, 9 hoch
 const BRETT = [
@@ -24,7 +24,7 @@ const BRETT = [
   ['S.....o....','....#......','..o.#.###..','....#...#o.','###.#.c.#..','....###.#..','.o......#..','...##.o.#c.','...#......Z'],
   ['...S.......','.......o...','#####.####.','..o.....c..','...........','.####.##.#.','...c..o....','.o.........','....#.Z.#..'],
 ];
-const NX = 11, NZ = 9, C = 0.92, RB = 0.27, G = 9.6, KIPP = 0.3, ZEIT = 40, SX = 7.4, BN = 2;   // BN: Bretter pro Runde
+const NX = 11, NZ = 9, C = 0.92, RB = 0.27, G = 9.6, KIPP = 0.3, ZEIT = 55, SX = 7.4, BN = 3;   // BN: Bretter pro Runde
 const wx = c=>(c-(NX-1)/2)*C, wz = r=>(r-(NZ-1)/2)*C;
 /** Weg vom Ziel aus: Entfernung je Feld, Löcher und Wände gesperrt */
 function weg(B){ const D = Array.from({ length:NZ },()=>Array(NX).fill(99)), Q = []; for(let r=0;r<NZ;r++) for(let c=0;c<NX;c++) if(B[r][c]==='Z'){ D[r][c] = 0; Q.push([c,r]); } while(Q.length){ const [c,r] = Q.shift(); for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){ const x = c+a, z = r+b, f = B[z]?.[x]; if(!f || f==='#' || f==='o' || D[z][x]<=D[r][c]+1) continue; D[z][x] = D[r][c]+1; Q.push([x,z]); } } return D; }
@@ -42,8 +42,8 @@ export class TiltMaze extends mitTeams(Schiene) {
   }
   // ----- Runde -----
   statistik(){ return { loch:0, ziel:0 }; }
-  auszeichnungen(){ return [ { title:'Ruhige Hand', stat:'ziel', min:4, text:v=>`${v} Bretter geschafft` }, { title:'Loch an Loch', stat:'loch', min:3, text:v=>`${v} Kugeln versenkt` } ]; }
-  aufbau(){ if(this.runde===1 || !this._folge) this._folge = mische([0,1,2,3,4,5]); const i = (this.runde-1)*2; this.liste = [this._folge[i%6],this._folge[(i+1)%6]]; for(const T of this.T||[]) this._weg_(T);   /* sonst stehen die Wände der Vorrunde noch im neuen Brett */
+  auszeichnungen(){ return [ { title:'Ruhige Hand', stat:'ziel', min:5, text:v=>`${v} Bretter geschafft` }, { title:'Loch an Loch', stat:'loch', min:3, text:v=>`${v} Kugeln versenkt` } ]; }
+  aufbau(){ if(this.runde===1 || !this._folge) this._folge = mische([0,1,2,3,4,5]); const i = (this.runde-1)*BN; this.liste = Array.from({ length:BN },(_,k)=>this._folge[(i+k)%6]); for(const T of this.T||[]) this._weg_(T);   /* sonst stehen die Wände der Vorrunde noch im neuen Brett */
     this.T = [0,1].map(t=>({ t, nr:0, kx:0, kz:0, x:0, y:0, z:0, vx:0, vz:0, vy:0, tot:0, fertig:0 })); for(const T of this.T) this._brett(T); }
   _weg_(T){ T.o?.traverse(o=>{ if(o.geometry && o.geometry!==this.kG) o.geometry.dispose(); }); T.o?.removeFromParent(); T.o = null; }
   _brett(T){

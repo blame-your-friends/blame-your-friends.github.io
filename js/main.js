@@ -190,6 +190,22 @@ function applyMembers(list){
   renderParty();
 }
 
+// Der Host kann Mitspieler rauswerfen (Jan, 29.12.2026): in der Liste oben rechts und in den Menüs, auch mitten im Spiel
+const darfRauswerfen = p=>partyInfo.isHost && !p.isMe && !p.host;
+function rausKnopf(p, text){
+  const b = document.createElement('button'); let uhr = 0; b.type = 'button'; b.className = 'raus-knopf'; b.textContent = text; b.title = `${p.name} aus der Party werfen`; b.setAttribute('aria-label', b.title);
+  b.addEventListener('click', ()=>{
+    if(!p.bot && !b.classList.contains('sicher')){ b.classList.add('sicher'); b.textContent = 'Wirklich?'; clearTimeout(uhr); uhr = setTimeout(()=>{ b.classList.remove('sicher'); b.textContent = text; }, 3500); return; }
+    clearTimeout(uhr); const spielt = mgLauf?.netz?.spieler.some(s=>s.id===p.id && !s.bot) && !mgLauf.netz.weg.has(p.id);
+    if(party.wirfRaus(p.id) && !p.bot) toast(`${p.name} ist aus der Party geflogen.${spielt ? ' Ein Bot spielt weiter.' : ''}`);
+  });
+  return b;
+}
+function zeigeRauswurf(){
+  const leute = members.filter(p=>darfRauswerfen(p) && !p.bot);
+  document.querySelectorAll('.rauswurf').forEach(ul=>{ ul.classList.toggle('hidden', !leute.length); ul.replaceChildren(...leute.map(p=>{ const li = document.createElement('li'), dot = document.createElement('i'), name = document.createElement('span'); dot.style.background = p.color; name.textContent = p.name; li.append(dot, name, rausKnopf(p, 'Rauswerfen')); return li; })); });
+}
+
 function renderParty(){
   $('count').textContent = `${nPlayers}/${MAX_PLAYERS}`;
   const ul = $('partyList'); ul.innerHTML = '';
@@ -198,8 +214,9 @@ function renderParty(){
     const dot = document.createElement('i'); dot.style.background = p.color; dot.style.color = p.color;
     const name = document.createElement('span'); name.textContent = p.name + (p.isMe?' (du)':'') + (p.host?' · Host':'');
     const ready = document.createElement('small'); ready.textContent = p.bot ? 'Bot' : 'bereit';
-    li.append(dot,name,ready); ul.append(li);
+    li.append(dot,name,ready); if(darfRauswerfen(p)) li.append(rausKnopf(p, '✕')); ul.append(li);
   });
+  zeigeRauswurf();
   const host = partyInfo.isHost;
   $('partyCode').textContent = partyInfo.code || (partyInfo.online ? '…' : 'offline');
   $('btnCopy').disabled = !partyInfo.code;
@@ -217,6 +234,7 @@ const party = new Party({
   onLobby: ()=>{ endeFinale(); if(mode==='minispiel') verlasseMinispiel('lobby', { still:true }); else leaveBoard(); },
   onStatus: msg=>{ $('netStatus').textContent = msg; },
   onError: msg=>toast(msg),
+  onRaus: ()=>toast('Der Host hat dich aus der Party geworfen.'),
   onHostLost: ()=>{ endeFinale(); if(mgLauf?.netz) verlasseMinispiel('lobby', { still:true }); createOwnParty(); },
   onSpiel: (m, von)=>netzNachricht(m, von),
   onWeg: id=>netzWeg(id),
@@ -716,7 +734,7 @@ addEventListener('keydown', e=>{ if((starter.pause || mgLauf?.netz && openPanel)
 // Nur der Host (oder wer allein spielt) führt die Punkte und startet das nächste Spiel. Die anderen bekommen den Stand mit
 // jeder mg-Nachricht (mix:{ i, n, stand }) und am Ende mit { t:'mgmix', stand, spiele } für die große Siegerehrung.
 // Schließt der Host sie, kommt { t:'mgmix', zu:true }. stand: [{ id, name, color, skin, vorher, plus, punkte }]
-const MIX_PUNKTE = [10,7,5,3,2,1], MIX_RUNDEN = 3;      // jedes Spiel im Mix geht über drei Runden
+const MIX_PUNKTE = [10,7,5,3,2,1], MIX_RUNDEN = 3;      // jedes Spiel im Mix geht über drei Runden (Guess the Ball immer über fünf)
 let mix = null, mixLang = 5, zuletzt = [], mixRest = null;      // mixRest: abgebrochener Mix, lässt sich in der Lobby fortsetzen
 function zeigeMixRest(){ const b = $('btnMixLobby'), i = mixRest && Math.min(mixRest.ids.length, mixRest.i+(mixRest.gewertet===mixRest.i ? 2 : 1)); b.firstChild.textContent = mixRest ? 'Mix fortsetzen' : 'Party-Mix'; b.querySelector('small').textContent = mixRest ? `Weiter mit Spiel ${i} von ${mixRest.ids.length}` : mixNurAlle ? '5 Spiele, alle gegen alle' : '5 Minispiele am Stück'; }
 function setzeMixFort(){ if(!darfStarten()) return; mix = mixRest; mixRest = null; mix.fest = null; zeigeMixRest(); if(mix.gewertet===mix.i) mixWeiter(); else mixSpiel(); }

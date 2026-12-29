@@ -24,7 +24,8 @@ import { createCharacter } from '../characters.js';
 import { tastenName, vibriere } from '../controller.js';
 import { showIntro, showPodium, announceOne, getFx, pickAwards, fuehrerKrone } from './common.js';
 import { zeigeTafel, TAFEL_ZEIT } from './tafel.js';
-import { istMensch, eingabe, blickVon, kosmetik } from './netz.js';
+import { sammle, rundeGesammelt, allesGesammelt } from './gesammelt.js';
+import { istMensch, eingabe, blickVon, kosmetik, netzAn } from './netz.js';
 import { leise, spielZeit, zeitlupe, zeitlupeAus, nxRoot, geisterLeiste, geisterLook, geistTasten, geistFlugText, geistAktionText, createEmotes, istTouch } from './neu.js';
 import { ActionMusik } from './actionmusik.js';
 import { createZoom, hinterKopf, geistKamera, siegerKamera } from './kamera.js';
@@ -290,13 +291,13 @@ export class Basis {
     this.players.forEach(p=>{ p.body.removeFromParent(); p.ring.removeFromParent(); p.sterne?.removeFromParent(); p.ring.material.dispose(); p.geist?.mats.forEach(m=>m.dispose()); }); this.players = []; this.bomben.forEach(b=>b.o.removeFromParent()); this.bomben = []; this.effekt.leer(); this.aufraeumen?.();
   }
   _werten(){
-    this.gewertet = true; for(const p of this.players){ p.vorher = p.punkte; p.plus = this.rundenPunkte(p)+(p.kopf||0); p.rang = 0; } const max = Math.max(...this.players.map(p=>p.plus));
+    this.gewertet = true; sammle(this); for(const p of this.players){ p.vorher = p.punkte; p.plus = this.rundenPunkte(p)+(p.kopf||0); p.rang = 0; } const max = Math.max(...this.players.map(p=>p.plus));
     for(const p of this.players){ p.punkte += p.plus; p.platz = 1+this.players.filter(o=>o.plus>p.plus).length; if(p.plus===max) p.siege++; p.pkt.textContent = p.punkte; }
   }
   _stand(){ return [...this.players].sort((a,b)=>b.punkte-a.punkte || b.siege-a.siege || a.platz-b.platz || a.i-b.i); }
   _zeigeStand(){
     clearTimeout(this._bannerT); this.hud.banner.classList.add('hidden'); const zwei = this.players.some(p=>p.m.human===1); this.hud.root.classList.add('tafel'); if(this.nx) this.nx.style.display = 'none';
-    this.tafel = zeigeTafel({ root:this.hud.root, titel:this.I.tafel || 'Punktestand', runde:this.runde, runden:this.runden, farbe:this.I.akzent, zeilen:this._stand().map(p=>({ id:p.m.id, name:p.m.name, color:p.m.color, skin:p.m.skin, ich:p.m.human==null ? false : zwei ? 'P'+(p.m.human+1) : true, vorher:p.vorher, plus:p.plus, punkte:p.punkte })) });
+    this.tafel = zeigeTafel({ root:this.hud.root, titel:this.I.tafel || 'Punktestand', runde:this.runde, runden:this.runden, farbe:this.I.akzent, zeilen:this._stand().map(p=>({ id:p.m.id, name:p.m.name, color:p.m.color, skin:p.m.skin, ich:p.m.human==null ? false : zwei ? 'P'+(p.m.human+1) : true, vorher:p.vorher, plus:p.plus, punkte:p.punkte, gesammelt:rundeGesammelt(this,p.m.id) })) });
   }
   _naechste(){
     const l = this.players.map(p=>({ m:p.m, punkte:p.punkte, siege:p.siege, vorher:p.vorher, plus:p.plus, platz:p.platz, stats:p.stats })); this._raeumen(); this.geistBar?.weg(); this.runde++; this._zieheKarte(); this.phase = 'bereit'; this.phaseT = 0; this._zahl = 4;
@@ -543,7 +544,7 @@ export class Basis {
         this._schub = (this._schub||0)+(klemm((hyp(me.vel.x,me.vel.z)-this.I.tempo*1.25)*0.9,0,11)*(me.geist ? 0 : 1)-(this._schub||0))*(1-Math.exp(-dt*9)); this._fov(cam, this.I.sicht+(this._schnell||0)+this._schub); if(istTouch() && me.moving) this.camYaw += winkel(me.face-this.camYaw)*Math.min(1,dt*1.8);
         if(!this.I.freieMaus && !document.pointerLockElement && this.mouse.inside && !istTouch() && this.phase!=='intro'){ const e = Math.abs(this.mouse.x)-0.85; if(e>0) this.camYaw -= Math.sign(this.mouse.x)*Math.min(1,e/0.15)*2.4*dt; }
         const h = this._head || (this._head = V(me.pos.x,me.y+1.8,me.pos.z)), ky = 1-Math.exp(-dt*(me.am || me.geist ? 12 : 7)), k = 1-Math.exp(-dt*16); h.x += (me.pos.x-h.x)*k; h.z += (me.pos.z-h.z)*k; h.y += (Math.max(me.geist ? me.body.position.y+0.9 : me.y+1.8,this.I.tod+3)-h.y)*ky;
-        const pos = this._tp || (this._tp = V()), look = this._tl || (this._tl = V()); this.zoom.update(dt); this.zoom.zeigen(me.alive || me.geist ? me.body : null); this._ego = this.zoom.ego ? me : null; if(this._ego && !me.moving) me.face = this.camYaw;
+        const pos = this._tp || (this._tp = V()), look = this._tl || (this._tl = V()); this.zoom.update(dt); this.zoom.zeigen(me.alive || me.geist ? me.body : null); this._ego = this.zoom.ego ? me : null; if(this._ego && !me.moving && !(this.I.figurZielt && netzAn())) me.face = this.camYaw;
         // Wer fliegt oder rausfällt, dem schaut die Kamera vom letzten Platz aus hinterher, statt mit ihm über den Rand zu gehen
         if(!me.geist && (me.faellt || !me.alive || this.I.flugblick && !me.am && me.h<-1e8 && this.phase==='play') && this._fertigCam){ (this._haltP ||= V()).copy(pos); (this._haltL ||= V()); this._halt = 1; look.lerp(_p.set(me.body.position.x, Math.max(me.body.position.y+1, this.I.tod*0.6), me.body.position.z), 1-Math.exp(-dt*7)); cam.position.copy(pos); cam.lookAt(look); this._haltL.copy(look); }
         else { const K = { kopf:h, f:this._camFwd(), pitch:this.camPitch, seite:this.I.seite ?? 0.8, pos, look }; if(me.geist) geistKamera(this.zoom, K, q=>this.kameraGrenze(q, h, true)); else { hinterKopf(this.zoom, K); this.kameraGrenze(pos, h); } cam.position.copy(pos); if(this._halt>0){ this._halt = Math.max(0,this._halt-dt*2.6); const u = weich(this._halt); cam.position.lerp(this._haltP,u); look.lerp(this._haltL,u); } cam.lookAt(look); this._fertigCam = true; }
@@ -557,7 +558,7 @@ export class Basis {
   _fov(cam, f){ if(cam.aspect<1) f += 12; if(Math.abs(cam.fov-f)>0.01){ cam.fov += (f-cam.fov)*0.2; if(Math.abs(cam.fov-f)<0.2) cam.fov = f; cam.updateProjectionMatrix(); } }
 
   // ----- Ergebnis -----
-  ranking(){ if(!this.gewertet) this._werten(); return this._stand().map((p,i)=>({ id:p.m.id, name:p.m.name, color:p.m.color, skin:p.m.skin, place:i+1, punkte:p.punkte })); }
+  ranking(){ if(!this.gewertet) this._werten(); return this._stand().map((p,i)=>({ id:p.m.id, name:p.m.name, color:p.m.color, skin:p.m.skin, place:i+1, punkte:p.punkte, gesammelt:allesGesammelt(this,p.m.id) })); }
   _ergebnis(){
     this._result = true; const r = this.ranking(); this.onFinish?.(r); clearTimeout(this._bannerT); this.hud?.root.classList.add('podium'); if(this.nx) this.nx.style.display = 'none'; this.zoom.zeigen(null); this.geistBar?.weg(); this.players.forEach(p=>{ if(p.geist) p.c.hide(); }); try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(e){}
     const aw = pickAwards(this.auszeichnungen(), this.players.map(p=>{ const s = { ...p.stats }; for(const k in s) s[k] = Math.round(s[k]*10)/10; return { id:p.m.id, name:p.m.name, color:p.m.color, ...s }; })).slice(0,4);

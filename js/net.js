@@ -7,7 +7,7 @@ const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const PREFIX = 'skynest-party-v1-';
 export const MAX_PLAYERS = 8;
 /** Bei jeder Änderung an js/minigames/ hochzählen: Nur Geräte mit demselben Stand können ein Minispiel gemeinsam rechnen. */
-export const SPIELSTAND = 13;
+export const SPIELSTAND = 14;
 export const COLORS = ['#ffcc33','#3fd0ff','#ff5fa2','#7cff6b','#b18cff','#ff8a3d','#4ef2c8','#ff4d5e'];
 import { FunkPeer, zufallsId } from './funk.js';
 import { SKINS, SKIN_IDS } from './skins.js';
@@ -17,6 +17,9 @@ const BOT_NAMES = ['NeoFuchs','Pixelbär','Zappy','Mira','Kobo','Luma','Eulenman
 
 export function randomCode(){ let s=''; for(let i=0;i<5;i++) s+=ALPHABET[(Math.random()*ALPHABET.length)|0]; return s; }
 export function cleanCode(c){ return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5); }
+/** Zufällige Kennung dieses Browsers. Nur damit jemand, der rausgeworfen wurde, nicht sofort über den Link zurückkommt */
+function geraet(){ try{ let g = localStorage.getItem('skynest-geraet'); if(!g) localStorage.setItem('skynest-geraet', g = zufallsId()); return g; }catch(e){ return ''; } }
+const SPERRE = 5*60000;      // so lange (ms) kann jemand nach dem Rauswurf nicht wieder beitreten
 const cleanName = n => String(n||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,16) || 'Spieler';
 
 function peerOptions(){
@@ -30,6 +33,7 @@ function peerOptions(){
 /**
  * Party-Verbindung.
  * events: onState(members, info), onStart(), onStatus(text), onError(text)
+ *   onRaus(): der Host hat uns aus der Party geworfen
  *   onSpiel(msg, vonId): Nachricht eines laufenden Minispiels, onWeg(id): Mitspieler hat die Party verlassen (nur Host), onNeu(id): jemand ist beigetreten (nur Host)
  * members: [{id, name, color, slot, bot, isMe, host}]
  */
@@ -38,6 +42,7 @@ export class Party {
     this.ev = events;
     this.peer = null; this.funk = null; this.code = null; this.isHost = false;
     this.conns = new Map();     // Host: peerId -> conn
+    this.raus = new Map();      // Host: Gerät -> bis wann gesperrt
     this.hostConn = null;       // Client: Verbindung zum Host
     this.members = [];
     this.myId = null; this.myName = 'Spieler'; this.mySkin = SKINS[0].id;
@@ -118,9 +123,11 @@ export class Party {
 
   _onClient(conn){
     conn.on('data', msg=>{
-      if(!msg || typeof msg!=='object') return;
+      if(!msg || typeof msg!=='object' || conn.raus) return;
       if(msg.t==='hello'){
         if(this.members.some(m=>m.id===conn.peer)) return;
+        conn.geraet = String(msg.g||'').slice(0,40);
+        if(conn.geraet && this.raus.get(conn.geraet)>Date.now()) return this._weise(conn);
         // Ist die Party voll, fliegt zuerst ein Bot raus
         if(this.members.length>=MAX_PLAYERS){
           const bot = [...this.members].reverse().find(m=>m.bot);
@@ -157,6 +164,14 @@ export class Party {
     this.members.push({ id:'bot-'+Math.random().toString(36).slice(2,8), name, skin:randomSkin(), slot:this._freeSlot(), bot:true, host:false });
     this._broadcast();
   }
+  /** Host: jemanden aus der Party werfen (Jan, 29.12.2026). Läuft gerade ein Minispiel, spielt ein Bot für die Person weiter */
+  wirfRaus(id){
+    const m = this.members.find(m=>m.id===id); if(!this.isHost || !m || m.host || id===this.myId) return false;
+    const conn = this.conns.get(id); this.conns.delete(id); this.members = this.members.filter(x=>x!==m);
+    if(conn){ if(conn.geraet) this.raus.set(conn.geraet, Date.now()+SPERRE); this._weise(conn); }
+    this._broadcast(); if(!m.bot) this.ev.onWeg?.(id); return true;
+  }
+  _weise(conn){ conn.raus = true; try{ conn.send({ t:'raus' }); }catch(e){} setTimeout(()=>{ try{ conn.close(); }catch(e){} }, 400); }
   removeBot(){
     if(!this.isHost) return;
     const bot = [...this.members].reverse().find(m=>m.bot);
@@ -241,10 +256,11 @@ export class Party {
       } else if(msg.t==='start'){ this.ev.onStart?.(msg.rules); }
       else if(msg.t==='g'){ if(msg.m && typeof msg.m==='object') this.ev.onSpiel?.(msg.m, 'host'); }
       else if(msg.t==='lobby'){ this.ev.onLobby?.(); }
+      else if(msg.t==='raus'){ if(this.hostConn!==conn) return; this.hostConn = null; this.ev.onRaus?.(); this.ev.onHostLost?.(); }
       else if(msg.t==='full'){ this.ev.onError?.('Die Party ist voll.'); }
     });
     conn.on('close', ()=>{ if(this.hostConn===conn){ this.ev.onError?.('Die Verbindung zur Party wurde beendet.'); this.ev.onHostLost?.(); } });
-    conn.send({ t:'hello', name:this.myName, skin:this.mySkin, v:SPIELSTAND });
+    conn.send({ t:'hello', name:this.myName, skin:this.mySkin, v:SPIELSTAND, g:geraet() });
     return code;
   }
 }

@@ -59,7 +59,7 @@ export const KURZ = {
   viergewinnt:{ ziel:'Vier in eine Reihe!', tipps:[['↔️','Waagerecht, senkrecht, schräg'],['⏱️','Zu langsam? Es fällt zufällig']], tasten:[['LMB','Spalte wählen'],['AD','Bewegen'],['LEER','Fallen lassen']] },
   // ---- Teams ----
   schwerter:{ ziel:'Eine Taste schlägt zu, dieselbe wehrt ab!', tipps:[['⚔️','Freie Bahn? A, W oder D schlägt'],['🛡️','Pfeil leuchtet? Gleiche Taste wehrt ab'],['💫','Abgewehrt? Sofort zurückschlagen']], tasten:[['A','Links'],['W','Oben'],['D','Rechts']] },
-  labyrinth:{ ziel:'Rollt die Kugel zusammen ins Ziel!', tipps:[['🤝','Einer kippt längs, einer quer'],['🕳️','Löcher werfen euch zurück'],['🏁','Zwei Bretter gewinnen']], tasten:[['WASD','Brett kippen']] },
+  labyrinth:{ ziel:'Rollt die Kugel zusammen ins Ziel!', tipps:[['🤝','Einer kippt längs, einer quer'],['🕳️','Löcher werfen euch zurück'],['🏁','Drei Bretter gewinnen']], tasten:[['WASD','Brett kippen']] },
   fahne:{ ziel:'Klaut die Fahne der anderen!', tipps:[['🏠','Zur eigenen Basis bringen'],['💨','Hechten wirft um'],['🟡','Gelbe Felder: Turbo']], tasten:[LAUF,['LMB','Hechten'],SPRUNG] },
   seeschlacht:{ ziel:'Versenke alle drei Schiffe des Gegners!', tipps:[['🚢','Setz zuerst deine Schiffe'],['🔁','Ihr schießt abwechselnd'],['🔥','Treffer: noch ein Schuss']], tasten:[['LMB','Setzen, Feuern'],['RMB','Drehen']] },
   greifer:{ ziel:'Hol die meisten Plüschtiere!', tipps:[['🟢','Ring grün: fester Griff'],['🟡','Ring gelb: rutscht bald ab'],['🕳️','Ab zur Klappe in deiner Farbe']], tasten:[['WASD','Kralle fahren'],['LMB','Greifen']] },
@@ -79,7 +79,7 @@ export const KURZ = {
   gebot:{ ziel:'Biete geheim und hol die besten Preise!', tipps:[['🔨','Das höchste Gebot gewinnt'],['🚫','Gleiche Gebote zählen nicht'],['🥈','Platz zwei: ein Punkt gratis']], tasten:[['LMB','Zahl bieten']] },
   rutsche:{ ziel:'Lehnt euch zusammen und rutscht als Erste ins Ziel!', tipps:[['🛟','Alle lenken gemeinsam'],['🦆','Zusammen über Enten springen'],['💦','Düsen geben Schub']], tasten:[['AD','Lehnen'],['LEER','Springen']] },
   flipper:{ ziel:'Flippert die Kugel ins Loch der anderen!', tipps:[['🕹️','Jeder hat einen Flipperarm'],['⏱️','Im richtigen Moment drücken'],['⭐','Stern bringt eine Extrakugel']], tasten:[['LEER','Flippern'],['LMB','Flippern']] },
-  volleyball:{ ziel:'Der Ball darf nicht in euren Sand!', tipps:[['🟡','Lauf in den Ring und schlag'],['🎯','Ball fliegt zu deinem Kreuz'],['🤝','Höchstens drei Kontakte']], tasten:[['MAUS','Zielen'],['LMB','Schlagen'],['RMB','Hechten'],['LEER','Schmettern']] },
+  volleyball:{ ziel:'Der Ball darf nicht in euren Sand!', tipps:[['🟡','Lauf in den Ring und schlag'],['🤝','Körper zum Mitspieler: Pass'],['🎯','Körper zum Netz: hinüber']], tasten:[['LMB','Schlagen'],['MAUS','Kreuz schieben'],['RMB','Hechten'],['LEER','Springen']] },
   voelkerball:{ ziel:'Werft alle Gegner ab!', tipps:[['🏐','Drüberlaufen: aufheben'],['🧤','Rechtzeitig klicken: fangen'],['💚','Fangen holt einen zurück'],['❤️','Zwei Leben']], tasten:[LAUF,['LMB','Werfen, fangen'],SPRUNG] },
   erobern:{ ziel:'Färbt mehr Boden als das andere Team!', tipps:[['👣','Laufen färbt'],['💣','Länger halten, weiter werfen']], tasten:[LAUF,['LMB','Bombe halten']] },
   fussball:{ ziel:'Drei Tore gewinnen!', tipps:[['🔥','Feuerball hält keiner'],['🥅','Riesentor holen']], tasten:[LAUF,['LMB','Schuss'],['RMB','Grätsche'],SPRUNG] },
