@@ -6,6 +6,8 @@ import { MINISPIELE } from './minigames/index.js';
 const DREH = 3.7, SCHAU = 1.5, RUNDEN = 30;      // Sekunden fürs Drehen, Sekunden zum Anschauen, so viele Kacheln laufen mindestens durch
 const WINKEL = 49*Math.PI/180;                   // Abstand der Kacheln auf der Walze
 export const spielbild = id=>`bilder/minispiele/${id}.webp`;
+/** Dasselbe Bild in 1600 mal 900 für die Auswahl und die Blende (aufgenommen mit foto.mjs) */
+export const grossbild = id=>`bilder/minispiele/gross/${id}.webp`;
 const { sin, cos, exp, PI, min, max, floor, random } = Math;
 const mische = l=>{ l = [...l]; for(let i=l.length-1;i>0;i--){ const j = (random()*(i+1))|0; [l[i],l[j]] = [l[j],l[i]]; } return l; };
 const neu = (tag, klasse, ...kinder)=>{ const e = document.createElement(tag); if(klasse) e.className = klasse; e.append(...kinder); return e; };

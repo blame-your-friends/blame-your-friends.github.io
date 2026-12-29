@@ -16,7 +16,7 @@ import { Game } from './game.js';
 import { RULE_DEFS, defaultRules, cleanRules } from './rules.js';
 import { MINISPIELE, gruppeVon, minispiel, MinispielStarter } from './minigames/index.js';
 import { auswahlTabs } from './spielauswahl.js';
-import { spielbild } from './slotmaschine.js';
+import { spielbild, grossbild } from './slotmaschine.js';
 import { coinsFor, helfer, showPodium } from './minigames/common.js';
 import { zeigeTafel } from './minigames/tafel.js';
 import { gleichstand, ordneNachWurf, zeigeStechen, WARTE, ROLLT, STEHT } from './minigames/wuerfeln.js';
@@ -526,7 +526,7 @@ async function aufwaermen(szene, gilt, dazu){
 window.__game = game; window.__lobby = { scene, camera, city, H, renderer, composer };
 wurfPass.scene = game.buehne.scene; wurfPass.camera = game.buehne.camera;
 /** bild: Kennung eines Minispiels, dann zeigt die Blende sein Bild statt Schwarz */
-function fade(on, busy, bild){ if(on){ $('fade').classList.toggle('spiel', !!bild); $('fade').style.backgroundImage = bild ? `linear-gradient(rgba(5,6,20,.12),rgba(5,6,20,.5)),url("${spielbild(bild)}")` : ''; } $('fade').classList.toggle('on', on); $('fade').classList.toggle('busy', !!busy); }
+function fade(on, busy, bild){ if(on){ $('fade').classList.toggle('spiel', !!bild); $('fade').style.backgroundImage = bild ? `linear-gradient(rgba(5,6,20,.12),rgba(5,6,20,.5)),url("${grossbild(bild)}"),url("${spielbild(bild)}")` : ''; } $('fade').classList.toggle('on', on); $('fade').classList.toggle('busy', !!busy); }
 function enterBoard(r){
   if(mode!=='lobby') return;
   closePanels(); setTab('lobby');
@@ -915,8 +915,17 @@ function filtereMinispiele(){
 // ----- Bühne: Das gewählte Spiel steht groß links. Maus und Tastatur wählen schon beim Drüberfahren, dann startet ein Klick;
 //       auf dem Handy wählt das erste Tippen aus, gestartet wird mit dem Knopf oder beim zweiten Tippen -----
 let buehnenSpiel = null;
+// Erst steht das kleine Bild da, das große kommt dazu, sobald es geladen ist. Die übrigen Spiele des Tabs laden nacheinander vor, dann ist beim Durchklicken alles sofort scharf
+const grosse = new Map();
+function ladeGross(id){ if(!grosse.has(id)){ const b = new Image(); b.src = grossbild(id); const p = b.decode().then(()=>{ p.da = true; return true; }, ()=>{ grosse.delete(id); return false; }); p.bild = b; grosse.set(id, p); } return grosse.get(id); }
+let ladeReihe = 0;
+async function bildAufBuehne(id){
+  const img = $('ausBuehne').querySelector('img'), reihe = ++ladeReihe, p = ladeGross(id);
+  if(p.da) img.src = grossbild(id); else { img.src = spielbild(id); if(await p && buehnenSpiel===id) img.src = grossbild(id); }
+  for(const b of spielKnoepfe()){ if(reihe!==ladeReihe || openPanel!=='panelMinispiele') return; if(!b.classList.contains('hidden')) await ladeGross(b.dataset.spiel); }
+}
 function zeigeAufBuehne(id){
-  const m = minispiel(id), B = $('ausBuehne'); buehnenSpiel = id; B.querySelector('img').src = spielbild(id); B.querySelector('b').textContent = m.name; B.querySelector('p').textContent = m.text;
+  const m = minispiel(id), B = $('ausBuehne'); buehnenSpiel = id; bildAufBuehne(id); B.querySelector('b').textContent = m.name; B.querySelector('p').textContent = m.text;
   B.querySelector('button').textContent = mode!=='lobby' || menschen()<2 ? 'Spielen' : party.isHost ? 'Für alle starten' : 'Wünschen';
   for(const b of spielKnoepfe()) b.classList.toggle('gewaehlt', b.dataset.spiel===id);
 }
